@@ -4,12 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Project Name</title>
-    <link rel="icon" href="data:," />
     <!-- Relative URLs, so the page works under any path in nginx. -->
-    <script>
-      // Runs before the page is drawn, so a saved light theme does not flash dark first.
-      document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "dark";
-    </script>
+    <link rel="icon" type="image/svg+xml" href="static/favicon.svg" />
     <link rel="stylesheet" href="static/style.css" />
     <script
       src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
@@ -22,11 +18,6 @@
   <body>
     <header>
       <h1>Project Name</h1>
-      <div class="actions">
-        <p id="import-status" role="status"></p>
-        <button id="import-button" type="button" disabled>Import</button>
-        <button id="theme-button" type="button">Light mode</button>
-      </div>
     </header>
 
     <form id="filters" aria-label="Filters">
@@ -49,5 +40,10 @@
       </section>
     </main>
     <p id="message" role="alert" hidden></p>
+
+    <footer>
+      <!-- One level above this page is the home page of the server. -->
+      <a href="../">Go back to the home server applications</a>
+    </footer>
   </body>
 </html>

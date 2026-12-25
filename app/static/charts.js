@@ -93,7 +93,7 @@ export function createCard(container, title, { wide = false } = {}) {
   return result;
 }
 
-/** Draw every chart again, for example with the colors of a new theme. */
+/** Draw every chart again, for example with the colors of the other mode. */
 export const redrawCharts = () => cards.forEach((card) => card.draw());
 
 function baseOption() {

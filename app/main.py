@@ -1,19 +1,15 @@
-import subprocess
-import sys
 from contextlib import asynccontextmanager
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from psycopg.errors import UniqueViolation
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from app.database import SCHEMA, connection_settings
-from app.importer import FILE_PATTERN, find_data_files
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
 
@@ -31,8 +27,6 @@ async def lifespan(app: FastAPI):
     with pool:
         with pool.connection() as connection:
             connection.execute(SCHEMA)
-        # The importer runs inside this container, so it cannot have survived a restart.
-        fail_running_import("Interrupted by a restart")
         yield
 
 
@@ -61,22 +55,6 @@ def get_filters(
 Filters = Annotated[dict, Depends(get_filters)]
 
 
-def fail_running_import(message: str) -> None:
-    with pool.connection() as connection:
-        connection.execute(
-            "UPDATE import_run SET status = 'failed', message = %s, finished_at = now()"
-            " WHERE status = 'running'",
-            (message,),
-        )
-
-
-def run_importer(run_id: int) -> None:
-    """Import in a separate process, which keeps the dashboard responsive."""
-    result = subprocess.run([sys.executable, "-m", "app.importer", str(run_id)])
-    if result.returncode != 0:  # for example, stopped by the system for using too much memory
-        fail_running_import(f"The importer stopped unexpectedly (exit code {result.returncode})")
-
-
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIRECTORY / "index.html")
@@ -84,34 +62,9 @@ def index() -> FileResponse:
 
 @app.get("/api/status")
 def get_status() -> dict:
-    """The data files, the latest import, and the period that has data."""
-    modified_times = [file_path.stat().st_mtime for file_path in find_data_files()]
+    """The period that has data."""
     [period] = fetch_all("SELECT min(day) AS first_day, max(day) AS last_day FROM entry")
-    runs = fetch_all("SELECT * FROM import_run ORDER BY id DESC LIMIT 1")
-    [imported] = fetch_all(
-        "SELECT max(started_at) AS started_at FROM import_run WHERE status = 'done'"
-    )
-    return {
-        "file_count": len(modified_times),
-        "files_modified_at": (
-            datetime.fromtimestamp(max(modified_times), UTC) if modified_times else None
-        ),
-        "last_run": runs[0] if runs else None,
-        "imported_at": imported["started_at"],
-        **period,
-    }
-
-
-@app.post("/api/import", status_code=202)
-def start_import(background_tasks: BackgroundTasks) -> dict:
-    if not find_data_files():
-        raise HTTPException(404, f"There are no {FILE_PATTERN} files in the data folder")
-    try:
-        [run] = fetch_all("INSERT INTO import_run DEFAULT VALUES RETURNING id")
-    except UniqueViolation:
-        raise HTTPException(409, "An import is already running") from None
-    background_tasks.add_task(run_importer, run["id"])
-    return run
+    return period
 
 
 # EXAMPLE: replace with this project's queries, with one endpoint per section of the page.

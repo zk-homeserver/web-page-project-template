@@ -8,18 +8,15 @@ If `TEMPLATE.md` exists, this is a new copy of the template: follow that file fi
 
 - **Ask before building** when the data, the sections or the way it is updated is unclear. Do not guess.
 - **Keep it simple.** No new dependency, abstraction, option or service unless the task needs it.
-- **Look at the sibling repositories first.** They answer most questions about the server and the style, and new code should look like theirs.
 - **Commit and push only when asked.** Work on `main`. A push to `main` deploys to the server immediately.
 - **Commit messages** follow the Angular convention: `feat: add a nutrition section`. Imperative, lowercase, no final dot. Details in `../development/guidelines/commit-messages.md`.
 - **Say what was not tested.** The Docker image, the workflow and the nginx configuration cannot run on the development PC, so their first real test is on the server.
 
-| Sibling repository     | Look there for |
-| ---------------------- | -------------- |
-| `../apple-health`      | One very large file read as a stream; line, goal and range charts; a metric picker |
-| `../spotify-streaming` | Many files; heatmap; ranked lists; paginated table; text filter; `TIME_ZONE` |
-| `../nginx`             | `default.conf` and `static/home_page.html`, which every new page is added to |
-| `../postgres`          | The database server |
-| `../development`       | Guidelines for commits, naming and environment variables |
+| Related repository | What it has |
+| ------------------ | ----------- |
+| `../nginx`         | `default.conf`, `static/home_page.html` and `static/icons/`, which every new page is added to |
+| `../postgres`      | The database server |
+| `../development`   | Guidelines for commits, naming and environment variables |
 
 ## Environments
 
@@ -42,10 +39,9 @@ browser ──► nginx container ──► project-name container ──► pos
 | File                 | Purpose |
 | -------------------- | ------- |
 | `app/main.py`        | Web server and API |
-| `app/importer.py`    | Reads the data files and fills the database |
 | `app/database.py`    | Settings, from environment variables |
 | `app/schema.sql`     | Tables, created when the application starts |
-| `app/static/`        | `index.html`, `style.css`, `app.js` (page), `charts.js`, `format.js` |
+| `app/static/`        | `index.html`, `style.css`, `app.js` (page), `charts.js`, `format.js`, `favicon.svg` |
 | `nginx/`             | The blocks to add to the `nginx` repository |
 
 ## Names
@@ -54,38 +50,27 @@ One name in three forms, used the same way everywhere:
 
 | Form           | Used for |
 | -------------- | -------- |
-| `project-name` | Repository, Compose service, container, URL path (`/project-name/`), data folder on the server (`~/data/project-name`) |
+| `project-name` | Repository, Compose service, container, Docker image (`project-name:latest`), URL path (`/project-name/`), icon on the home page (`project-name.svg`), environment file on the server (`~/secrets/project-name.env`) |
 | `project_name` | Database, database user, nginx variable (`$project_name_backend`) |
 | `Project Name` | Page title, home page card, workflow name |
 
 ## Backend
 
 - Read required variables with `os.environ[...]` and optional ones with `os.getenv(..., default)`. The names are always `DB_SERVER`, `DB_DATABASE`, `DB_UID` and `DB_PWD`.
-- A new variable goes in `.env.sample`, `compose.yaml` and, if it is secret, in the workflow.
+- A new variable goes in `.env.sample` and in the environment file in `SETUP.md`. The user also has to add it to `~/secrets/project-name.env` on the server before the deployment.
 - Endpoints are under `/api/`, with one per section of the page. Every value from a request is a query parameter (`%(name)s`), never text inside the SQL.
 - Aggregate in SQL, not in Python or JavaScript. Up to 92 days shows days, up to two years shows weeks, and longer shows months.
 - `CREATE TABLE IF NOT EXISTS` does not change a table that exists. To change one that is already deployed, add an `ALTER TABLE ... IF [NOT] EXISTS` to `schema.sql`.
 
-## Import
-
-For data that comes as files. The user copies them to `~/data/project-name` with `scp` and selects **Import** in the page.
-
-- The importer is a separate process (`python -m app.importer <run_id>`), so the page keeps working.
-- Each import replaces all the data in a single transaction, so a failed one changes nothing.
-- Read files as a stream when they can be large, and load them with `COPY`.
-- Progress and errors go in `import_run`. Error messages are shown in the page, so write them for the user.
-- Leave out sensitive fields that the page does not need, such as IP addresses.
-- If the source is in UTC, add `TIME_ZONE` as `spotify-streaming` does.
-
-If the data does not come from files, remove the Import button, `importer.py`, its tests, `import_run`, the `/api/import` endpoint, `DATA_PATH`, and the data folder in `compose.yaml` and the workflow.
-
 ## Page
 
 - **Every URL is relative** (`api/status`, `static/app.js`, never `/api/status`), because nginx serves the page under `/project-name/` and removes that prefix.
-- Dark mode is the default. The theme button switches to light and the browser remembers it.
-- Use the colors in `style.css`, assigned in order from `--series-1`. Define any new color for both themes with `light-dark()`.
-- Every chart is in a card made by `createCard`, which gives it a table view, a message for when it is empty, and new colors when the theme changes. A new kind of chart is a new view, like `timeView`.
+- The page follows the light or dark mode of the device or browser. There is no button to change it.
+- Use the colors in `style.css`, assigned in order from `--series-1`. Define any new color for both modes with `light-dark()`.
+- Every chart is in a card made by `createCard`, which gives it a table view, a message for when it is empty, and new colors when the mode changes. A new kind of chart is a new view, like `timeView`.
 - Add text with `element()`, never with `innerHTML`.
+- The icon is `app/static/favicon.svg`, in a single color and with a transparent background. The home page of the server uses a copy of it, where only its shape matters.
+- The link at the bottom goes back to the home page of the server. It is `../`, so on the development PC it only reloads the page.
 - It has to work on a phone: check it at 375 px wide.
 
 ## Tests
@@ -94,9 +79,9 @@ If the data does not come from files, remove the Import button, `importer.py`, i
 uv run pytest
 ```
 
-Test the importer's parsing with small made-up files. Then check the page in a browser, with the application running against a temporary PostgreSQL.
+Then check the page in a browser, with the application running against a temporary PostgreSQL that has made-up data.
 
-**Never test with a database on `homeserver`.** A `.env`, here or in a sibling repository, can point at the real one. The variables below take precedence over `.env`. Do not start the server with `pg_ctl start`: it never returns when its output is captured.
+**Never test with a database on `homeserver`.** A `.env`, here or in another repository, can point at the real one. The variables below take precedence over `.env`. Do not start the server with `pg_ctl start`: it never returns when its output is captured.
 
 ```powershell
 # Create and start a temporary PostgreSQL 16 on port 5433
@@ -107,10 +92,14 @@ Start-Process -WindowStyle Hidden "$bin\postgres.exe" "-D `"$pg`" -p 5433"
 while (-not (& "$bin\pg_isready.exe" -h localhost -p 5433 | Select-String "accepting")) { Start-Sleep 1 }
 & "$bin\createdb.exe" -h localhost -p 5433 -U postgres project_name
 
-# Run the application with it, and with made-up files in the "data" folder
+# Run the application with it
 $env:PGPORT = "5433"; $env:DB_SERVER = "localhost"; $env:DB_DATABASE = "project_name"
-$env:DB_UID = "postgres"; $env:DB_PWD = "test"; $env:DATA_PATH = "data"
+$env:DB_UID = "postgres"; $env:DB_PWD = "test"
 uv run uvicorn app.main:app --reload
+
+# Add made-up data, once the application has created the tables (in a new terminal, set $bin again)
+# EXAMPLE: replace with this project's tables
+& "$bin\psql.exe" -h localhost -p 5433 -U postgres -d project_name -c "INSERT INTO entry SELECT day, 50 + 50 * random() FROM generate_series(current_date - 399, current_date, '1 day') AS day"
 
 # Stop it and delete it (in a new terminal, set $pg and $bin again)
 & "$bin\pg_ctl.exe" -D $pg -m fast stop
@@ -121,28 +110,24 @@ Remove-Item -Recurse $pg
 
 A push to `main` runs `.github/workflows/deploy.yaml` on the self-hosted runner, which is on the server. It builds the image there and recreates the container.
 
-- Secrets are repository secrets in GitHub (`DB_UID`, `DB_PWD`), passed only to the step that runs `docker compose`. Without them, the deployment stops with "DB_UID is not set".
-- No workflow step prints secrets, so do not add `docker compose config`, `env` or an `echo` of them.
+- The container loads all its variables from `~/secrets/project-name.env` on the server, through `env_file` in `compose.yaml`. Without that file, the deployment fails. GitHub secrets are not used.
+- After a change in that file, the workflow has to run again. `docker restart` keeps the old values.
+- Never print the file or its values: do not add `docker compose config`, `env` or `cat` of it to the workflow, and do not read it over `ssh`.
 - The container does not publish a port. Only nginx reaches it, through `proxy_network`.
 - If something fails, look at the run in the repository's Actions tab, then at `ssh zk@homeserver "docker logs --tail 50 project-name"`.
 
 ### nginx
 
-A new page needs two additions in `../nginx`. Copy both blocks as they are, and change nothing else there:
+A new page needs three additions in `../nginx`. Copy them as they are, and change nothing else there:
 
 1. `nginx/project-name.conf` goes in `default.conf`, inside the `server` block, after the last `location`. Leave out its comment.
 2. `nginx/home-page-card.html` goes in `static/home_page.html`, at the end of `<main>`. Leave out its comment.
+3. `app/static/favicon.svg` goes in `static/icons/`, with the name `project-name.svg`.
 
 That repository gets its own commit: `feat: include project-name location`.
 
-Pushing it is not enough to load a new `default.conf`: its workflow does not recreate the container, and the running one keeps the old file. Once it has deployed, the user has to run:
-
-```powershell
-ssh zk@homeserver "docker restart nginx && sleep 3 && docker exec nginx nginx -t"
-```
-
-If that fails, the new `default.conf` is not valid and **every** page is down. `docker logs --tail 20 nginx` shows the line. Changes to `home_page.html` do not need a restart.
+A push to its `main` checks the configuration and then recreates the container, so there is nothing to restart by hand. If the configuration is not valid, the workflow fails, its run in the Actions tab shows the line, and the current container keeps running.
 
 ## Private data
 
-Real data and passwords are never committed. Data goes in `data/` and passwords in `.env`, which `.gitignore` and `.dockerignore` both exclude. Before each commit, check that `git status` shows neither.
+Real data and passwords are never committed. On the server, passwords are only in `~/secrets`. Here, data goes in `data/` and passwords in `.env`, which `.gitignore` and `.dockerignore` both exclude. Before each commit, check that `git status` shows neither.

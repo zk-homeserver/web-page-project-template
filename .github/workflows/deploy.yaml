@@ -14,9 +14,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Ensure data folder exists
-        run: mkdir -p /home/zk/data/project-name
-
       - name: Ensure Docker networks exist
         run: |
           for network in proxy_network database_network; do
@@ -24,7 +21,4 @@ jobs:
           done
 
       - name: Build image and recreate container
-        env:
-          DB_UID: ${{ secrets.DB_UID }}
-          DB_PWD: ${{ secrets.DB_PWD }}
         run: docker compose up -d --build
