@@ -1,0 +1,7 @@
+# Personal data
+data/
+
+.env
+.git/
+.venv/
+**/__pycache__/

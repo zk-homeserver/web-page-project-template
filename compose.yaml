@@ -1,0 +1,26 @@
+services:
+  project-name:
+    build: .
+    container_name: project-name
+    restart: unless-stopped
+
+    environment:
+      DB_SERVER: ${DB_SERVER:-postgres}
+      DB_DATABASE: ${DB_DATABASE:-project_name}
+      DB_UID: ${DB_UID:?DB_UID is not set}
+      DB_PWD: ${DB_PWD:?DB_PWD is not set}
+
+    volumes:
+      - type: bind
+        source: /home/zk/data/project-name
+        target: /data
+        read_only: true
+    networks:
+      - proxy_network
+      - database_network
+
+networks:
+  proxy_network:
+    external: true
+  database_network:
+    external: true
