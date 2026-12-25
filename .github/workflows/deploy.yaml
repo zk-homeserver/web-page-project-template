@@ -7,6 +7,7 @@ on:
 
 jobs:
   deploy:
+    if: github.repository != 'zk-homeserver/web-page-project-template' # Never deploy the template itself
     runs-on: [self-hosted, Linux, X64]
 
     steps:
