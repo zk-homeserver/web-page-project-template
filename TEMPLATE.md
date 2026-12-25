@@ -44,7 +44,7 @@ Then fill in the text between `<` and `>` in `README.md` and `CLAUDE.md`, and `d
 
 ### 3. Replace the example
 
-The example shows a table called `entry`, with one value per day. Everything specific to it is marked with `EXAMPLE`, in `app/` and in "Tests" in `CLAUDE.md`. Replace it with the real tables, endpoints, sections and made-up test data, and remove the marks. Keep the rest: status, filters, cards and the link at the bottom.
+The example shows a table called `entry`, with one value per day. Everything specific to it is marked with `EXAMPLE`, in `app/` and in "Tests" in `CLAUDE.md`. Replace it with the real tables, endpoints, sections and made-up test data, and remove the marks. Keep the rest: status, filters, cards and the home icon.
 
 Replace `app/static/favicon.svg` with the project's icon, with the same file name.
 

@@ -24,19 +24,34 @@
 }
 
 body {
-  display: flex;
-  flex-direction: column;
   max-width: 1200px;
-  min-height: 100svh;
   margin: 0 auto;
-  padding: 0 20px 20px;
+  padding: 0 20px 48px;
   background: var(--page);
   color: var(--text);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 20px 0 12px;
+}
+
+/* The padding makes it 44 px, to tap it. The margin keeps it from moving the title. */
+.home {
+  flex: none;
+  margin: -8px -8px -8px 0;
+  padding: 8px;
+}
+
+.home svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
 }
 
 h1,
@@ -246,24 +261,6 @@ td:first-child {
   margin: 48px auto;
   max-width: 460px;
   text-align: center;
-}
-
-/* At the bottom of the window when the page is shorter than it. */
-footer {
-  margin-top: auto;
-  padding-top: 32px;
-  text-align: center;
-}
-
-footer a {
-  display: inline-block;
-  padding: 8px;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-
-footer a:hover {
-  color: var(--text);
 }
 
 @media (max-width: 800px) {

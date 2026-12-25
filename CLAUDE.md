@@ -70,7 +70,7 @@ One name in three forms, used the same way everywhere:
 - Every chart is in a card made by `createCard`, which gives it a table view, a message for when it is empty, and new colors when the mode changes. A new kind of chart is a new view, like `timeView`.
 - Add text with `element()`, never with `innerHTML`.
 - The icon is `app/static/favicon.svg`, in a single color and with a transparent background. The home page of the server uses a copy of it, where only its shape matters.
-- The link at the bottom goes back to the home page of the server. It is `../`, so on the development PC it only reloads the page.
+- The home icon at the top right, level with the title and in its color, goes back to the home page of the server. Its link is `../`, so on the development PC it only reloads the page.
 - It has to work on a phone: check it at 375 px wide.
 
 ## Tests
