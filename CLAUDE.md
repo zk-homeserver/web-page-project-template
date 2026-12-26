@@ -66,12 +66,32 @@ One name in three forms, used the same way everywhere:
 
 - **Every URL is relative** (`api/status`, `static/app.js`, never `/api/status`), because nginx serves the page under `/project-name/` and removes that prefix.
 - The page follows the light or dark mode of the device or browser. There is no button to change it.
-- Use the colors in `style.css`, assigned in order from `--series-1`. Define any new color for both modes with `light-dark()`.
+- Use the colors in `style.css`, which are the Ash palette, and follow "Colors" below. Define any new color for both modes with `light-dark()`.
 - Every chart is in a card made by `createCard`, which gives it a table view, a message for when it is empty, and new colors when the mode changes. A new kind of chart is a new view, like `timeView`.
 - Add text with `element()`, never with `innerHTML`.
 - The icon is `app/static/favicon.svg`, in a single color and with a transparent background. The home page of the server uses a copy of it, where only its shape matters.
 - The home icon at the top right, level with the title and in its color, goes back to the home page of the server. Its link is `../`, so on the development PC it only reloads the page.
 - It has to work on a phone: check it at 375 px wide.
+
+### Colors
+
+Warm, muted grays, with no pure white or black.
+
+| Color | Use for |
+| ----- | ------- |
+| `--bg`, `--surface`, `--raised` | Layers, in this order: the page, then cards, then inputs, menus, dialogs and tooltips |
+| `--border` | Thin lines that help to follow the values: table rows, chart grid |
+| `--control` | Outlines of inputs and checkboxes, where `--border` is too faint |
+| `--text`, `--muted` | Normal text, and less important text: captions, hints, dates |
+| `--accent`, `--accent-hover` | The main button, what is checked or on, and focus rings. Text and icons on them are always `--on-accent` |
+| `--accent-soft` | Normal buttons, and what is selected or under the pointer. Text on it is `--text` |
+| `--accent-text` | Links, always underlined, and text-only buttons |
+| `--series-1` to `--series-5`, `--series-other` | Chart data only, assigned in order |
+
+- Only inputs and checkboxes have an outline. Cards, buttons and tooltips stand out by their fill, and tooltips also by a shadow.
+- One `--accent` button per section. The others have an `--accent-soft` fill, which is how `button` looks by default.
+- In a group of options, such as the periods, only the selected one has a fill.
+- A disabled button has no fill, because a gray one would look like the main button.
 
 ## Tests
 

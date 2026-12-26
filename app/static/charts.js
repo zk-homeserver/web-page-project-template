@@ -106,8 +106,8 @@ function baseOption() {
 function tooltipOption(options) {
   return {
     confine: true,
-    backgroundColor: color("--surface"),
-    borderColor: color("--axis"),
+    backgroundColor: color("--raised"),
+    borderWidth: 0,
     textStyle: { color: color("--text"), fontSize: 13 },
     ...options,
   };
@@ -144,7 +144,7 @@ export function timeView(days, bucket, columns) {
     },
 
     option(width) {
-      const ink = color("--text-secondary");
+      const ink = color("--muted");
       const hasLegend = columns.length > 1;
       const barSpace = width / days.length;
       // The gap between stacked segments would hide very thin bars.
@@ -164,7 +164,7 @@ export function timeView(days, bucket, columns) {
           type: "category",
           data: days,
           axisTick: { show: false },
-          axisLine: { lineStyle: { color: color("--axis") } },
+          axisLine: { lineStyle: { color: color("--control") } },
           axisLabel: {
             color: ink,
             hideOverlap: true,
@@ -176,7 +176,7 @@ export function timeView(days, bucket, columns) {
         yAxis: {
           type: "value",
           splitNumber: 4,
-          splitLine: { lineStyle: { color: color("--grid") } },
+          splitLine: { lineStyle: { color: color("--border") } },
           axisLabel: {
             color: ink,
             formatter: (value) =>
