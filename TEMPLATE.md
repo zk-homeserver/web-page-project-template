@@ -32,7 +32,7 @@ Ask about whatever the request and the sample do not answer, all at once, before
 
 ### 2. Rename
 
-Replace the placeholders in every file except this one, including `uv.lock`, and in the name of `nginx/project-name.conf`:
+Replace the placeholders in every file except this one, including `uv.lock`:
 
 | Placeholder    | Example            |
 | -------------- | ------------------ |
@@ -62,7 +62,7 @@ Follow "Tests" in `CLAUDE.md`. Check the page with and without data, in light an
 
 ### 5. Add the page to nginx
 
-Make the three additions described under "nginx" in `CLAUDE.md`, in `../nginx`, without committing.
+Follow "Adding an application" in `../nginx/README.md`, without committing.
 
 ### 6. Finish
 

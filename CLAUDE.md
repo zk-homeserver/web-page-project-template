@@ -15,7 +15,7 @@ If `TEMPLATE.md` exists, this is a new copy of the template: follow that file fi
 | Related repository             | What it has |
 | ------------------------------ | ----------- |
 | `../web-page-project-template` | The template that this project follows. A part that is missing here, such as the tabs or the forms, can be copied from it |
-| `../nginx`                     | `default.conf`, `static/home_page.html` and `static/icons/`, which every new page is added to |
+| `../nginx`                     | The reverse proxy and the home page of the server. Its `README.md` is the only guide about them |
 | `../postgres`                  | The database server |
 | `../development`               | Guidelines for commits, naming and environment variables |
 
@@ -43,7 +43,6 @@ browser ──► nginx container ──► project-name container ──► pos
 | `app/database.py`    | Settings, from environment variables |
 | `app/schema.sql`     | Tables, created when the application starts |
 | `app/static/`        | `index.html`, `style.css`, `favicon.svg`, `icons/` and the modules below |
-| `nginx/`             | The blocks to add to the `nginx` repository |
 
 | Module in `app/static/` | Purpose |
 | ----------------------- | ------- |
@@ -62,7 +61,7 @@ One name in three forms, used the same way everywhere:
 | Form           | Used for |
 | -------------- | -------- |
 | `project-name` | Repository, Compose service, container, Docker image (`project-name:latest`), URL path (`/project-name/`), icon on the home page (`project-name.svg`), environment file on the server (`~/secrets/project-name.env`) |
-| `project_name` | Database, database user, nginx variable (`$project_name_backend`) |
+| `project_name` | Database, database user |
 | `Project Name` | Page title, home page card, workflow name |
 
 ## Backend
@@ -76,7 +75,7 @@ One name in three forms, used the same way everywhere:
 
 ## Page
 
-- **Every URL is relative** (`api/entries`, `static/app.js`, never `/api/entries`), because nginx serves the page under `/project-name/` and removes that prefix.
+- **Every URL is relative** (`api/entries`, `static/app.js`, never `/api/entries`). `../nginx/README.md` explains why.
 - **The server only has HTTP**, so the browser disables `crypto.randomUUID`, service workers, the clipboard and the wake lock there. They do work on `localhost`, which hides the problem.
 - The title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works.
 - **Tabs** are links in `<nav>`. The pages that are used less go together in a tab with a menu, "Admin", which shows the name of the open one. The button at their right is the main one of the page, such as the "+" to add something.
@@ -90,7 +89,7 @@ One name in three forms, used the same way everywhere:
 - Leave 16 px between icon buttons, so it is hard to tap the wrong one.
 - **The items of a list** have all of their buttons in the same row, if there is room: the handle to move them at the left, then the text, and at the right the others, such as edit and delete. `createRow()` makes them, and `createSortableList()` a list to move them.
 - Deleting always asks first, with the `confirm()` of the browser.
-- The icon of the page is `app/static/favicon.svg`, in a single color and with a transparent background. The home page of the server uses a copy of it, where only its shape matters.
+- The icon of the page is `app/static/favicon.svg`, in a single color and with a transparent background. The home page of the server uses a copy of it, so after changing it, follow "Add the icon" in `../nginx/README.md`.
 - The home icon at the top right, level with the title and in its color, goes back to the home page of the server. Its link is `../`, so on the development PC it only reloads the page.
 - It has to work on a phone: check it at 375 px wide, with buttons of about 44 px and text of at least 16 px in the inputs (iPhones zoom in otherwise).
 - **Safari on an iPhone ignores the `min-height` of a select and of a date input**, and nothing on the development PC shows it. A select needs a `height`, and a date input `appearance: none`.
@@ -176,20 +175,11 @@ A push to `main` runs `.github/workflows/deploy.yaml` on the self-hosted runner,
 - The container loads all its variables from `~/secrets/project-name.env` on the server, through `env_file` in `compose.yaml`. Without that file, the deployment fails. GitHub secrets are not used.
 - After a change in that file, the workflow has to run again. `docker restart` keeps the old values.
 - Never print the file or its values: do not add `docker compose config`, `env` or `cat` of it to the workflow, and do not read it over `ssh`.
-- The container does not publish a port. Only nginx reaches it, through `proxy_network`.
 - If something fails, look at the run in the repository's Actions tab, then at `ssh zk@homeserver "docker logs --tail 50 project-name"`.
 
 ### nginx
 
-A new page needs three additions in `../nginx`. Copy them as they are, and change nothing else there:
-
-1. `nginx/project-name.conf` goes in `default.conf`, inside the `server` block, after the last `location`. Leave out its comment.
-2. `nginx/home-page-card.html` goes in `static/home_page.html`, at the end of `<main>`. Leave out its comment.
-3. `app/static/favicon.svg` goes in `static/icons/`, with the name `project-name.svg`.
-
-That repository gets its own commit: `feat: include project-name location`.
-
-A push to its `main` checks the configuration and then recreates the container, so there is nothing to restart by hand. If the configuration is not valid, the workflow fails, its run in the Actions tab shows the line, and the current container keeps running.
+Read `../nginx/README.md` before changing how the page is served or added to the home page. It has what the container and the page need, the steps in "Adding an application", and how nginx is deployed. Do not repeat any of it here: if something is missing, add it there.
 
 ## Private data
 

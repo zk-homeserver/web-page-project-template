@@ -53,10 +53,4 @@ Every push to `main` then deploys the application.
 
 ## 4. nginx
 
-In the `nginx` repository, add:
-
-- the `location` in [`nginx/project-name.conf`](./nginx/project-name.conf) inside the `server` block of `default.conf`,
-- the link in [`nginx/home-page-card.html`](./nginx/home-page-card.html) at the end of `<main>` in `static/home_page.html`, and
-- a copy of [`app/static/favicon.svg`](./app/static/favicon.svg) as `static/icons/project-name.svg`.
-
-Every push to `main` in that repository checks the configuration and recreates the container. If the configuration is not valid, the current container keeps running.
+Follow [Adding an application](https://github.com/zk-homeserver/nginx#adding-an-application) in the `nginx` repository.
