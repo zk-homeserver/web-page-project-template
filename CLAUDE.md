@@ -81,18 +81,43 @@ One name in three forms, used the same way everywhere:
 - **Tabs** are links in `<nav>`. The pages that are used less go together in a tab with a menu, "Admin", which shows the name of the open one. The button at their right is the main one of the page, such as the "+" to add something.
 - The page follows the light or dark mode of the device or browser. There is no button to change it.
 - Use the colors in `style.css`, which are the Ash palette, and follow "Colors" below. Define any new color for both modes with `light-dark()`.
+- **Use the sizes and spacings in "Sizes" below**, for everything.
 - Add text with `element()`, never with `innerHTML`.
 - Every date is shown like `Dec 5, 2026`, without the day of the week. A browser writes the one of an input in its own format, so use `dateField()`, which shows it as text.
 - **Icons** are in `app/static/icons/`, and the user provides them, so ask for one that is missing. `icon()` and `iconButton()` in `dom.js` show them. Their files have a fixed color, so only the shape is used, as a `mask` with the color of the text. A new one also goes in two places in `style.css`: a rule of its own, and `body::after`, which loads all of them with the page.
 - In a dialog, the "X" is at the top right, and `showDialog()` adds it. The other buttons go in `icons`, which is a row at the bottom: delete at the left, and add, edit and save at the right, in this order. There is always a save icon instead of a "Save" button.
 - The page does not scroll behind a dialog. The title and the buttons of the dialog stay in place when the rest of it scrolls.
-- Leave 16 px between icon buttons, so it is hard to tap the wrong one.
 - **The items of a list** have all of their buttons in the same row, if there is room: the handle to move them at the left, then the text, and at the right the others, such as edit and delete. `createRow()` makes them, and `createSortableList()` a list to move them.
 - Deleting always asks first, with the `confirm()` of the browser.
 - The icon of the page is `app/static/favicon.svg`, in a single color and with a transparent background. The home page of the server uses a copy of it, so after changing it, follow "Add the icon" in `../nginx/README.md`.
 - The home icon at the top right, level with the title and in its color, goes back to the home page of the server. Its link is `../`, so on the development PC it only reloads the page.
 - It has to work on a phone: check it at 375 px wide, with buttons of about 44 px and text of at least 16 px in the inputs (iPhones zoom in otherwise).
 - **Safari on an iPhone ignores the `min-height` of a select and of a date input**, and nothing on the development PC shows it. A select needs a `height`, and a date input `appearance: none`.
+
+### Sizes
+
+They are the same in every project, so all the pages look like one. **Use them for everything, also for what is new.** Do not choose another value because it looks better in one page: change it in all of the projects, or in none. For something that is not here, use the values of what is most similar.
+
+Only use another size when this one is not possible, such as when a text does not fit at 375 px. Then change only that value, and add it to a table of exceptions below this one, with the reason.
+
+| Part | Size |
+| ---- | ---- |
+| Page | At most 720 px wide, with 16 px at its sides and 48 px at its end |
+| Title row | 76 px: 44 px, with 20 px above and 12 px below. 16 px between what is in it. The title has 22 px, and the home icon 28 px |
+| Tabs row | 44 px, with 16 px below. 4 px between the tabs, and 12 px at each side of their text |
+| Heading (`h2`) | 20 px, with 32 px above, also below the tabs, and 12 px below |
+| Smaller heading (`h3`) | 14 px, with 20 px above and 6 px below |
+| Text | 16 px, and 14 px for notes and labels |
+| Controls | 44 px high, with 12 px at each side of their text. An icon has 24 px, in a button of 44 × 44 px |
+| Icon buttons in a row | 16 px between them, so it is hard to tap the wrong one |
+| Filters, or what is above a list | 16 px below |
+| Form | 14 px between the fields, also side by side, and 4 px between a label and its field |
+| Card | 8 px between cards. Its text has 14 px above and below, and 16 px at the sides |
+| Row of a list, with buttons | At least 56 px high, with 4 px above and below. 16 px at the left, or 4 px with a handle, 8 px at the right, and 8 px between its parts |
+| Lines in a card | At least 44 px high, with 8 px above and below, 16 px at the sides, and 12 px between the text and the value. The card has 6 px above the first and below the last |
+| What is below a list, such as "Load more" | 16 px above |
+| Dialog | At most 560 px wide, 8 px from the edges of the screen, with 16 px at its sides. Its title has 18 px |
+| Round corners | 8 px in controls, and 12 px in cards, dialogs and menus |
 
 ### Colors
 
