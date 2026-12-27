@@ -197,6 +197,7 @@ To try it on the phone, publish the port with the address of the PC on the home 
 
 A push to `main` runs `.github/workflows/deploy.yaml` on the self-hosted runner, which is on the server. It builds the image there and recreates the container.
 
+- **The image is always `project-name:latest`**, set with `image` in `compose.yaml`. Without that line, Compose names it `project-name-project-name`. Keep `--force-recreate` in the workflow: when a push does not change the application, Compose moves the name to the new image but keeps the old container, and `docker ps` then shows an ID instead of the name.
 - The container loads all its variables from `~/secrets/project-name.env` on the server, through `env_file` in `compose.yaml`. Without that file, the deployment fails. GitHub secrets are not used.
 - After a change in that file, the workflow has to run again. `docker restart` keeps the old values.
 - Never print the file or its values: do not add `docker compose config`, `env` or `cat` of it to the workflow, and do not read it over `ssh`.

@@ -21,4 +21,4 @@ jobs:
           done
 
       - name: Build image and recreate container
-        run: docker compose up -d --build
+        run: docker compose up -d --build --force-recreate
