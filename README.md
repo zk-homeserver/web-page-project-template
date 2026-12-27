@@ -30,15 +30,17 @@ Copy `.env.sample` to `.env`, fill in the values, and run the commands below. On
 
 ```shell
 uv run uvicorn app.main:app --reload
-uv run pytest
+uv run .claude/skills/test-database/database.py start
+uv run .claude/skills/test-database/database.py run uv run pytest
 ```
 
-The tests in `tests/test_main.py` need the temporary PostgreSQL that `CLAUDE.md` describes. They are skipped without it.
+The tests in `tests/test_main.py` need the temporary PostgreSQL that the second command starts, and are skipped without it. `CLAUDE.md` says how to delete it.
 
 | File                | Purpose                                              |
 | ------------------- | ---------------------------------------------------- |
 | `app/main.py`       | Web server and API                                   |
 | `app/schema.sql`    | Tables                                               |
 | `app/static/`       | Page, icons and styles                               |
+| `.claude/`          | Agents that help to build it. [`TEAM.md`](./TEAM.md) is their guide |
 
 Real data must never be committed. `.gitignore` excludes the `data` folder.

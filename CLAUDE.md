@@ -2,15 +2,17 @@
 
 <One sentence: what this page shows, and where its data comes from.>
 
-If `TEMPLATE.md` exists, this is a new copy of the template: follow that file first.
+If `TEMPLATE.md` exists, this is a new copy of the template: follow that file first, unless you are an agent of the team with a task of your own.
 
 ## How we work
 
 - **Ask before building** when the data, the sections or the way it is updated is unclear. Do not guess.
 - **Keep it simple.** No new dependency, abstraction, option or service unless the task needs it.
-- **Commit and push only when asked.** Work on `main`. A push to `main` deploys to the server immediately.
+- **Commit and push only when asked.** Work on `main`. A push to `main` deploys to the server immediately, so `.claude/settings.json` asks before each push, and before each `ssh`.
 - **Commit messages** follow the Angular convention: `feat: add a nutrition section`. Imperative, lowercase, no final dot. Details in `../development/guidelines/commit-messages.md`.
 - **Say what was not tested.** The Docker image can be tested on the development PC, but the workflow and the nginx configuration have their first real test on the server.
+
+`TEAM.md` is the guide of the agents in `.claude/`, which the user starts with `/project-manager`. While they work, `SPEC.md` says what the page does and `PLAN.md` how it is built.
 
 | Related repository             | What it has |
 | ------------------------------ | ----------- |
@@ -142,37 +144,26 @@ Warm, muted grays, with no pure white or black.
 ## Tests
 
 ```powershell
-uv run pytest
+uv run .claude/skills/test-database/database.py start
+uv run .claude/skills/test-database/database.py run uv run pytest
 ```
 
-`test_page.py` checks the URLs in `index.html` and `style.css`, and the icons. `test_main.py` needs the temporary PostgreSQL below and is skipped without it, so run the tests with its variables. It uses a schema of its own, and leaves the rest of the database as it is.
+`test_page.py` checks the URLs in `index.html` and `style.css`, and the icons. `test_main.py` needs the temporary PostgreSQL below and is skipped without it, so run the tests as above. It uses a schema of its own, and leaves the rest of the database as it is.
 
 Then check the page in a browser, with made-up data. If it has a form, also save with the application stopped: the form has to stay open, with what was typed.
 
-**Never test with a database on `homeserver`.** A `.env`, here or in another repository, can point at the real one. The variables below take precedence over `.env`. Do not start the server with `pg_ctl start`: it never returns when its output is captured.
+**Never test with a database on `homeserver`.** A `.env`, here or in another repository, can point at the real one. `database.py run` gives a command the variables of the temporary one, which take precedence over `.env`.
 
 ```powershell
-# Create and start a temporary PostgreSQL 16 on port 5433
-$pg = "$env:TEMP\project-name-pg"
-$bin = uv run --no-project --with pixeltable-pgserver python -c "import pathlib, pixeltable_pgserver as p; print(pathlib.Path(p.__file__).parent / 'pginstall' / 'bin')"
-& "$bin\initdb.exe" -D $pg -U postgres -A trust -E UTF8
-Start-Process -WindowStyle Hidden "$bin\postgres.exe" "-D `"$pg`" -p 5433"
-while (-not (& "$bin\pg_isready.exe" -h localhost -p 5433 | Select-String "accepting")) { Start-Sleep 1 }
-& "$bin\createdb.exe" -h localhost -p 5433 -U postgres project_name
+# Run the application with the temporary PostgreSQL, once it was started as above
+uv run .claude/skills/test-database/database.py run uv run uvicorn app.main:app --reload
 
-# Run the tests and the application with it
-$env:PGPORT = "5433"; $env:DB_SERVER = "localhost"; $env:DB_DATABASE = "project_name"
-$env:DB_UID = "postgres"; $env:DB_PWD = "test"
-uv run pytest
-uv run uvicorn app.main:app --reload
-
-# Add made-up data, once the application has created the tables (in a new terminal, set $bin again)
+# Add made-up data, once the application has created the tables
 # EXAMPLE: replace with this project's tables
-& "$bin\psql.exe" -h localhost -p 5433 -U postgres -d project_name -c "INSERT INTO entry SELECT day, 50 + 50 * random() FROM generate_series(current_date - 399, current_date, '1 day') AS day"
+uv run .claude/skills/test-database/database.py sql "INSERT INTO entry SELECT day, 50 + 50 * random() FROM generate_series(current_date - 399, current_date, '1 day') AS day"
 
-# Stop it and delete it (in a new terminal, set $pg and $bin again)
-& "$bin\pg_ctl.exe" -D $pg -m fast stop
-Remove-Item -Recurse $pg
+# Stop it and delete it
+uv run .claude/skills/test-database/database.py stop
 ```
 
 After a change in `Dockerfile`, `.dockerignore` or the dependencies, also test the image, with a temporary database in another container. Do not use `compose.yaml` here: it needs the environment file and the networks of the server.

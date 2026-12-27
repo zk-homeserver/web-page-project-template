@@ -7,7 +7,7 @@ This template is a small working page with an example, which shows some data and
 1. In `C:\personal\repositories`, copy the template with the name of the new project, in lowercase with hyphens:
 
     ```powershell
-    robocopy web-page-project-template <new-project> /E /XD .git .venv data __pycache__ .pytest_cache /XF .env
+    robocopy web-page-project-template <new-project> /E /XD .git .venv data __pycache__ .pytest_cache /XF .env SKILLS.md settings.local.json
     ```
 
 2. Open the new folder in Claude Code and describe the page. For example:
@@ -15,6 +15,8 @@ This template is a small working page with an example, which shows some data and
     > Set up this project from the template. It is a page for ____. The data comes from ____. I want to see ____. The icon is ____.svg.
 
     Attach the icon as an SVG file, in a single color and with a transparent background, and a small sample of the real data if you can, because the tables depend on its exact format.
+
+    To have it done by the team of agents, start the message with `/project-manager`. [`TEAM.md`](./TEAM.md) explains how it works.
 
 ## For Claude
 
@@ -76,7 +78,7 @@ Then give the user this list, with the real names and commands from `SETUP.md`:
 4. Commit and push the project, which deploys it. Offer to do it, and wait for a yes: it does not work without steps 1 to 3.
 5. Commit and push `nginx`, which deploys it.
 
-For a folder that is not a Git repository yet:
+If `git remote -v` shows nothing, add the remote. The first command is only for a folder that is not a Git repository yet:
 
 ```powershell
 git init -b main
