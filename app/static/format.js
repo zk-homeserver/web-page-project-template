@@ -1,19 +1,17 @@
-const dateFormat = (options) => {
-  const format = new Intl.DateTimeFormat("en", { ...options, timeZone: "UTC" });
-  return (day) => format.format(new Date(`${day}T00:00:00Z`));
-};
+const dateFormat = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-export const fullDate = dateFormat({ day: "numeric", month: "short", year: "numeric" });
-const shortDate = dateFormat({ day: "numeric", month: "short" });
-const monthDate = dateFormat({ month: "short", year: "numeric" });
+/** Every date is shown like this: "Dec 5, 2026". */
+export const fullDate = (day) => dateFormat.format(new Date(`${day}T00:00:00Z`));
 
-/** Axis label for a bucket, such as "Dec 5" or "Dec 2026". */
-export const axisDate = (day, bucket) => (bucket === "month" ? monthDate(day) : shortDate(day));
-
-/** Full name of a bucket, for tooltips and tables. */
-export function bucketDate(day, bucket) {
-  if (bucket === "month") return monthDate(day);
-  return bucket === "week" ? `Week of ${fullDate(day)}` : fullDate(day);
+/** Today's date on the device, such as "2026-12-05". It can differ from the one on the server. */
+export function today() {
+  const now = new Date();
+  return new Date(now - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 }
 
 export const number = (value, digits = 0) =>

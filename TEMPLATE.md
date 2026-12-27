@@ -1,6 +1,6 @@
 # Start a new project from this template
 
-This template is a small working dashboard with one example section.
+This template is a small working page with an example, which shows some data and can edit it.
 
 ## For you
 
@@ -12,7 +12,7 @@ This template is a small working dashboard with one example section.
 
 2. Open the new folder in Claude Code and describe the page. For example:
 
-    > Set up this project from the template. It is a dashboard for ____. The data comes from ____. I want to see ____. The icon is ____.svg.
+    > Set up this project from the template. It is a page for ____. The data comes from ____. I want to see ____. The icon is ____.svg.
 
     Attach the icon as an SVG file, in a single color and with a transparent background, and a small sample of the real data if you can, because the tables depend on its exact format.
 
@@ -25,9 +25,9 @@ This template is a small working dashboard with one example section.
 Ask about whatever the request and the sample do not answer, all at once, before writing code:
 
 - **Name:** the three forms in `CLAUDE.md`. Suggest them from the folder's name.
-- **Data:** where it comes from, its format and size, and how it gets to the database. The template only reads from it.
-- **Page:** which sections and filters, and which period to show at first.
-- **Icon:** an SVG file, in a single color and with a transparent background, if there is none yet.
+- **Data:** where it comes from, its format and size, how it gets to the database, and if it is also edited in the page. Also if the database is the only place that has it, because then it needs the backup in `README.md`.
+- **Page:** what the main page shows, which other pages there are, and which of them go in the "Admin" menu.
+- **Icons:** the one of the page, and the ones for its buttons that are not in `app/static/icons/`. They are SVG files, in a single color and with a transparent background.
 - **Time zone:** only if the data is in UTC or has offsets.
 
 ### 2. Rename
@@ -40,17 +40,25 @@ Replace the placeholders in every file except this one, including `uv.lock`, and
 | `project_name` | `weather_station`  |
 | `Project Name` | `Weather Station`  |
 
-Then fill in the text between `<` and `>` in `README.md` and `CLAUDE.md`, and `description` in `pyproject.toml`. `uv lock --check` confirms that the names in `pyproject.toml` and `uv.lock` match.
+Then fill in the text between `<` and `>` in `README.md` and `CLAUDE.md`, except `<user>`, and `description` in `pyproject.toml`. `uv lock --check` confirms that the names in `pyproject.toml` and `uv.lock` match.
 
 ### 3. Replace the example
 
-The example shows a table called `entry`, with one value per day. Everything specific to it is marked with `EXAMPLE`, in `app/` and in "Tests" in `CLAUDE.md`. Replace it with the real tables, endpoints, sections and made-up test data, and remove the marks. Keep the rest: status, filters, cards and the home icon.
+The example has a table called `entry`, with one value per day, and one called `item`, with a list to put in order. The main page has some tiles, "Entries" has a list with a form, and "Admin" has the items. Everything specific to it is marked with `EXAMPLE`, in `app/`, in `tests/` and in `CLAUDE.md`. Replace it with the real tables, endpoints, sections, tests and made-up test data, and remove the marks. Keep the rest: the title, the tabs, the cards and the home icon.
+
+Remove what the page does not need, also from the documents:
+
+- **With a single page:** the `<nav>`, what fills it in `app.js`, and its styles.
+- **Without a list to put in order:** `sortable.js`, and the styles of the handle.
+- **Without data to edit:** the forms and their endpoints.
+
+Then remove what nothing uses any more in `dom.js`, `style.css` and `app/static/icons/`.
 
 Replace `app/static/favicon.svg` with the project's icon, with the same file name.
 
 ### 4. Test
 
-Follow "Tests" in `CLAUDE.md`. Check the page with and without data, in light and dark mode, and in a narrow window. Also check that no URL in `app/static/` starts with `/`, because it would work here and fail behind nginx. The tests only check `index.html`.
+Follow "Tests" in `CLAUDE.md`. Check the page with and without data, in light and dark mode, and in a narrow window. Also check that no URL in the modules of `app/static/` starts with `/`, because it would work here and fail behind nginx. The tests only check `index.html` and `style.css`.
 
 ### 5. Add the page to nginx
 
