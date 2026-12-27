@@ -23,7 +23,7 @@ Only your user can read the file, and the command does not replace one that exis
 cat ~/secrets/project-name.env
 ```
 
-This is the only copy of the password, so include `~/secrets` in the backups of the server.
+The server makes backups automatically, so there is no need to copy the password anywhere else.
 
 After changing the file, run the workflow again from the repository's Actions tab. Restarting the container is not enough to load the new values. A new password also has to be changed in PostgreSQL, with `\password project_name`.
 

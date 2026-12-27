@@ -27,7 +27,7 @@ This template is a small working page with an example, which shows some data and
 Ask about whatever the request and the sample do not answer, all at once, before writing code:
 
 - **Name:** the three forms in `CLAUDE.md`. Suggest them from the folder's name.
-- **Data:** where it comes from, its format and size, how it gets to the database, and if it is also edited in the page. Also if the database is the only place that has it, because then it needs the backup in `README.md`.
+- **Data:** where it comes from, its format and size, how it gets to the database, and if it is also edited in the page.
 - **Page:** what the main page shows, which other pages there are, and which of them go in the "Admin" menu.
 - **Icons:** the one of the page, and the ones for its buttons that are not in `app/static/icons/`. They are SVG files, in a single color and with a transparent background.
 - **Time zone:** only if the data is in UTC or has offsets.

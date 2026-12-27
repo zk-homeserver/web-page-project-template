@@ -27,6 +27,8 @@ If `TEMPLATE.md` exists, this is a new copy of the template: follow that file fi
 
 **Server:** Ubuntu Server, reached with `ssh zk@homeserver`, only on the home network or Tailscale. It has 4 GB of RAM and a slow processor, so keep memory use low.
 
+**Backups:** the server already makes them automatically. Do not add a backup step to a plan, a command to the documentation or a reminder to the user, not even when the database is the only place that has the data.
+
 ```
 browser ──► nginx container ──► project-name container ──► postgres container
             /project-name/      port 8000                  port 5432
