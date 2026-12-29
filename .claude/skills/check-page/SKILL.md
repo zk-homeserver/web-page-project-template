@@ -20,7 +20,7 @@ At 375 px wide, and then with a wide window, in light and in dark mode:
 
 - Nothing is wider than the screen: `document.documentElement.scrollWidth` is not more than `innerWidth`.
 - With no data, with one item, and with many. With the longest names and the largest numbers.
-- The sizes, spaces and colors are the ones in `CLAUDE.md`. Measure them if in doubt. Buttons have about 44 px, and the text of an input at least 16 px.
+- The components, sizes and colors are the ones in `docs/styles/`. Measure them if in doubt. Buttons have about 44 px, and the text of an input at least 16 px.
 - There are no errors in the console, and no request failed.
 
 ## 3. How it is used
@@ -41,7 +41,7 @@ Then compare the numbers on the page with a query with `sql`.
 
 - Each sentence in `SPEC.md` is true. Go through them one by one.
 - "Final checks" in `PLAN.md`.
-- The Docker image, if `CLAUDE.md` says that it has to be tested.
+- The Docker image, if `docs/technical/testing.md` says that it has to be tested.
 - In a new project, nothing is left of the template: search for its three names, which are in "Names" of `../web-page-project-template/CLAUDE.md`, and for the marks of its example.
 - `git status` has no real data, `.env` or temporary files.
 
@@ -49,7 +49,7 @@ Then compare the numbers on the page with a query with `sql`.
 
 Say that these were not checked, because only the owner can:
 
-- An iPhone: if the keyboard opens, if dragging works, and how a select or a date looks.
+- An iPhone: if the keyboard opens, if dragging and swiping work, and how a dropdown or a date looks.
 - The page without HTTPS. `localhost` hides the problem.
 - The workflow and nginx, which have their first test on the server.
 

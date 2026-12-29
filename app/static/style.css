@@ -1,9 +1,9 @@
-/* The Ash palette. How to use each color is in CLAUDE.md. */
+/* The Ash palette. How to use each color is in docs/styles/colors.md. */
 :root {
   color-scheme: light dark;
   accent-color: var(--accent);
   --bg: light-dark(#e9e3dc, #353332);
-  --surface: light-dark(#f5f1eb, #424242);
+  --surface: light-dark(#f5f1eb, #413f3d);
   --raised: light-dark(#fbf8f3, #4d4a48);
   --border: light-dark(#d5ccc2, #5e5a57);
   --text: light-dark(#424242, #ece6de);
@@ -13,6 +13,7 @@
   --on-accent: light-dark(#fbf8f3, #353332);
   --accent-soft: light-dark(#d9d2ca, #57524e);
   --accent-text: light-dark(#57514c, #d0c7be);
+  --planned: light-dark(#aaa29a, #7d7671);
   --problem: light-dark(#b3261e, #ff8a80);
 }
 
@@ -46,16 +47,20 @@ body {
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   padding: 20px 0 12px;
 }
 
-/* The padding makes it 44 px, to tap it. The row has the same height, with a "+" in it or not. */
+header > h1 {
+  flex: 1;
+}
+
+/* The padding makes it 44 px, to tap it. */
 .home {
   flex: none;
   margin-right: -8px; /* the icon ends where the content does */
   padding: 8px;
+  border-radius: 12px;
   color: inherit;
 }
 
@@ -98,6 +103,60 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+/*
+ * The heading of a section, with a button or not. With the padding, the text of an "h2" stays where
+ * it is without the row.
+ */
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin: 24px 0 4px;
+}
+
+.heading > :is(h2, h3) {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.heading > h2 + .icon-button {
+  margin-right: 4px;
+}
+
+.heading > h3 {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Without a button, it does not need its height. */
+.heading:has(> h3:only-child) {
+  min-height: 0;
+  margin: 32px 0 12px;
+}
+
+.heading > h3:only-child {
+  padding: 0;
+}
+
+/* The first one, below the name of an admin page */
+:is(#content > *, #content > * > :first-child) > .heading:first-child:has(> h3:only-child) {
+  margin-top: 0;
+}
+
+/* The form has its own space between its parts. */
+dialog .heading {
+  margin: 0;
+}
+
+dialog .heading:has(> h3:only-child) {
+  margin: 10px 0 8px;
+}
+
 /* A smaller heading, such as the date or the group of the card below it */
 h3 {
   margin: 20px 0 6px;
@@ -109,6 +168,10 @@ h3 {
 .note {
   color: var(--muted);
   font-size: 14px;
+}
+
+.note.below {
+  margin-top: 8px;
 }
 
 .problem {
@@ -124,20 +187,26 @@ h3 {
 /* Without `min-width`, inputs keep a fixed width and overflow small screens. */
 button,
 input,
-select {
+textarea {
   min-width: 0;
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--raised);
   color: inherit;
   font: inherit;
 }
 
-/* Safari on an iPhone ignores the minimum height of a select, and makes it 29 px. */
-select {
-  height: 44px;
+textarea {
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+:is(input, textarea):disabled {
+  background: none;
+  color: var(--muted);
+  opacity: 1;
 }
 
 /* Without this, an iPhone gives it a shape of its own. */
@@ -153,6 +222,7 @@ input[type="search"] {
 /* Without the small arrows that a computer adds, which a phone does not have */
 input[type="number"] {
   appearance: textfield;
+  text-align: right;
 }
 
 input[type="number"]::-webkit-inner-spin-button {
@@ -187,6 +257,72 @@ button.primary:enabled {
   background: none;
 }
 
+/* Several options, where any number of them can be on */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggles button {
+  background: var(--raised);
+}
+
+.toggles [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* The 7 days of the week, in a single row */
+.toggles.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.toggles.days button {
+  padding: 0;
+}
+
+/* An icon button that stays on */
+.toggle[aria-pressed="true"]:enabled {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* A few options where only one can be on. Each one is a radio button that covers its label. */
+.choices {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+}
+
+.choices label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choices label:has(:checked) {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
 /* Only the shape of the file is used, with the color of the text. */
 .icon {
   flex: none;
@@ -204,12 +340,32 @@ button.primary:enabled {
   mask-image: url("icons/arrow_drop_down.svg");
 }
 
+[data-icon="check"] {
+  mask-image: url("icons/check.svg");
+}
+
+[data-icon="check_box"] {
+  mask-image: url("icons/check_box.svg");
+}
+
+[data-icon="check_box_filled"] {
+  mask-image: url("icons/check_box_filled.svg");
+}
+
+[data-icon="check_box_outline_blank"] {
+  mask-image: url("icons/check_box_outline_blank.svg");
+}
+
 [data-icon="close"] {
   mask-image: url("icons/close.svg");
 }
 
 [data-icon="delete"] {
   mask-image: url("icons/delete.svg");
+}
+
+[data-icon="dns"] {
+  mask-image: url("icons/dns.svg");
 }
 
 [data-icon="drag_handle"] {
@@ -220,8 +376,16 @@ button.primary:enabled {
   mask-image: url("icons/edit.svg");
 }
 
-[data-icon="save"] {
-  mask-image: url("icons/save.svg");
+[data-icon="favorite"] {
+  mask-image: url("icons/favorite.svg");
+}
+
+[data-icon="favorite_filled"] {
+  mask-image: url("icons/favorite_filled.svg");
+}
+
+[data-icon="priority_high"] {
+  mask-image: url("icons/priority_high.svg");
 }
 
 /* Load all of them with the page. Later, there can be no connection when one is needed. */
@@ -229,9 +393,36 @@ body::after {
   content: "";
   position: absolute;
   mask-image:
-    url("icons/add.svg"), url("icons/arrow_drop_down.svg"), url("icons/close.svg"),
-    url("icons/delete.svg"), url("icons/drag_handle.svg"), url("icons/edit.svg"),
-    url("icons/save.svg");
+    url("icons/add.svg"), url("icons/arrow_drop_down.svg"), url("icons/check.svg"),
+    url("icons/check_box.svg"), url("icons/check_box_filled.svg"),
+    url("icons/check_box_outline_blank.svg"), url("icons/close.svg"), url("icons/delete.svg"),
+    url("icons/dns.svg"), url("icons/drag_handle.svg"), url("icons/edit.svg"),
+    url("icons/favorite.svg"), url("icons/favorite_filled.svg"), url("icons/priority_high.svg");
+}
+
+/* The heart of a favorite, after its name. The last word goes with it to the next line. */
+.heart {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+}
+
+.keep {
+  white-space: nowrap;
+}
+
+/* A value outside of its limits. The exclamation stands on the line of the text, and is as tall. */
+.warning {
+  color: var(--accent);
+}
+
+.warning .icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: -0.2em;
+  vertical-align: -0.125em;
 }
 
 /* So it is hard to tap the wrong one */
@@ -248,7 +439,7 @@ body::after {
   align-items: center;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--raised);
   white-space: nowrap;
 }
@@ -263,8 +454,147 @@ body::after {
   cursor: pointer;
 }
 
+/* When there is no date yet */
+.date > .empty {
+  color: var(--muted);
+}
+
+/* The day, with the previous one and the next one */
+.day {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+/* In `#bar`, that one has the space. */
+#content .day {
+  margin-bottom: 16px;
+}
+
+.day .date {
+  flex: 1;
+  justify-items: center;
+}
+
+.previous .icon {
+  rotate: 90deg;
+}
+
+.next .icon {
+  rotate: -90deg;
+}
+
+/* In a row, its other buttons are also muted. */
+.check {
+  color: var(--muted);
+}
+
+/* dropdown.js places its list, which looks like the admin menu. */
+.dropdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 12px;
+  background: var(--raised);
+}
+
+.dropdown:disabled {
+  background: none;
+}
+
+.dropdown > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-list,
+#admin-menu {
+  inset: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 2px 10px rgb(53 51 50 / 0.3);
+}
+
+.dropdown-list {
+  position: fixed;
+  margin: 0;
+  overscroll-behavior: contain;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dropdown-list > *,
+#admin-menu a {
+  padding: 10px 12px;
+  color: var(--muted);
+}
+
+/* Where the keyboard is */
+.dropdown-list > .active {
+  background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
+  color: var(--text);
+}
+
+.dropdown-list > [aria-selected="true"],
+#admin-menu [aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.dropdown-list > .active[aria-selected="true"] {
+  background: var(--accent-hover);
+}
+
+/* Our own "x", because the one of a browser is small, and not always there */
+.search {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.search input {
+  flex: 1;
+  padding-right: 44px;
+}
+
+.search ::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  position: absolute;
+  inset: 0 0 0 auto;
+  color: var(--muted);
+}
+
+.clear .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.search input:placeholder-shown + .clear {
+  display: none;
+}
+
+/* What is above a list, such as a search, with its "+" or not */
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filters > .icon-button {
+  margin-right: -8px;
+}
+
 /* A card has almost the color of --raised, where nobody would see an input. */
-.card :is(input, select, .date) {
+.card :is(input:enabled, textarea:enabled, .date, .dropdown:enabled) {
   background: var(--bg);
 }
 
@@ -278,19 +608,68 @@ body::after {
     background: var(--accent-hover);
   }
 
-  .icon-button:hover:enabled {
+  .icon-button:hover:enabled,
+  .home:hover {
     background: var(--accent-soft);
   }
 
   .handle:hover:enabled {
     background: none;
   }
+
+  :is(.toggles [aria-pressed="true"], .toggle[aria-pressed="true"]):hover:enabled {
+    background: var(--accent-hover);
+  }
+
+  .dropdown:hover:enabled {
+    background: var(--raised);
+  }
+
+  .clear:hover:enabled {
+    background: none;
+    color: var(--text);
+  }
+
+  :is(.dropdown-list > *, #admin-menu a):hover {
+    background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
+    color: var(--text);
+  }
+
+  :is(.dropdown-list > [aria-selected="true"], #admin-menu [aria-current="page"]):hover {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  /* All of the line gets the color, and not only its text. Its checkbox has its own. */
+  .open:hover:enabled {
+    background: none;
+  }
+
+  .front:has(> .open:hover:enabled) {
+    background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
+  }
+
+  .swipe:not(.far) > .icon-button:hover:enabled {
+    background: none;
+  }
 }
 
 :focus-visible,
-.date:focus-within {
+.date:focus-within,
+.choices label:has(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* The outline of a field touches it. With a gap, it looks like two. */
+:is(input, textarea, .dropdown):focus-visible,
+.date:focus-within {
+  outline-offset: -1px;
+}
+
+/* Inside of what is cut at its edges */
+:is(.line button, #admin-menu a):focus-visible {
+  outline-offset: -2px;
 }
 
 .field {
@@ -306,6 +685,133 @@ body::after {
 .form {
   display: grid;
   gap: 14px;
+}
+
+/* Or else a long name makes the form wider than the screen. */
+.form > * {
+  min-width: 0;
+}
+
+/* Two fields side by side */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* A group of fields that opens */
+summary {
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* A number with its unit */
+.measure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.measure > input {
+  flex: 1;
+  width: 0;
+}
+
+.measure > .note {
+  min-width: 20px;
+}
+
+.pair .measure > .note {
+  min-width: 28px;
+}
+
+/*
+ * One line entries: a text, and at the right edge a number and its unit. All the entries of a list
+ * have the same columns, so the unit is as wide as the widest one. An entry with a dropdown has
+ * columns of its own, or else it makes the others wider.
+ */
+.entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px 8px;
+}
+
+.entries:not(:has(.measure > .note)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.entry {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.entry:has(.dropdown) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+}
+
+/* A dropdown without a number */
+.entry:has(.dropdown:first-child) {
+  grid-template-columns: minmax(0, 1fr) 50%;
+}
+
+/* As high as the row, so a tap above or below the text also goes to its field */
+.entry > label {
+  display: grid;
+  align-items: center;
+  min-height: 36px;
+}
+
+.entry > .measure {
+  display: contents;
+}
+
+.entry > .measure > .note {
+  min-width: 0;
+}
+
+.entry > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Below a heading */
+.heading + .entries > .entry > :first-child {
+  padding-left: 16px;
+}
+
+.entry :is(input, .dropdown) {
+  min-height: 36px;
+}
+
+.entry input {
+  padding: 0 8px;
+}
+
+/* Room for 5 digits, plus its sides */
+.entry input[type="number"] {
+  flex: none;
+  box-sizing: content-box;
+  width: 5ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry .number {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry .dropdown {
+  min-width: 64px;
+  padding: 0 2px 0 8px;
+}
+
+.entry .dropdown:not(:first-child) {
+  max-width: 184px;
 }
 
 /* It has cards and inputs like a page does, so it has the same background. */
@@ -328,10 +834,11 @@ dialog::backdrop {
 
 /*
  * The title and the "X", and the buttons at the bottom, stay in place when the rest scrolls. Their
- * margin of 4 px is for the outline of what is next to them, or else they cover it.
+ * margin of 4 px is for the outline of what is next to them, or else they cover it. A page can also
+ * have buttons at the bottom: they are the last thing in what it returns.
  */
 .dialog-header,
-dialog > .icons {
+:is(dialog, #content > *) > .icons:last-child {
   position: sticky;
   z-index: 1;
   display: flex;
@@ -347,42 +854,183 @@ dialog > .icons {
   gap: 4px;
 }
 
+.dialog-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .dialog-header .icon-button {
   margin-right: -8px;
 }
 
 dialog h2 {
-  min-width: 0;
   margin: 0;
   padding: 9px 0;
   font-size: 18px;
-  overflow-wrap: anywhere;
 }
 
-dialog:has(> .icons) {
+/* What goes below the title, such as a date */
+dialog h2:has(+ .note) {
   padding-bottom: 0;
 }
 
-dialog > .icons {
+dialog:has(> .icons),
+body:has(> #content > * > .icons:last-child) {
+  padding-bottom: 0;
+}
+
+html:has(#content > * > .icons:last-child) {
+  scroll-padding-bottom: 68px;
+}
+
+:is(dialog, #content > *) > .icons:last-child {
   bottom: 0;
-  justify-content: end;
   margin-top: 4px;
   padding: 8px 0 12px;
 }
 
-/* Far from the others, at the left */
-dialog > .icons > :has([data-icon="delete"]) {
-  margin-right: auto;
+/* Delete and the ones that stay on go at the left, far from the others. */
+:is(dialog, #content > *) > .icons:last-child > :has([data-icon="delete"]) {
   margin-left: -8px;
 }
 
+:is(dialog, #content > *)
+  > .icons:last-child
+  > :nth-child(1 of :not(.toggle, :has([data-icon="delete"]))) {
+  margin-left: auto;
+}
+
 /* Lists */
+
+.tile,
+.card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+}
 
 .list .card {
   margin-bottom: 8px;
 }
 
-/* The handle to move it, its text, and its buttons */
+/*
+ * A table: a card with lines, from table.js. All of them have the same height: the first one has the
+ * space of its border.
+ */
+.lines {
+  padding: 0;
+  overflow: clip;
+}
+
+.line + .line {
+  border-top: 1px solid var(--border);
+}
+
+.line:first-child > .front {
+  padding-top: 1px;
+}
+
+.front {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+}
+
+.front > .check {
+  margin-left: 4px;
+}
+
+.open {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr fit-content(50%);
+  align-content: center;
+  align-items: baseline;
+  gap: 0 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.check + .open {
+  padding-left: 4px;
+}
+
+.check[aria-checked="false"] + .open {
+  color: var(--muted);
+}
+
+.open > .value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.open > .note {
+  grid-column: 1 / -1;
+}
+
+/* A second text, at the right of the note, or of nothing */
+.open > .note:has(+ .note) {
+  grid-column: 1;
+}
+
+.open > .note.value {
+  grid-column: 2;
+  white-space: normal;
+}
+
+/*
+ * A line to delete with a swipe to the left. Its button is behind what moves. Only the button gets
+ * the color, and it is as wide as what is uncovered, or else the color is seen around the line.
+ */
+.swipe {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.swipe > .front {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  transition: translate 0.15s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.swiping > .front {
+  transition: none;
+}
+
+.swipe > .icon-button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  justify-content: end;
+  width: 56px;
+  height: 100%;
+  padding-right: 16px;
+  border-radius: 0;
+}
+
+.swipe.far > .icon-button {
+  width: var(--uncovered);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe > .front {
+    transition: none;
+  }
+}
+
+/* The handle to move it or its checkbox, its text, and its buttons */
 .row {
   display: flex;
   align-items: center;
@@ -391,12 +1039,16 @@ dialog > .icons > :has([data-icon="delete"]) {
   padding: 4px 8px 4px 16px;
 }
 
-.row:has(.handle) {
+.row:has(.handle, .check) {
   padding-left: 4px;
 }
 
 .row .icon-button {
   color: var(--muted);
+}
+
+.icon-button.check[aria-checked="true"] {
+  color: var(--accent);
 }
 
 .names {
@@ -433,42 +1085,54 @@ dialog > .icons > :has([data-icon="delete"]) {
 
 /* The page */
 
-nav {
+/* Its height is the same with the tabs, with the name of a page, and with a "+" or not. */
+#bar {
   display: flex;
+  justify-content: space-between;
   gap: 4px;
+  min-height: 44px;
   margin-bottom: 16px;
 }
 
-nav a,
-nav > button {
+#tabs {
+  display: flex;
+  gap: 4px;
+}
+
+#page-title {
+  align-self: center;
+  min-width: 0;
+  margin: 0 12px 0 0; /* 16 px to the "+" */
+}
+
+#action {
+  align-self: center;
+}
+
+#tabs a {
   padding: 10px 12px;
-  border-radius: 8px;
-  background: none;
+  border-radius: 12px;
   color: var(--muted);
+}
+
+:is(#tabs, #admin-menu) a {
   text-decoration: none;
 }
 
-nav [aria-current="page"] {
+#tabs [aria-current="page"] {
   background: var(--accent-soft);
   color: var(--text);
   font-weight: 600;
 }
 
-#admin {
-  display: flex;
-  align-items: center;
-  padding: 0 6px 0 12px;
+#admin[aria-current="page"] {
+  background: var(--accent-soft);
 }
 
-/* app.js places it below "Admin". */
+/* app.js places it below its button. The margin keeps it away from the edge of the screen. */
 #admin-menu {
-  inset: auto;
-  margin: 0;
-  padding: 4px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--raised);
-  box-shadow: 0 2px 10px rgb(53 51 50 / 0.3);
+  position: absolute;
+  margin: 0 0 0 16px;
 }
 
 #admin-menu a {
@@ -476,21 +1140,10 @@ nav [aria-current="page"] {
   min-width: 160px;
 }
 
-#action {
-  margin-left: auto;
-}
-
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 8px;
-}
-
-.tile,
-.card {
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--surface);
 }
 
 .tile .label {
@@ -504,11 +1157,61 @@ nav [aria-current="page"] {
   line-height: 1.3;
 }
 
+/* How much of a goal is done, and then what is only planned */
+.bar {
+  position: relative;
+  margin: 6px 0;
+}
+
+.fill {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  overflow: clip;
+}
+
+.fill > .done {
+  background: var(--accent);
+}
+
+.fill > .planned {
+  background: var(--planned);
+}
+
+/* Where it starts and ends to be on track */
+.marks {
+  position: absolute;
+  inset-block: -2px;
+  border-inline: 2px solid color-mix(in srgb, var(--muted) 75%, var(--surface));
+}
+
 a {
   color: var(--accent-text);
 }
 
-#content.loading {
+/* EXAMPLE: only for the page "Styles" */
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.samples + .samples {
+  margin-top: 16px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 44px;
+  height: 20px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+/* While a page loads */
+#content[inert] {
   opacity: 0.5;
 }
 

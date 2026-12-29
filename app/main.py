@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -48,6 +49,13 @@ def fetch_all(query: str, parameters: dict | None = None) -> list[dict]:
 
 
 def change(query: str, parameters: dict) -> None:
+    """A phone can lose the answer and send it again, so there can be nothing left to change."""
+    with pool.connection() as connection:
+        connection.execute(query, parameters)
+
+
+def change_existing(query: str, parameters: dict) -> None:
+    """For what only makes sense if it still exists."""
     with pool.connection() as connection:
         if connection.execute(query, parameters).rowcount == 0:
             raise HTTPException(404, "This does not exist any more.")
@@ -106,37 +114,29 @@ def delete_entry(day: date) -> None:
 
 @app.get("/api/items")
 def list_items() -> list[dict]:
-    return fetch_all("SELECT id, name FROM item ORDER BY position, id")
+    return fetch_all("SELECT id, name, done FROM item ORDER BY position, id")
 
 
 class ItemInput(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
+class ItemDone(BaseModel):
+    done: bool
+
+
 class ItemOrder(BaseModel):
-    ids: list[int]
-
-
-@app.post("/api/items", status_code=204)
-def add_item(item: ItemInput) -> None:
-    """Add an item at the end."""
-    change(
-        """
-        INSERT INTO item (name, position)
-        SELECT %(name)s, coalesce(max(position), 0) + 1 FROM item
-        """,
-        {"name": item.name},
-    )
+    ids: list[UUID]
 
 
 # Before the next one, or else "order" would be read as an id.
 @app.put("/api/items/order", status_code=204)
 def order_items(order: ItemOrder) -> None:
-    change(
+    change_existing(
         """
         UPDATE item
         SET position = place.position
-        FROM unnest(%(ids)s::integer[]) WITH ORDINALITY AS place (id, position)
+        FROM unnest(%(ids)s::uuid[]) WITH ORDINALITY AS place (id, position)
         WHERE item.id = place.id
         """,
         {"ids": order.ids},
@@ -144,12 +144,27 @@ def order_items(order: ItemOrder) -> None:
 
 
 @app.put("/api/items/{item_id}", status_code=204)
-def save_item(item_id: int, item: ItemInput) -> None:
-    change("UPDATE item SET name = %(name)s WHERE id = %(id)s", {"id": item_id, "name": item.name})
+def save_item(item_id: UUID, item: ItemInput) -> None:
+    """Add an item at the end, or change the name of one that exists."""
+    change(
+        """
+        INSERT INTO item (id, name, position)
+        SELECT %(id)s, %(name)s, coalesce(max(position), 0) + 1 FROM item
+        ON CONFLICT (id) DO UPDATE SET name = excluded.name
+        """,
+        {"id": item_id, "name": item.name},
+    )
+
+
+@app.put("/api/items/{item_id}/done", status_code=204)
+def save_item_done(item_id: UUID, item: ItemDone) -> None:
+    change_existing(
+        "UPDATE item SET done = %(done)s WHERE id = %(id)s", {"id": item_id, "done": item.done}
+    )
 
 
 @app.delete("/api/items/{item_id}", status_code=204)
-def delete_item(item_id: int) -> None:
+def delete_item(item_id: UUID) -> None:
     change("DELETE FROM item WHERE id = %(id)s", {"id": item_id})
 
 

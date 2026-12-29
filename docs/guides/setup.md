@@ -49,7 +49,7 @@ The application creates its own tables when it starts.
 
 The repository needs access to the self-hosted runner. It does not need any secrets.
 
-Every push to `main` then deploys the application.
+Every push to `main` then deploys the application, also the merge of a pull request. A push to another branch does not.
 
 ## 4. nginx
 

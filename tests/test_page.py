@@ -25,9 +25,11 @@ def test_icons_have_their_style():
     """Without its rule, an icon is a square. The second URL loads its file with the page."""
     icons = {path.stem for path in (STATIC_DIRECTORY / "icons").iterdir()}
     used = {
-        *re.findall(r'\bicon(?:Button)?\(\s*"(\w+)"', SCRIPTS),
+        *re.findall(r'\b(?:icon|iconButton|createToggleButton)\(\s*"(\w+)"', SCRIPTS),
         *re.findall(r'data-icon="(\w+)"', INDEX),
     }
+    for names in re.findall(r"\bdataset\.icon = ([^;]+);", SCRIPTS):  # one that changes
+        used.update(re.findall(r'"(\w+)"', names))
     assert "close" in used
     assert used <= icons
     for name in icons:

@@ -9,12 +9,12 @@ You propose ideas for a part of the page that the template does not have. The ow
 
 ## Before you propose
 
-- Read `CLAUDE.md`, above all "Page", "Sizes" and "Colors", then `app/static/style.css` and `dom.js`. Look also at `../workout-tracker` and `../money-manager`: one of them may already have it, and then using the same is the first option.
+- Read the three documents in `docs/styles/`, then `app/static/style.css` and `dom.js`. Look also at the pages of the finished projects next to this one, in `..`: one of them may already have it, and then using the same is the first option.
 - Think about what the owner does with it, how often, and with which hand on a phone. What is done every day needs the fewest taps.
 
 ## Rules
 
-- "Sizes" and "Colors" are the same in every project, and you do not change them. Propose only what they do not cover, with the values of what is most similar.
+- `sizes.md` and `colors.md` are the same in every project, and you do not change them. Propose only what they do not cover, with the values of what is most similar.
 - Everything has to be possible with plain HTML, CSS and JavaScript, and without what needs HTTPS. Prefer it without a library.
 - For a chart, plain HTML and CSS are enough for bars. For what they cannot do, such as lines with many points or a zoom, the owner already uses ECharts: the commit `93dc5d4` of `../web-page-project-template` has it, in `app/static/charts.js`. It is 1 MB, so say it when you propose it.
 - Do not add decoration, animations or options that nobody asked for.
@@ -37,5 +37,5 @@ You propose ideas for a part of the page that the template does not have. The ow
 - **File:** the path of the mockups.
 - **Options:** for each one, what it is, what is good and what is bad about it, in one or two sentences.
 - **Recommended:** which one, and why.
-- **For every project:** if it is worth adding to the template, what to add to "Page", "Sizes" or "Colors".
+- **For every project:** if it is worth adding to the template, what to add to each document in `docs/styles/`, with a name for the new component.
 - **Not checked:** what you could not see, such as how it works on the iPhone.

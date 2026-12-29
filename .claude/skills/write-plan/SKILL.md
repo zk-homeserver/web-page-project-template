@@ -5,7 +5,7 @@ description: The structure of PLAN.md, the document that a developer follows to 
 
 # Write PLAN.md
 
-It is for a developer who knows the language and has the repository, but was not in any conversation. **Write what was decided and cannot be seen in the code, with the reason if it is surprising.** Without the reason, somebody will "correct" it. Do not repeat `CLAUDE.md` or `SPEC.md`: link to the section.
+It is for a developer who knows the language and has the repository, but was not in any conversation. **Write what was decided and cannot be seen in the code, with the reason if it is surprising.** Without the reason, somebody will "correct" it. Do not repeat `CLAUDE.md`, `SPEC.md` or the documents in `docs/`: link to the section.
 
 Use these sections, and leave out the ones that do not apply.
 
@@ -15,7 +15,7 @@ A list with a checkbox for each step. The project manager marks them, and notes 
 
 ## 1. Before you start
 
-- What to read, and what this plan changes from `CLAUDE.md` or `TEMPLATE.md`.
+- What to read, and what this plan changes from `CLAUDE.md`, `TEMPLATE.md` or the documents in `docs/`.
 - The rules that can never be broken, such as "an entry can never be added twice", and what would happen.
 - Finished projects with parts to copy, and exactly which file or function.
 
