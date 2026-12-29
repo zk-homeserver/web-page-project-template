@@ -1,4 +1,4 @@
-import { api } from "./api.js";
+import { api } from "./shared/api.js";
 import {
   createCheckbox,
   createHeading,
@@ -7,8 +7,8 @@ import {
   iconButton,
   problemText,
   sendFromPage,
-} from "./dom.js";
-import { fullDate, number } from "./format.js";
+} from "./shared/dom.js";
+import { fullDate, number } from "./shared/format.js";
 import { addItem } from "./items.js";
 
 const tile = (title, value, note) =>

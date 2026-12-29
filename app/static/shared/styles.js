@@ -1,4 +1,4 @@
-import { createDayRow, dayAddress } from "./day.js";
+import { addressDay, createDayRow, dayAddress } from "./day.js";
 import {
   button,
   createBar,
@@ -72,14 +72,14 @@ const createFoods = () => [
 ];
 
 /**
- * EXAMPLE: every part that the template has, with made-up data, to see how they look. Nothing is
- * saved: a reload brings all of it back.
+ * Most of the components, with made-up data, to see how they look. Nothing is saved: a reload brings
+ * all of it back.
  */
-export async function showStyles(reload, day) {
+export async function showStyles(reload, value) {
   return element(
     "div",
     "",
-    showDayRow(day),
+    showDayRow(addressDay(value)),
     ...showTables(),
     showInfoRows(),
     showInputRows(),

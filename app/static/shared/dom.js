@@ -16,7 +16,7 @@ export function button(text, onClick, className) {
   return node;
 }
 
-/** The shape of a file in static/icons/. A new one also goes in style.css. */
+/** The shape of a file in icons/. A new one also goes in the style.css next to that folder. */
 export function icon(name) {
   const node = element("span", "icon");
   node.dataset.icon = name;

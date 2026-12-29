@@ -2,11 +2,14 @@
 
 The backend is Python with FastAPI and psycopg 3, and PostgreSQL 16 with plain SQL, with no ORM and no migration tool.
 
-| File              | Purpose |
-| ----------------- | ------- |
-| `app/main.py`     | Web server and API |
-| `app/database.py` | Settings, from environment variables |
-| `app/schema.sql`  | Tables, created when the application starts |
+| File                     | Belongs to   | Purpose |
+| ------------------------ | ------------ | ------- |
+| `app/main.py`            | The project  | The API. Uvicorn runs `app.main:app` |
+| `app/schema.sql`         | The project  | Tables, created when the application starts |
+| `app/shared/server.py`   | The template | The web server, which creates the tables and serves the page |
+| `app/shared/database.py` | The template | Settings, from environment variables, the pool of connections, and the functions to read and change data |
+
+What the server needs only in one project, such as what to do with an error of the database, goes in its `main.py`, which has `app`.
 
 ## API
 
@@ -28,4 +31,5 @@ The backend is Python with FastAPI and psycopg 3, and PostgreSQL 16 with plain S
 ## Environment variables
 
 - Read required variables with `os.environ[...]` and optional ones with `os.getenv(..., default)`. The names are always `DB_SERVER`, `DB_DATABASE`, `DB_UID` and `DB_PWD`.
-- A new variable goes in `.env.sample` and in the environment file in [`setup.md`](../guides/setup.md). It also has to be added by hand to `~/secrets/project-name.env` on the server before the deployment.
+- On the server they are in `~/secrets/<name>.env`. On the development PC, `.env` is a copy of `.env.sample` with the values, only for a database that is not the [temporary one](./testing.md).
+- A new variable goes in `.env.sample`. It also has to be added by hand to `~/secrets/<name>.env` on the server before the deployment.

@@ -1,4 +1,4 @@
-import { api, loadForDialog } from "./api.js";
+import { api, loadForDialog } from "./shared/api.js";
 import {
   createEntries,
   createEntry,
@@ -10,8 +10,8 @@ import {
   openFromPage,
   saveButton,
   showDialog,
-} from "./dom.js";
-import { fullDate, number, today } from "./format.js";
+} from "./shared/dom.js";
+import { fullDate, number, today } from "./shared/format.js";
 
 /** EXAMPLE: a page with a list to edit. */
 export async function showEntries(reload) {

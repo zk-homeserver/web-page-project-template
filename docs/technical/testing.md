@@ -5,7 +5,8 @@ uv run .claude/skills/test-database/database.py start
 uv run .claude/skills/test-database/database.py run uv run pytest
 ```
 
-`test_page.py` checks the URLs in `index.html` and `style.css`, and the icons. `test_main.py` needs the temporary PostgreSQL below and is skipped without it, so run the tests as above. It uses a schema of its own, and leaves the rest of the database as it is.
+- `tests/shared/test_page.py` checks the URLs, the files, the imports and the icons of the page.
+- `tests/test_main.py` has the tests of the API. `tests/shared/database.py` gives them an empty database for each test, in a schema of its own, so the rest of the database stays as it is. **Without the temporary PostgreSQL below, they are skipped and prove nothing**, so run the tests as above.
 
 Then check the page in a browser, with made-up data. If it has a form, also save with the application stopped: the form has to stay open, with what was typed.
 
@@ -16,8 +17,7 @@ Then check the page in a browser, with made-up data. If it has a form, also save
 uv run .claude/skills/test-database/database.py run uv run uvicorn app.main:app --reload
 
 # Add made-up data, once the application has created the tables
-# EXAMPLE: replace with this project's tables
-uv run .claude/skills/test-database/database.py sql "INSERT INTO entry SELECT day, 50 + 50 * random() FROM generate_series(current_date - 399, current_date, '1 day') AS day"
+uv run .claude/skills/test-database/database.py sql tests/made-up-data.sql
 
 # Stop it and delete it
 uv run .claude/skills/test-database/database.py stop
@@ -27,16 +27,16 @@ After a change in `Dockerfile`, `.dockerignore` or the dependencies, also test t
 
 ```powershell
 # Build it and run it on http://localhost:8001
-docker build -t project-name:test .
-docker network create project-name-test
-docker run -d --name project-name-test-db --network project-name-test -e POSTGRES_DB=project_name -e POSTGRES_PASSWORD=test postgres:16-alpine
-while (-not (docker exec project-name-test-db pg_isready -h localhost | Select-String "accepting")) { Start-Sleep 1 }
-docker run -d --name project-name-test --network project-name-test -p 127.0.0.1:8001:8000 -e DB_SERVER=project-name-test-db -e DB_DATABASE=project_name -e DB_UID=postgres -e DB_PWD=test project-name:test
+docker build -t web-page:test .
+docker network create web-page-test
+docker run -d --name web-page-test-db --network web-page-test -e POSTGRES_DB=test -e POSTGRES_PASSWORD=test postgres:16-alpine
+while (-not (docker exec web-page-test-db pg_isready -h localhost | Select-String "accepting")) { Start-Sleep 1 }
+docker run -d --name web-page-test --network web-page-test -p 127.0.0.1:8001:8000 -e DB_SERVER=web-page-test-db -e DB_DATABASE=test -e DB_UID=postgres -e DB_PWD=test web-page:test
 
 # Delete all of it
-docker rm -f -v project-name-test project-name-test-db
-docker network rm project-name-test
-docker image rm project-name:test
+docker rm -f -v web-page-test web-page-test-db
+docker network rm web-page-test
+docker image rm web-page:test
 ```
 
 To try it on the phone, publish the port with the address of the PC on the home network instead of `127.0.0.1`. Any device on that network can then open it. This also shows what does not work without HTTPS.

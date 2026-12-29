@@ -12,7 +12,7 @@ Use only the temporary database of the `test-database` skill, with made-up data.
 ## 1. Tests
 
 - Run all of them, and check that none was skipped.
-- No URL in the modules of `app/static/` starts with "/". It would work here and fail behind nginx, and the tests only check `index.html` and `style.css`.
+- No URL in the modules of `app/static/` starts with "/". It would work here and fail behind nginx. The tests find the usual ones, such as the one of `api()` or an `href`, but not one that is made in another way.
 
 ## 2. How it looks
 
@@ -39,10 +39,17 @@ Then compare the numbers on the page with a query with `sql`.
 
 ## 4. Final checks
 
-- Each sentence in `SPEC.md` is true. Go through them one by one.
-- "Final checks" in `PLAN.md`.
+- Each sentence that this change added to `project/spec.md`, or corrected in it, is true. Go through them one by one. What the others say still works.
+- "Final checks" in `project/plan.md`.
 - The Docker image, if `docs/technical/testing.md` says that it has to be tested.
-- In a new project, nothing is left of the template: search for its three names, which are in "Names" of `../web-page-project-template/CLAUDE.md`, and for the marks of its example.
+- In a project, the files of the template are as they were. The first command shows nothing, and the second one only the name of the project, its own variables and dependencies, and what `project/spec.md` lists:
+
+    ```powershell
+    git diff --stat template/main...HEAD -- '*/shared/*'
+    git diff --stat template/main...HEAD -- . ':!project' ':!README.md' ':!app' ':!tests'
+    ```
+
+- In a new project, nothing is left of the example. "Deploy it" in `docs/technical/set-up.md` has the search.
 - `git status` has no real data, `.env` or temporary files.
 
 ## Not possible here

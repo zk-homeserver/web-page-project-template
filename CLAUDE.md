@@ -1,17 +1,26 @@
-# project-name
+# Web page project
 
-<One sentence: what this page shows, and where its data comes from.>
+A small web page for one person, used mostly on a phone. This file belongs to the template, and is the same in every project. What is only about this one is in `project/`, which starts with its status:
 
-If `TEMPLATE.md` exists, this is a new copy of the template: follow that file first, unless you are an agent of the team with a task of your own, or this is the template itself, in the folder `web-page-project-template`.
+@project/status.md
+
+**What the status says that is done is not done again.** If this is a new project that is not set up, follow [`docs/technical/set-up.md`](docs/technical/set-up.md) first, unless you are an agent of the team with a task of your own.
 
 ## How we work
 
 - **Ask before building** when the data, the sections or the way it is updated is unclear. Do not guess.
 - **Keep it simple.** No new dependency, abstraction, option or service unless the task needs it.
-- **Work in a branch**, unless the user asks for a change directly on `main`. Create it from an updated `main`, with the type of the change and a short name, such as `feat/summary-section`. Commit there only what belongs to the task, and push it, without asking: `git push -u origin feat/summary-section`.
+- **Work in a branch**, unless the user asks for a change directly on `main`. Create it from an updated `main`, with the type of the change and a short name, such as `feat/summary-section`. Commit there only what belongs to the task, and push it, without asking: `git push -u origin feat/summary-section`. Only a new project is built on `main`, without pushing, until its first deployment.
 - **Only the user merges to `main`**, with a pull request that they create on GitHub, because that deploys to the server immediately. Give them the link that the push shows, with a title and a short description for it. Never commit or push to `main`, push in another repository, or use `ssh`, unless they ask for it.
-- **Commit messages** follow the Angular convention: `feat: add a summary section`. The type is `feat`, `fix`, `docs`, `refactor`, `perf` or `style`. The subject is imperative, starts in lowercase and has no final dot. If the reason is not obvious, it goes in the body.
+- **Commit messages** follow the Angular convention: `feat: add a summary section`. The type is `feat`, `fix`, `docs`, `refactor`, `perf` or `style`, and `chore` for the set-up and the updates from the template. The subject is imperative, starts in lowercase and has no final dot. If the reason is not obvious, it goes in the body.
 - **Say what was not tested.** The Docker image can be tested on the development PC, but the workflow and the nginx configuration have their first real test on the server.
+
+## Who each file belongs to
+
+- **The project:** `project/`, `README.md`, and everything in `app/` and `tests/` that is not in a folder called `shared`.
+- **The template:** everything else, such as the folders called `shared`, `docs/`, `.claude/` and this file. **Do not change them in a project**, or its updates from the template would have conflicts. Propose the change to the user for the template. In the template itself, they are what is changed.
+
+[`docs/workflow.md`](docs/workflow.md) has the few exceptions, and how a project gets what is new in the template.
 
 ## Documents
 
@@ -19,34 +28,20 @@ If `TEMPLATE.md` exists, this is a new copy of the template: follow that file fi
 
 | Before you | Read |
 | ---------- | ---- |
-| Change what the project does, or need to know why it is like that | [`docs/project.md`](docs/project.md) |
+| Start or finish a change, or write anything in `project/` | [`docs/workflow.md`](docs/workflow.md) |
+| Change what the project does, or need to know why it is like that | [`project/spec.md`](project/spec.md) |
 | Choose, describe or change what the page shows | [`docs/styles/components.md`](docs/styles/components.md) |
 | Write or change any HTML or CSS, or propose something new | Also [`docs/styles/sizes.md`](docs/styles/sizes.md) and [`docs/styles/colors.md`](docs/styles/colors.md) |
 | Change anything in `app/static/` | [`docs/technical/page.md`](docs/technical/page.md), and `components.md` |
 | Change the tables, the API, or what the page sends to it | [`docs/technical/database-and-api.md`](docs/technical/database-and-api.md) |
 | Run the tests or the application | [`docs/technical/testing.md`](docs/technical/testing.md) |
 | Change the `Dockerfile`, `compose.yaml`, the workflow, nginx or the icon of the page | [`docs/technical/deployment.md`](docs/technical/deployment.md) |
-| Postpone something, or start something that was postponed | [`docs/pending.md`](docs/pending.md) |
+| Postpone something, or start something that was postponed | [`project/pending.md`](project/pending.md) |
 
-- `docs/styles/` is for everybody, `docs/technical/` is mostly for who builds, and `docs/guides/` has the steps that the user follows: `new-project.md`, `setup.md` and `team.md`.
-- **Each thing is explained in one document**, and the others link to it. When a change makes one wrong, correct it in the same change. Write them for any reader, without "you" or "Claude", except the guides.
-- **`docs/pending.md` is not a list of orders.** Do not start anything in it unless the user asks. Write in it when they ask, or offer it when something is left for later.
-- `docs/guides/team.md` explains the agents in `.claude/`, which the user starts with `/project-manager`. While they work, `SPEC.md` says what the page does and `PLAN.md` how it is built.
-
-## The template
-
-This project started as a copy of `../web-page-project-template`, from its commit `<commit>`, and it keeps changing after it is deployed.
-
-- **Follow the documents that are here.** They describe the code that is here. The ones of the template can already be about components that this project does not have, or has with another name.
-- **Before adding or redesigning a part of the page, look at what is new in the template:**
-
-    ```powershell
-    git -C ../web-page-project-template log --oneline "<commit>..main" -- docs app/static .claude
-    ```
-
-- If something new is useful, propose it to the user, and bring the code and its document together. Once there is nothing left to bring, write the new commit above.
-- A component that is in `components.md` and not in the code can be copied from the template.
-- What would be useful in every project is proposed to the user for the template. Do not change the template from here.
+- `docs/styles/` is for everybody, `docs/technical/` is mostly for who builds, and `docs/guides/` has the steps that the user follows.
+- **Each thing is explained in one document**, and the others link to it. When a change makes one wrong, correct it in the same change, or propose it for the template if it is one of its files. Write them for any reader, without "you" or "Claude", except the guides.
+- **`project/pending.md` is not a list of orders.** Do not start anything in it unless the user asks. Write in it when they ask, or offer it when something is left for later.
+- `docs/guides/team.md` explains the agents in `.claude/`, which the user starts with `/project-manager`.
 
 ## Always
 
@@ -77,10 +72,10 @@ Python 3.14 with `uv`, FastAPI, Uvicorn, psycopg 3 (with its pool) and python-do
 
 ## Names
 
-One name in three forms, used the same way everywhere:
+Each project has one name in three forms, used the same way everywhere. The status has the real ones, and the documents write them like this:
 
-| Form           | Used for |
-| -------------- | -------- |
-| `project-name` | Repository, Compose service, container, Docker image (`project-name:latest`), URL path (`/project-name/`), icon on the home page (`project-name.svg`), environment file on the server (`~/secrets/project-name.env`) |
-| `project_name` | Database, database user |
-| `Project Name` | Page title, home page card, workflow name |
+| Form         | Example           | Used for |
+| ------------ | ----------------- | -------- |
+| `<title>`    | `Weather Station` | Title of the page, card on the home page |
+| `<name>`     | `weather-station` | Repository and folder, Compose service, container, Docker image (`<name>:latest`), URL path (`/<name>/`), icon on the home page (`<name>.svg`), environment file on the server (`~/secrets/<name>.env`) |
+| `<database>` | `weather_station` | Database, database user |

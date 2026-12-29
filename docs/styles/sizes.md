@@ -1,8 +1,8 @@
 # Sizes
 
-The sizes and spacings of the [components](./components.md). They are the same in every project, so all the pages look like one. **Use them for everything, also for what is new.** Do not choose another value because it looks better in one page: change it in all of the projects, or in none. For something that is not here, use the values of what is most similar.
+The sizes and spacings of the [components](./components.md). They are the same in every project, so all the pages look like one. **Use them for everything, also for what is new.** Do not choose another value because it looks better in one page: change it in the template, which changes it in all of the projects, or nowhere. For something that is not here, use the values of what is most similar.
 
-Only use another size when this one is not possible, such as when a text does not fit at 375 px. Then change only that value, and add it to a table of exceptions below this one, with the reason.
+Only use another size when this one is not possible, such as when a text does not fit at 375 px. Then change only that value, in the `app/static/style.css` of the project, and write it in the decisions of its `project/spec.md`, with the reason.
 
 | Part | Size |
 | ---- | ---- |
@@ -13,7 +13,7 @@ Only use another size when this one is not possible, such as when a text does no
 | Heading (`h2`) | 20 px, with 32 px above, also below the tabs, and 12 px below |
 | Heading with a button | 44 px, with 24 px above and 4 px below, so its text is where the one of an `h2` is. The button is 4 px from the right with an `h2`, and at the edge with an `h3`, which has 16 px. In a dialog, nothing above and below, because the form has its 14 px |
 | Heading (`h3`) without a button, such as the one of one line entries | 16 px, weight 600, with 32 px above and 12 px below, or nothing above if it is the first thing below the name of an admin page. In a dialog, 10 px above and 8 px below |
-| Row of the day | 44 px, with 16 px below. 8 px between its parts |
+| Row of the day | 44 px, with 16 px below. 8 px between its parts, and 16 px between it and the main button of the page, if there is one |
 | Smaller heading (`h3`) | 14 px, with 20 px above and 6 px below |
 | Text | 16 px, and 14 px for notes and labels |
 | Controls | 44 px high, with 12 px at each side of their text. An icon has 24 px, in a button of 44 × 44 px |

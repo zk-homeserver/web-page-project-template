@@ -1,44 +1,15 @@
-"""These need the temporary PostgreSQL that docs/technical/testing.md describes, and are skipped without it.
+"""The tests of the API, with an empty database for each one."""
 
-They use a schema of their own, so what is in the database stays as it is.
-"""
-
-import os
 from datetime import date
 from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
 
-from app.database import SCHEMA  # this also loads .env
+# Before the application, because it checks that the database is the temporary one
+from tests.shared.database import pool, tables  # noqa: F401
 
-if os.getenv("DB_SERVER") != "localhost":
-    pytest.skip("They need the temporary PostgreSQL in testing.md", allow_module_level=True)
-
-os.environ["PGOPTIONS"] = "-c search_path=project_name_test -c timezone=UTC"
-
-from app import main  # noqa: E402
-
-
-@pytest.fixture(scope="module", autouse=True)
-def pool():
-    with main.pool:
-        yield
-        execute("DROP SCHEMA project_name_test CASCADE")
-
-
-@pytest.fixture(autouse=True)
-def tables(pool):
-    """Every test starts with empty tables."""
-    execute("DROP SCHEMA IF EXISTS project_name_test CASCADE")
-    execute("CREATE SCHEMA project_name_test")
-    execute(SCHEMA)
-
-
-def execute(query):
-    with main.pool.connection() as connection:
-        connection.execute(query)
-
+from app import main
 
 # EXAMPLE: replace with the tests of this project's endpoints.
 

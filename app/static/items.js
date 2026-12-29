@@ -1,4 +1,4 @@
-import { api, loadForDialog } from "./api.js";
+import { api, loadForDialog } from "./shared/api.js";
 import {
   createRow,
   element,
@@ -11,8 +11,8 @@ import {
   saveButton,
   sendFromPage,
   showDialog,
-} from "./dom.js";
-import { createSortableList } from "./sortable.js";
+} from "./shared/dom.js";
+import { createSortableList } from "./shared/sortable.js";
 
 /** EXAMPLE: a page with a list in the order that the user chooses. */
 export async function showItems(reload) {

@@ -1,4 +1,4 @@
-name: Deploy Project Name dashboard
+name: Deploy
 
 on:
   push:

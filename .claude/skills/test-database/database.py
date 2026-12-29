@@ -114,9 +114,11 @@ match sys.argv[1:]:
         start()
     case ["run", *command] if command:
         run(command)
+    case ["sql", path] if path.endswith(".sql"):
+        sql(Path(path).read_text(encoding="utf-8"))
     case ["sql", text]:
         sql(text)
     case ["stop"]:
         stop()
     case _:
-        sys.exit("Use: database.py start | run <command> | sql <text> | stop")
+        sys.exit("Use: database.py start | run <command> | sql <text or file.sql> | stop")

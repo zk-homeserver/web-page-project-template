@@ -1,6 +1,6 @@
 # Colors
 
-The Ash palette: warm, muted grays, with no pure white or black. The colors are defined at the top of `app/static/style.css`, and no other ones are used. A new one is defined there for both modes, with `light-dark()`.
+The Ash palette: warm, muted grays, with no pure white or black. The colors are defined at the top of `app/static/shared/style.css`, and no other ones are used. A new one is defined there for both modes, with `light-dark()`.
 
 | Color | Use for |
 | ----- | ------- |

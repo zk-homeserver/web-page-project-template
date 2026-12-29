@@ -2,7 +2,7 @@
 
 The parts that a page is made of: what each one is for, how it behaves, and the function that makes it. [`sizes.md`](./sizes.md) has their sizes, and [`colors.md`](./colors.md) their colors.
 
-Use these parts before making a new one, and always through their function, so that all the pages look and work the same. The page "Styles" of the template, `#styles`, shows most of them with made-up data.
+Use these parts before making a new one, and always through their function, so that all the pages look and work the same. The page "Styles", `#styles`, shows most of them with made-up data. It is in the admin menu of the template, and of a new project until its page is built.
 
 ## Everywhere
 
@@ -26,9 +26,11 @@ Links in `<nav>`, one for each page that is used often. The button at their righ
 
 The admin button, next to the home icon, opens a menu with the pages that are used less. When one of them is open, the button is on, and the name of the page is in the place of the tabs, with its main button at the right.
 
+A page that only opens from another one, such as the details of an item, is neither in the menu nor in the tabs.
+
 ### Row of the day
 
-For a page that shows a day. It has the previous day, the date and the next day. `createDayRow()` makes it. If the page loads again for each day, it goes in the place of the tabs.
+For a page that shows a day. It has the previous day, the date and the next day. `createDayRow()` makes it. If the page loads again for each day, it goes in the place of the tabs, with the main button of the page at its right.
 
 ### Heading
 
@@ -36,7 +38,7 @@ The name of a section. It can have a button in its row, such as a "+". `createHe
 
 ### Tiles
 
-A few important values, side by side, each with a label above and maybe a note below. They have no shared function yet: `overview.js` of the template has the example.
+A few important values, side by side, each with a label above and maybe a note below. They have no shared function yet. The example of the template has them, in `app/static/overview.js`.
 
 ### Buttons at the bottom
 
@@ -146,7 +148,7 @@ For the fields that are used less, two side by side in a `pair`. `createGroup()`
 
 ## Icons
 
-They are in `app/static/icons/`, and `icon()` and `iconButton()` show them. Each one is an SVG file, and only its shape is used, with the color of the text.
+They are in `app/static/shared/icons/`, and the ones that only one project has in its `app/static/icons/`. `icon()` and `iconButton()` show them. Each one is an SVG file, and only its shape is used, with the color of the text.
 
 **The owner of the project provides them**, so ask for one that is missing. The only two that were made here are the `_filled` ones, from the outlines of `check_box_outline_blank` and `favorite`. [`page.md`](../technical/page.md#icons) says how to add one.
 
