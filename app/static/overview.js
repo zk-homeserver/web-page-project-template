@@ -1,6 +1,15 @@
-import { api } from "./api.js";
-import { element } from "./dom.js";
-import { fullDate, number } from "./format.js";
+import { api } from "./shared/api.js";
+import {
+  createCheckbox,
+  createHeading,
+  createRow,
+  element,
+  iconButton,
+  problemText,
+  sendFromPage,
+} from "./shared/dom.js";
+import { fullDate, number } from "./shared/format.js";
+import { addItem } from "./items.js";
 
 const tile = (title, value, note) =>
   element(
@@ -11,9 +20,20 @@ const tile = (title, value, note) =>
     note && element("div", "note", note),
   );
 
-/** EXAMPLE: the main page. */
-export async function showOverview() {
-  const { entries, average, latest, latest_day: latestDay } = await api("overview");
+/** EXAMPLE: the main page, with tiles and a section with checkboxes. */
+export async function showOverview(reload) {
+  const [overview, items] = await Promise.all([api("overview"), api("items")]);
+  const add = iconButton("add", "New item", () => addItem(reload));
+  return element(
+    "div",
+    "",
+    createTiles(overview),
+    createHeading("h2", "Items", add),
+    createChecklist(items),
+  );
+}
+
+function createTiles({ entries, average, latest, latest_day: latestDay }) {
   if (!entries) return element("p", "note", "There is no data yet");
   return element(
     "section",
@@ -22,4 +42,19 @@ export async function showOverview() {
     tile("Average", number(average, 1)),
     tile("Entries", number(entries)),
   );
+}
+
+function createChecklist(items) {
+  if (!items.length) return element("p", "note", "There are no items yet");
+  const problem = problemText();
+  const rows = items.map((item) => {
+    const save = (done) =>
+      sendFromPage(
+        () => api(`items/${item.id}/done`, { method: "PUT", body: { done } }),
+        problem,
+        item.name,
+      );
+    return createRow(item.name, "", [], createCheckbox(`${item.name}: done`, item.done, save));
+  });
+  return element("section", "", problem, element("ol", "list", ...rows));
 }

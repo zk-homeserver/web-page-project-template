@@ -3,15 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Project Name</title>
+    <title></title>
     <!-- Relative URLs, so the page works under any path in nginx. -->
     <link rel="icon" type="image/svg+xml" href="static/favicon.svg" />
+    <link rel="stylesheet" href="static/shared/style.css" />
     <link rel="stylesheet" href="static/style.css" />
     <script type="module" src="static/app.js"></script>
   </head>
   <body>
+    <!-- pages.js adds the title, the tabs and the admin menu, from the app.js of the project. -->
     <header>
-      <h1><a href="#">Project Name</a></h1>
+      <h1><a href="#" id="title"></a></h1>
+      <button
+        type="button"
+        id="admin"
+        class="icon-button"
+        popovertarget="admin-menu"
+        aria-label="Admin"
+        title="Admin"
+        hidden
+      >
+        <span class="icon" data-icon="dns"></span>
+      </button>
+      <div id="admin-menu" popover></div>
       <!-- One level above this page is the home page of the server. -->
       <a class="home" href="../" aria-label="Home" title="Home">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -20,18 +34,12 @@
       </a>
     </header>
 
-    <nav aria-label="Sections">
-      <!-- EXAMPLE: a tab for a page, and one with a menu, for the pages that are used less. -->
-      <a href="#entries">Entries</a>
-      <button type="button" id="admin" popovertarget="admin-menu">
-        <span>Admin</span>
-        <span class="icon" data-icon="arrow_drop_down"></span>
-      </button>
-      <div id="admin-menu" popover>
-        <a href="#items">Items</a>
-      </div>
-      <div id="action"></div>
-    </nav>
+    <!-- The tabs, or the name of the page if it is in the menu, and the main button of the page. -->
+    <div id="bar">
+      <nav id="tabs" aria-label="Sections"></nav>
+      <h2 id="page-title" hidden></h2>
+      <div id="action" hidden></div>
+    </div>
     <main id="content"></main>
     <div id="message" role="alert" hidden></div>
   </body>

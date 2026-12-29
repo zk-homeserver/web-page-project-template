@@ -1,14 +1,18 @@
-import { api } from "./api.js";
+import { api, loadForDialog } from "./shared/api.js";
 import {
   createRow,
   element,
   field,
   iconButton,
+  nameInput,
+  newId,
+  openFromPage,
   problemText,
   saveButton,
+  sendFromPage,
   showDialog,
-} from "./dom.js";
-import { createSortableList } from "./sortable.js";
+} from "./shared/dom.js";
+import { createSortableList } from "./shared/sortable.js";
 
 /** EXAMPLE: a page with a list in the order that the user chooses. */
 export async function showItems(reload) {
@@ -16,65 +20,53 @@ export async function showItems(reload) {
   if (!items.length) return element("p", "note", "There are no items yet");
   const problem = problemText();
 
-  /** Send a change. If it fails, say why. */
-  async function send(path, request) {
-    try {
-      await api(path, request);
-      problem.textContent = "";
-      return true;
-    } catch (error) {
-      problem.textContent = error.message;
-      return false;
-    }
-  }
-
-  function createItem(item, handle) {
-    const edit = async () => (await editItem(item)) && reload();
+  function createItem({ id, name }, handle) {
+    const edit = () => openFromPage(() => openItem(id), reload);
     const remove = async () => {
-      if (!confirm(`Delete ${item.name}?`)) return;
-      if (await send(`items/${item.id}`, { method: "DELETE" })) reload();
+      if (!confirm(`Delete ${name}?`)) return;
+      const change = () => api(`items/${id}`, { method: "DELETE" });
+      if (await sendFromPage(change, problem, name)) reload();
     };
     const buttons = [
-      iconButton("edit", `Edit ${item.name}`, edit),
-      iconButton("delete", `Delete ${item.name}`, remove),
+      iconButton("edit", `Edit ${name}`, edit),
+      iconButton("delete", `Delete ${name}`, remove),
     ];
-    return createRow(item.name, "", buttons, handle);
+    return createRow(name, "", buttons, handle);
   }
 
-  const list = createSortableList(items, createItem, (ordered) =>
-    send("items/order", { method: "PUT", body: { ids: ordered.map(({ id }) => id) } }),
-  );
-  return element("section", "", problem, list);
+  function saveOrder(ordered) {
+    const body = { ids: ordered.map(({ id }) => id) };
+    return sendFromPage(() => api("items/order", { method: "PUT", body }), problem, "Items");
+  }
+
+  return element("section", "", problem, createSortableList(items, createItem, saveOrder));
 }
 
 /** The "+" of that page. */
-export async function addItem(reload) {
-  if (await editItem()) reload();
-}
+export const addItem = (reload) => openFromPage(openItem, reload, true);
 
-/** Add an item, or change the name of one that exists. The result is true if something changed. */
-function editItem(item) {
-  return showDialog(item ? "Edit item" : "New item", ({ close, icons }) => {
-    const name = element("input");
-    Object.assign(name, { required: true, maxLength: 100, autocomplete: "off" });
-    name.pattern = ".*\\S.*"; // not only spaces
-    name.value = item?.name ?? "";
+/**
+ * Add an item, or change the name of the one with an id, which is loaded again: the one of the list
+ * can be old, and would replace what was changed on another device.
+ */
+async function openItem(existingId) {
+  const items = await loadForDialog(async () => (existingId ? api("items") : []));
+  if (!items) return;
+  const item = items.find(({ id }) => id === existingId);
+  if (existingId && !item) throw new Error("This does not exist any more.");
+  return showDialog(item ? "Edit item" : "New item", ({ icons, send }) => {
+    const id = existingId ?? newId(); // now, and not on each attempt to save it
+    const name = nameInput(item?.name);
+    name.autocomplete = "off";
     name.autofocus = !item;
-    const problem = problemText();
     const form = element("form", "form", field("Name", name));
 
-    form.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const request = { method: item ? "PUT" : "POST", body: { name: name.value } };
-      try {
-        await api(item ? `items/${item.id}` : "items", request);
-        close(true);
-      } catch (error) {
-        problem.textContent = error.message;
-      }
+      send(() => api(`items/${id}`, { method: "PUT", body: { name: name.value } }));
     });
 
     icons.append(saveButton("Save item", form));
-    return [problem, form];
+    return [form];
   });
 }

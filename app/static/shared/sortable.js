@@ -7,12 +7,15 @@ const SCROLL_EDGE = 90;
  * A list to move its items, with the handle at the left of each one, or with the keyboard.
  *
  * `createItem` receives an item, which has a `name`, and its handle, and returns its `<li>`.
- * `onMove` receives the items in their new order. If it returns false, they go back to the last one.
+ * `onMove` receives the items in their new order, and saves it. If it returns false or fails, they go
+ * back to the last order that was saved. What is moved in the meantime is sent after it.
  */
 export function createSortableList(items, createItem, onMove) {
   const list = element("ol", "list");
   const itemOf = new Map(); // by <li>
-  let saved = []; // each <li>, in the latest order that was saved
+  let saved = []; // each <li>, in the last order that was saved
+  let wanted; // the same, in the order that the user chose
+  let busy = false;
 
   for (const item of items) {
     const label = `Move ${item.name}. Drag it, or use the up and down keys.`;
@@ -33,13 +36,25 @@ export function createSortableList(items, createItem, onMove) {
   list.append(...saved);
 
   async function save() {
-    const before = saved;
-    const order = [...list.children];
-    if (order.every((row, index) => row === before[index])) return;
-    saved = order;
-    if ((await onMove(order.map((row) => itemOf.get(row)))) !== false || saved !== order) return;
-    saved = before;
-    list.replaceChildren(...before);
+    wanted = [...list.children];
+    if (busy) return;
+    busy = true;
+    while (wanted.some((row, index) => row !== saved[index])) {
+      const order = wanted;
+      let isSaved = false;
+      try {
+        isSaved = (await onMove(order.map((row) => itemOf.get(row)))) !== false;
+      } catch (error) {
+        console.error(error);
+      }
+      if (isSaved) {
+        saved = order;
+      } else {
+        wanted = saved;
+        list.replaceChildren(...saved);
+      }
+    }
+    busy = false;
   }
 
   /** Move a row while the pointer is down. The list keeps the pointer, because rows move in it. */

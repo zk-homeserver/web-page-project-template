@@ -12,7 +12,7 @@ Use only the temporary database of the `test-database` skill, with made-up data.
 ## 1. Tests
 
 - Run all of them, and check that none was skipped.
-- No URL in the modules of `app/static/` starts with "/". It would work here and fail behind nginx, and the tests only check `index.html` and `style.css`.
+- No URL in the modules of `app/static/` starts with "/". It would work here and fail behind nginx. The tests find the usual ones, such as the one of `api()` or an `href`, but not one that is made in another way.
 
 ## 2. How it looks
 
@@ -20,7 +20,7 @@ At 375 px wide, and then with a wide window, in light and in dark mode:
 
 - Nothing is wider than the screen: `document.documentElement.scrollWidth` is not more than `innerWidth`.
 - With no data, with one item, and with many. With the longest names and the largest numbers.
-- The sizes, spaces and colors are the ones in `CLAUDE.md`. Measure them if in doubt. Buttons have about 44 px, and the text of an input at least 16 px.
+- The components, sizes and colors are the ones in `docs/styles/`. Measure them if in doubt. Buttons have about 44 px, and the text of an input at least 16 px.
 - There are no errors in the console, and no request failed.
 
 ## 3. How it is used
@@ -39,17 +39,24 @@ Then compare the numbers on the page with a query with `sql`.
 
 ## 4. Final checks
 
-- Each sentence in `SPEC.md` is true. Go through them one by one.
-- "Final checks" in `PLAN.md`.
-- The Docker image, if `CLAUDE.md` says that it has to be tested.
-- In a new project, nothing is left of the template: search for its three names, which are in "Names" of `../web-page-project-template/CLAUDE.md`, and for the marks of its example.
+- Each sentence that this change added to `project/spec.md`, or corrected in it, is true. Go through them one by one. What the others say still works.
+- "Final checks" in `project/plan.md`.
+- The Docker image, if `docs/technical/testing.md` says that it has to be tested.
+- In a project, the files of the template are as they were. The first command shows nothing, and the second one only the name of the project, its own variables and dependencies, and what `project/spec.md` lists:
+
+    ```powershell
+    git diff --stat template/main...HEAD -- '*/shared/*'
+    git diff --stat template/main...HEAD -- . ':!project' ':!README.md' ':!app' ':!tests'
+    ```
+
+- In a new project, nothing is left of the example. "Deploy it" in `docs/technical/set-up.md` has the search.
 - `git status` has no real data, `.env` or temporary files.
 
 ## Not possible here
 
 Say that these were not checked, because only the owner can:
 
-- An iPhone: if the keyboard opens, if dragging works, and how a select or a date looks.
+- An iPhone: if the keyboard opens, if dragging and swiping work, and how a dropdown or a date looks.
 - The page without HTTPS. `localhost` hides the problem.
 - The workflow and nginx, which have their first test on the server.
 
