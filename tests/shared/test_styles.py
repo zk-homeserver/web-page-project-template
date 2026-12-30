@@ -1,0 +1,226 @@
+"""The rules of docs/styles/ that can be checked by reading the code.
+
+They are for the pages of a project, and most of them also for the shared files. The ones that need
+judgment, such as which component is the right one, are for whoever reviews the page.
+
+When a rule cannot be followed, `project/spec.md` has to say why, as docs/styles/sizes.md explains. A
+size like "30 px" or a class like `.tile` that is written there is accepted here.
+"""
+
+import re
+
+import pytest
+from test_page import SHARED_DIRECTORY, STATIC_DIRECTORY, icons
+
+ROOT = STATIC_DIRECTORY.parents[1]
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def slug(name):
+    return name.lower().replace(" ", "-")
+
+
+def without_comments(css):
+    return re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+
+
+def classes_of(css):
+    return set(re.findall(r"\.([a-z][\w-]*)", re.sub(r'url\("[^"]*"\)', "", without_comments(css))))
+
+
+def sizes_of(text):
+    """The sizes that a document has, such as "8 px", "44 × 44 px" or "From 64 to 184 px"."""
+    return {int(size) for size in re.findall(r"(\d+)(?= px| (?:×|to) \d+ px)", text)}
+
+
+SPEC = read(ROOT / "project" / "spec.md")
+COMPONENTS = read(ROOT / "docs" / "styles" / "components.md")
+SHARED_CSS = read(SHARED_DIRECTORY / "style.css")
+CATALOG = read(SHARED_DIRECTORY / "catalog-components.js")
+
+SIZES = sizes_of(read(ROOT / "docs" / "styles" / "sizes.md")) | sizes_of(SPEC) | {0}
+PALETTE = re.search(r":root \{.*?\n\}", SHARED_CSS, re.DOTALL).group()
+COLORS = re.findall(r"^  (--[\w-]+):", PALETTE, re.MULTILINE)
+
+# What a page can use by itself: components.md explains them in "Without a function".
+LAYOUT_CLASSES = {"note", "below", "form", "pair", "filters", "icons"}
+COMPONENT_CLASSES = classes_of(SHARED_CSS) - LAYOUT_CLASSES
+CONTROLS = "button|input|select|textarea|dialog|details|summary|table|header|nav|h1|h2|h3"
+
+COLOR_FUNCTION = r"\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\("
+COLOR_NAMES = (
+    "aqua|beige|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gray|green|grey|indigo|ivory|khaki|"
+    "lavender|lime|magenta|maroon|navy|olive|orange|pink|purple|red|salmon|silver|tan|teal|tomato|"
+    "turquoise|violet|white|yellow"
+)
+
+
+def check(problems):
+    assert not problems, "\n" + "\n".join(problems)
+
+
+def size_problems(code):
+    for size in re.findall(r"(?<![\w.#])(\d*\.?\d+)px\b", code):
+        if float(size) not in SIZES:
+            yield f"{size}px is not in docs/styles/sizes.md"
+    for size in re.findall(r"(?<![\w.#])\d*\.?\d+(?:rem|pt|pc|cm|mm|in)\b", code):
+        yield f"{size}: the sizes are in px"
+
+
+def css_problems(css, accepted=""):
+    """What is wrong in the styles. `accepted` has the classes that the project can change."""
+    css = without_comments(css)
+    yield from size_problems(css)
+    for name, value in re.findall(r"([\w-]+)\s*:\s*([^;{}]+)[;}]", css):
+        colors = re.findall(rf"#[0-9a-fA-F]{{3,8}}\b|{COLOR_FUNCTION}", value)
+        if re.search(r"color|background|border|outline|shadow|fill|stroke", name):
+            colors += re.findall(rf"(?<![\w-])(?:{COLOR_NAMES})(?![\w-])", value)
+        for color in colors:
+            yield f"{name}: {color} is not one of the colors in docs/styles/colors.md"
+    for selector in re.findall(r"([^{};]+)\{", css):
+        for name in classes_of(selector) & COMPONENT_CLASSES:
+            if f"`.{name}`" not in accepted:
+                yield f".{name} belongs to a component, which looks the same in every project"
+        for name in re.findall(rf"(?<![\w.#-])(?:{CONTROLS})(?![\w-])", selector):
+            if f"`{name}`" not in accepted:
+                yield f"{name} belongs to a component, which looks the same in every project"
+
+
+def js_problems(js, own_classes=frozenset()):
+    """What is wrong in a module of a page. `own_classes` are the ones of the styles of the project."""
+    yield from size_problems(js)
+    for name in re.findall(r"\b(?:innerHTML|outerHTML|insertAdjacentHTML|createElement)\b", js):
+        yield f"{name}: use element() of shared/dom.js"
+    for name in re.findall(rf'\belement\(\s*"({CONTROLS})"', js):
+        yield f"<{name}> is made by a component of docs/styles/components.md"
+    for names in re.findall(r'\belement\(\s*"\w+",\s*["`]([^"`]*)["`]', js):
+        for name in re.sub(r"\$\{[^}]*\}", "", names).split():
+            if name in COMPONENT_CLASSES:
+                yield f'"{name}" is the class of a component, which has a function'
+            elif name not in LAYOUT_CLASSES | own_classes:
+                yield f'"{name}" is a class without a style'
+    for color in re.findall(rf'{COLOR_FUNCTION}|["`]#[0-9a-fA-F]{{3,8}}["`]', js):
+        yield f"{color} is not one of the colors in docs/styles/colors.md"
+
+
+# The pages
+
+
+def test_pages_use_the_components():
+    own_classes = classes_of(read(STATIC_DIRECTORY / "style.css"))
+    problems = [
+        f"{path.name}: {problem}"
+        for path in STATIC_DIRECTORY.rglob("*.js")
+        if SHARED_DIRECTORY not in path.parents
+        for problem in js_problems(read(path), own_classes)
+    ]
+    check(problems)
+
+
+def test_styles_of_the_project():
+    check(list(css_problems(read(STATIC_DIRECTORY / "style.css"), accepted=SPEC)))
+
+
+@pytest.mark.parametrize(
+    "css",
+    [
+        ".own { margin: 13px; }",
+        ".own { margin: 1rem; }",
+        ".own { color: #fff; }",
+        ".own { background: rgb(0 0 0 / 0.5); }",
+        ".own { border: 1px solid red; }",
+        ".own .tile { padding: 8px; }",
+        "button { padding: 8px; }",
+    ],
+)
+def test_wrong_styles_are_found(css):
+    assert list(css_problems(css))
+
+
+@pytest.mark.parametrize(
+    "js",
+    [
+        'node.innerHTML = "<b>text</b>";',
+        'document.createElement("div");',
+        'element("select", "");',
+        'element("button", "", "Text");',
+        'element("div", "tile", "Text");',
+        'element("div", "unknown", "Text");',
+        'node.style.width = "13px";',
+        'node.style.color = "#fff";',
+    ],
+)
+def test_wrong_pages_are_found(js):
+    assert list(js_problems(js))
+
+
+def test_right_ones_are_accepted():
+    css = '.own { margin: 8px; color: var(--muted); mask: url("icons/red.svg"); inset: 0px; }'
+    assert list(css_problems(css)) == []
+    js = 'element("div", "own", element("p", "note", "Text")); location.hash = "#add";'
+    assert [p for p in js_problems(js, {"own"}) if "#add" not in p] == []
+
+
+# The template
+
+
+def test_shared_styles_follow_the_same_sizes_and_colors():
+    problems = css_problems(SHARED_CSS.replace(PALETTE, ""))
+    check([problem for problem in problems if "belongs to a component" not in problem])
+
+
+def test_catalog_uses_the_same_colors():
+    problems = css_problems(read(SHARED_DIRECTORY / "catalog.css"))
+    check([problem for problem in problems if "colors.md" in problem])
+
+
+def catalog():
+    """The components of the catalog, by their section: [(name, functions)]."""
+    sections = {}
+    for text in CATALOG.split("export const SECTIONS")[1].split('\n    name: "')[1:]:
+        section = re.search(r'text: "([^"]+)"', text).group(1)
+        found = re.findall(r'^        name: "([^"]+)",(?:\n        code: "([^"]+)",)?', text, re.M)
+        sections[section] = [(name, code.split(", ") if code else []) for name, code in found]
+    return sections
+
+
+def test_catalog_and_documents_have_the_same_names():
+    documented = {
+        text.split("\n")[0]: re.findall(r"^### (.+)$", text, re.MULTILINE)
+        for text in COMPONENTS.split("\n## ")[1:]
+    }
+    for section, components in catalog().items():
+        assert documented[section] == [name for name, _ in components]
+
+
+def test_catalog_has_every_component():
+    """The function and the class of each one, and nothing that only the code has."""
+    components = [component for section in catalog().values() for component in section]
+    functions = {function for _, names in components for function in names}
+    modules = [path for path in SHARED_DIRECTORY.glob("*.js") if "catalog" not in path.name]
+    exported = {
+        name
+        for path in modules
+        for name in re.findall(r"^export (?:async )?(?:function|const) (\w+)", read(path), re.M)
+    }
+    assert functions <= exported
+    assert {name for name in exported if re.match("create|showDialog", name)} == functions
+    assert [name for name in functions if f"`{name}()`" not in COMPONENTS] == []
+    selectors = " ".join(re.findall(r"([^{};]+)\{", without_comments(SHARED_CSS)))
+    for name, names in components:
+        if names:
+            assert re.search(rf"(?<![\w-]){slug(name)}(?![\w-])", selectors), name
+
+
+def test_catalog_has_every_color_and_icon():
+    colors = re.search(r"const COLORS = \[(.*?)\n\];", CATALOG, re.DOTALL).group(1)
+    assert re.findall(r'\["(--[\w-]+)"', colors) == COLORS
+    documented = read(ROOT / "docs" / "styles" / "colors.md")
+    rows = re.findall(r"^\| (`--.+?) \|", documented, re.MULTILINE)
+    assert set(re.findall(r"`(--[\w-]+)`", " ".join(rows))) == set(COLORS)
+    assert set(re.findall(r"`(--[\w-]+)`", documented)) <= set(COLORS)
+    names = re.search(r"const ICONS = \[(.*?)\];", CATALOG, re.DOTALL).group(1)
+    assert set(re.findall(r'"(\w+)"', names)) == icons(SHARED_DIRECTORY)

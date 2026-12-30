@@ -1,0 +1,90 @@
+# Pending
+
+What is left to do, change or decide in this project. The owner and the agents both write here.
+
+**Nothing here is started until the owner asks for it.**
+
+- **Ideas** are short notes, written at any moment, also while an agent is working on something else. One line is enough, and it does not have to be well thought.
+- **Explained** is for an idea that was already discussed. It has to be clear for somebody who was not in that conversation: what is wanted and why, how it is now, what is decided, what is not, and how to know that it is done.
+- What is finished is deleted from here. Git keeps the old text.
+- An agent reads this file again just before it changes it, because the owner can be writing in it, and changes only the part that it needs.
+
+## Ideas
+
+- (Write here.)
+
+## Explained
+
+### 1. Connect the projects that were made before
+
+Written on Dec 29, 2026. The owner agreed with the approach. **No project was changed yet.** Steps 1 to 3 were only tried with a made-up project, and after them an update brought just what was new.
+
+#### What the owner wants
+
+That the projects that already exist can also get what is new in the template with `/update-from-template`, and are organized in the same way, with `project/` and the folders called `shared`.
+
+#### How it is now
+
+- They were made by copying the folder of the template, so they have no history in common with it, and Git cannot merge what is new.
+- They have an older structure: `SETUP.md` and `TEAM.md` next to `CLAUDE.md`, no `docs/`, and their own copy of the shared modules in `app/static/`, with changes. None says from which commit of the template it was made.
+- **Some of their documents mention what the template does not have any more:** its `TEMPLATE.md`, and the placeholders in "Names" of its `CLAUDE.md`. They were only for a new project, so nothing fails, but those sentences are wrong.
+- They are deployed and have real data, so nothing in their tables can be lost.
+
+#### What is decided
+
+- **It is done once for each project.** After that, the project gets updates like a new one.
+- **The components have their names since Dec 29, 2026**, and [the list](#the-names-that-changed) is below. If the owner wants to change one of them, it is before this, or else each project changes twice.
+
+#### Steps
+
+They are a recommendation. One project at a time, in a branch, and the smallest one first:
+
+1. Add the template as a remote, as `new-project.md` and `set-up.md` would leave it: `git remote add template https://github.com/zk-homeserver/web-page-project-template.git`, without a push to it.
+2. Record that the project has the template, without changing any file: `git merge --allow-unrelated-histories -s ours template/main`. From here, Git only brings what is newer.
+3. Bring the files of the template as they are. Then delete the old ones that it does not have any more, and write the name in `compose.yaml` and `.env.sample`, and the dependencies of the project in `pyproject.toml`:
+
+    ```powershell
+    git checkout template/main -- '*/shared/*'
+    git checkout template/main -- . ':!project' ':!README.md' ':!app' ':!tests'
+    ```
+
+4. Change its own modules to use the ones in `shared/`, and compare the page with the deployed one, screen by screen. `test_page.py` and `test_styles.py` find most of the old names. Something that the project has and the template does not is either proposed for the template, or moved to a file of the project. The tables and the API stay as they are.
+5. Write `project/`, from its old documents.
+6. Merge with "Create a merge commit", and check the deployed page.
+
+#### The names that changed
+
+On Dec 29, 2026. The older projects have the first ones.
+
+| Before | Now |
+| ------ | --- |
+| `button()`, `iconButton()`, `saveButton()` | `createButton()`, `createIconButton()`, `createSaveButton()` |
+| `field()`, `numberInput()`, `nameInput()`, `measure()` | `createField()`, `createNumberInput()`, `createNameInput()`, `createMeasure()` |
+| `dateField()`, `dateInput()` | `createDateField()`, `createDateInput()` |
+| `createChoices()`, `createToggles()` | `createSingleChoice()`, `createMultipleChoice()` |
+| `createGroup()` | `createFieldGroup()` |
+| `createEntries()` | `createValueList()` to read, and `createInputList()` with inputs |
+| `createRow()`, and `element("ol", "list", …)` | `createActionItem()`, and `createActionList()` |
+| `createLine()`, `createSection()` | `createTableLine()`, `createTableGroup()` |
+| `createDayRow()` | `createDayPicker()` |
+| `createBar()`, with its numbers as a text next to it | `createGoalBar()`, which has the numbers, with other parameters |
+| `createWarning()`, `nameWithHeart()`, `problemText()` | `createWarningMark()`, `createFavoriteMark()`, `createProblemMessage()` |
+| A `tile()` in each page | `createTiles()` and `createTile()` |
+| A text for a page without data | `createPageMessage()`, or the second parameter of `createTable()` |
+| `icons` in the `build` of `showDialog()` | `bottomBar` |
+| The class `primary` | `main` |
+| The classes `list`, `row`, `lines`, `line`, `entries` | `action-list` or `sortable-list`, `action-item`, `table`, `table-line`, `value-list` or `input-list` |
+| The classes `date`, `day`, `check`, `toggles`, `toggle`, `choices` | `date-field`, `day-picker`, `checkbox`, `multiple-choice`, `toggle-button`, `single-choice` |
+| The classes `heart`, `warning`, `problem` | `favorite-mark`, `warning-mark`, `problem-message` |
+| `icons` for the buttons at the bottom of a page | `createBottomBar()` |
+| `#bar`, `#tabs`, `#page-title`, `#action`, `#admin`, `#admin-menu`, `#message` | The classes `page-bar`, `tabs`, `page-name`, `page-action`, `admin-button`, `admin-menu`, `page-message` |
+
+#### To decide
+
+- Whether each project uses `startPages()`, or keeps opening its pages in its own way, which is also possible.
+- What to do with a page that looks different because of a newer component: accept it, or change the component in the template.
+
+#### It is done when
+
+- In each project, `/update-from-template` brings a change of the template without conflicts in its pages.
+- The comparison with the template, in the final checks of `check-page`, shows only what is expected.

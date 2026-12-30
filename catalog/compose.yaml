@@ -1,0 +1,17 @@
+name: template
+
+services:
+  template:
+    build:
+      context: ..
+      dockerfile: catalog/Dockerfile
+    image: template:latest
+    container_name: template
+    restart: unless-stopped
+
+    networks:
+      - proxy_network
+
+networks:
+  proxy_network:
+    external: true
