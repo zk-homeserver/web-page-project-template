@@ -1,4 +1,4 @@
-# Only for the template: the catalog of components, at http://homeserver/template/.
+# Only for the template: the catalog of components, at http://homeserver/catalog/.
 # docs/technical/deployment.md explains it.
 FROM nginx:latest
 

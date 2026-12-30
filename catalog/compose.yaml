@@ -1,12 +1,12 @@
-name: template
+name: catalog
 
 services:
-  template:
+  catalog:
     build:
       context: ..
       dockerfile: catalog/Dockerfile
-    image: template:latest
-    container_name: template
+    image: catalog:latest
+    container_name: catalog
     restart: unless-stopped
 
     networks:

@@ -2,7 +2,7 @@
 
 The parts that a page is made of: their names, what each one is for, how it behaves, and the function that makes it. [`sizes.md`](./sizes.md) has their sizes, and [`colors.md`](./colors.md) their colors.
 
-**The catalog shows all of them working**, with every variant, in light and dark mode: `http://homeserver/template/`. [`testing.md`](../technical/testing.md#the-catalog) says how to see the one of a branch.
+**The catalog shows all of them working**, with every variant, in light and dark mode: `http://homeserver/catalog/`. [`testing.md`](../technical/testing.md#the-catalog) says how to see the one of a branch.
 
 **Each name is the same everywhere:** here, in the catalog, in the function and in the class. A Goal bar is made by `createGoalBar()`, and its class is `.goal-bar`. So one sentence is enough to describe a page: "a Table with a Search bar, and a tap opens the item in a Dialog, with a Choose weekday".
 

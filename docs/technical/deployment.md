@@ -18,9 +18,9 @@ A push to `main` runs `.github/workflows/deploy.yaml` on the self-hosted runner,
 
 ## The catalog of the template
 
-The template is not deployed as an application, because it has no database. It only serves its [catalog](./testing.md#the-catalog), at `http://homeserver/template/`, so that the owner can open it on the phone while thinking about a page.
+The template is not deployed as an application, because it has no database. It only serves its [catalog](./testing.md#the-catalog), at `http://homeserver/catalog/`, so that the owner can open it on the phone while thinking about a page.
 
-- **It is a container of its own**, called `template`, with nginx and the files of `app/static/shared/`. It needs no variables. Its files are in `catalog/`.
+- **It is a container of its own**, called `catalog`, with nginx and the files of `app/static/shared/`. It needs no variables. Its files are in `catalog/`.
 - **The owner updates it by hand**, because the repository of the template is public, and the runner of the server does not run its workflows. After a merge that changes the components, in the clone of the template on the server:
 
     ```bash

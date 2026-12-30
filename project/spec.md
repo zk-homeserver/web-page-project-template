@@ -23,7 +23,7 @@ The example, which a project replaces:
 - **Entries:** a value for each day, to add, change and delete.
 - **Items:** a list to put in order.
 
-The catalog, at `http://homeserver/template/`, which is the only thing of the template on the server:
+The catalog, at `http://homeserver/catalog/`, which is the only thing of the template on the server:
 
 - **Main page:** the name of every component and what it is for, with a search. A tap opens it.
 - **A page for each group of components**, with every variant of each one. Everything can be tried, and nothing is saved.
