@@ -18,6 +18,6 @@ How to work on a page, how it looks, and how it is built. They belong to the tem
 | [`page.md`](./technical/page.md) | The modules, the addresses, and how changes are sent |
 | [`database-and-api.md`](./technical/database-and-api.md) | The tables, the API and the rules about the data |
 | [`testing.md`](./technical/testing.md) | The tests, the temporary database, and how to open the catalog of a branch |
-| [`deployment.md`](./technical/deployment.md) | What a merge to `main` does, the catalog on the server, and nginx |
+| [`deployment.md`](./technical/deployment.md) | What a merge to `main` does, how to update the catalog on the server, and nginx |
 
 [`CLAUDE.md`](../CLAUDE.md) is what Claude reads at the start of each session. It says which of these to read before each task.

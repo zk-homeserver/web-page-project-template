@@ -1,5 +1,6 @@
 import { SECTIONS } from "./catalog-components.js";
-import { createHeading, createSingleChoice, element } from "./dom.js";
+import { createSection, element } from "./dom.js";
+import { createDropdown } from "./dropdown.js";
 import { startPages } from "./pages.js";
 import { createSearchTable, createTableLine } from "./table.js";
 
@@ -41,7 +42,7 @@ function showModes() {
   const saved = localStorage.getItem(KEY) ?? BOTH.value;
   const mode = options.some(({ value }) => value === saved) ? saved : "device";
   modes.replaceChildren(
-    createSingleChoice("Mode", options, mode, (chosen) => {
+    createDropdown("Mode", options, mode, (chosen) => {
       localStorage.setItem(KEY, chosen);
       showMode(chosen);
     }),
@@ -97,11 +98,12 @@ function createFrame(mode) {
 function startCatalog() {
   isStarted = true;
   startPages({
-    title: "Catalog",
-    main: { show: showNames },
-    tabs: SECTIONS.map(({ name, text, components }) => ({
+    mainTitle: "Catalog",
+    main: { title: "Components", note: "All of them, with a search", show: showNames },
+    pages: SECTIONS.map(({ name, text, note, components }) => ({
       name,
-      text,
+      title: text,
+      note,
       show: (reload, value) => showComponents(components, value),
     })),
   });
@@ -143,7 +145,7 @@ function createComponent({ name, code, use, scenarios }) {
   const node = element(
     "section",
     "component",
-    createHeading("h2", name),
+    createSection(name),
     element("p", "note", use),
     code && element("code", "", code),
     ...samples,

@@ -1,74 +1,109 @@
 import { forgetDialog } from "./api.js";
-import { addressDay, createDayPicker, dayAddress } from "./day.js";
-import { createButton, createPageMessage, element } from "./dom.js";
+import { addressDay, createDatePicker, dayAddress } from "./day.js";
+import { createButton, createPageMessage, createTitle, element } from "./dom.js";
 import { today } from "./format.js";
-import { createAdminMenu, createTabs, createTitleBar, showCurrent } from "./page.js";
+import { createMainMenu, createSideBar, createTabs, createTitleBar, showCurrentPage } from "./page.js";
 
 const content = document.getElementById("content");
 
-const pages = new Map(); // by their name in the address, which is "" for the main one
-const dayPicker = createDayPicker(moveToDay, typeDay);
-const pageName = element("h2", "page-name"); // the one of a page of the menu
-const pageAction = element("div", "page-action"); // its main button
-let tabBar, adminMenu, bar; // from startPages()
+const allPages = new Map(); // by their name in the address, which is "" for the main one
+const datePicker = createDatePicker(moveToDay, typeDay);
+const titlePlace = element("div");
+const tabsPlace = element("div");
+let sideBar; // from startPages()
 let isDayTyped = false; // whether the field of the day changed the address since the page was opened
 let latestPage = 0;
 let latestDay; // when the page was loaded
 
 /**
- * Show the pages of a project. `title` is its name, which opens the page `main`. `tabs` are the
- * pages that are used often, `admin` the ones in the menu of the admin button, and `others` the ones
- * that only open from another page, such as the one of an item. A project can have none of them, and
- * then what is only for them is not shown.
+ * Show the pages of a project. `mainTitle` is its name, which opens the page `main`. `pages` are the
+ * ones in the Side bar, and `others` the ones that only open from another page, such as the one of an
+ * item. Without `pages`, there is no Main menu.
  *
- * Each page is { name, text, show, action, hasDay }:
+ * Each page is { name, title, note, show, action, tabs, hasDay }:
  *
- * - `name` is in the address after "#", such as "#entries", so the page survives a reload.
- * - `text` is what the user sees in its tab or in the menu. The others and the main page have none,
- *   and the main page has no name either.
+ * - `name` is in the address after "#", such as "#entries", so the page survives a reload. The main
+ *   page has none.
+ * - `title` is its Title, and its text in the Side bar. The ones of `pages` always have it. The main
+ *   page is only in the Side bar if it has one.
+ * - `note` is a less important text below it, only in the Side bar. It can say what the page has.
+ *   Without it, a page with tabs has their names there.
  * - `show` returns what the page shows. It receives a function that loads the page again, for after
  *   a change, and what the address has after the name, such as the id in "#entries/12", or "".
- * - `action` returns the main button of the page, at the right of the tabs or of the name of the
- *   page. It receives the same as `show`. It can be left out.
- * - `hasDay` is true in a page that loads again for each day. The Day picker is then in the place of
- *   the tabs, and `show` receives the day, which is today if the address has none.
+ * - `action` returns the main button of the page, at the right of its Title. It receives the same as
+ *   `show`. It can be left out.
+ * - `tabs` are the parts of the page, each one as { name, text, show, action }, and then the page has
+ *   no `show`. The first one opens with the page, and the address of another one is "#entries/week".
+ *   The `action` of a tab is at the right of the Tabs.
+ * - `hasDay` is true in a page that loads again for each day. The Date picker is then below its Title,
+ *   and `show` receives the day, which is today if the address has none.
  */
-export function startPages({ title, main, tabs = [], admin = [], others = [] }) {
-  document.title = title;
-  for (const page of [{ ...main, name: "" }, ...tabs, ...admin, ...others]) {
-    pages.set(page.name, page);
+export function startPages({ mainTitle, main, pages = [], others = [] }) {
+  document.title = mainTitle;
+  const mainPage = { ...main, name: "" };
+  for (const page of [mainPage, ...pages, ...others]) {
+    // The main button is in the Title, and the Tabs are always below one.
+    if (!page.title && (pages.includes(page) || page.action || page.tabs)) {
+      throw new Error(`The page "${page.name}" needs a title.`);
+    }
+    allPages.set(page.name, page);
   }
-  adminMenu = createAdminMenu(admin);
-  tabBar = createTabs(tabs);
-  bar = element("div", "page-bar", dayPicker.node, tabBar, pageName, pageAction);
-  content.before(createTitleBar(title, admin.length ? adminMenu : null), bar);
+  const inSideBar = main.title ? [mainPage, ...pages] : pages;
+  sideBar = createSideBar(
+    mainTitle,
+    inSideBar.map(({ name, title, note, tabs = [] }) => ({
+      name,
+      title,
+      note: note ?? tabs.map(({ text }) => text).join(", "),
+    })),
+  );
+  content.before(
+    createTitleBar(mainTitle, pages.length ? createMainMenu(sideBar) : null),
+    titlePlace,
+    datePicker.node,
+    tabsPlace,
+  );
   addEventListener("hashchange", changePage);
   document.addEventListener("visibilitychange", openPageOfToday);
   openPage();
 }
 
-/** The page of the address, and what is after its name. */
+/** The page of the address, its tab if it has them, and what is after their names. */
 function readAddress() {
-  const [name, rest = ""] = location.hash.slice(1).split("/");
-  const page = pages.get(name) ?? pages.get("");
-  const value = pages.has(name) ? rest : "";
-  return { page, value: page.hasDay ? addressDay(value) : value };
+  const [name, ...rest] = location.hash.slice(1).split("/");
+  const page = allPages.get(name) ?? allPages.get("");
+  const parts = allPages.has(name) ? rest : [];
+  let tab = null;
+  if (page.tabs) {
+    const tabName = parts.shift();
+    tab = page.tabs.find((other) => other.name === tabName) ?? page.tabs[0];
+  }
+  const [value = ""] = parts;
+  return { page, tab, value: page.hasDay ? addressDay(value) : value };
+}
+
+const addressOf = (page, tab) => (tab ? `${page.name}/${tab.name}` : page.name);
+
+/** The address of the open page with another day */
+function addressWithDay(day) {
+  const { page, tab } = readAddress();
+  return dayAddress(addressOf(page, tab), day);
 }
 
 /** The arrows. The address does not change if the page of today is still open on the next day. */
 function moveToDay(day) {
   const { hash } = location;
-  location.hash = dayAddress(readAddress().page.name, day);
+  location.hash = addressWithDay(day);
   if (location.hash === hash) openPage();
 }
 
 /**
  * The field. A browser sends a day for each digit that leaves a valid date, and all of them are a
- * single step of the back button. The Day picker already has the day, and is not changed while it is
+ * single step of the back button. The Date picker already has the day, and is not changed while it is
  * typed.
  */
 function typeDay(day) {
-  const address = dayAddress(readAddress().page.name, day);
+  const address = addressWithDay(day);
   if (isDayTyped) history.replaceState(null, "", address);
   else history.pushState(null, "", address);
   isDayTyped = true;
@@ -76,24 +111,29 @@ function typeDay(day) {
   loadPage();
 }
 
-/** Show which page is open. The name of one of the menu, or the day, is in the place of the tabs. */
-function showBar({ name, action, hasDay = false }, value) {
-  const adminPage = showCurrent(adminMenu.menu, name)?.textContent ?? "";
-  adminMenu.button.setAttribute("aria-current", adminPage ? "page" : "false");
-  dayPicker.node.hidden = !hasDay;
-  pageName.hidden = !adminPage || hasDay;
-  pageName.textContent = adminPage;
-  tabBar.hidden = Boolean(adminPage) || hasDay || !tabBar.childElementCount;
-  pageAction.hidden = !action; // or else it still takes its gap
-  pageAction.replaceChildren(action?.(openPage, value) ?? "");
-  bar.hidden = [...bar.children].every((part) => part.hidden);
-  showCurrent(tabBar, name); // once it is in sight, because it may scroll
+/** What is above the content: the Title, the Date picker and the Tabs, always in this order. */
+function showTop({ page, tab, value }) {
+  const { title, action, tabs, hasDay } = page;
+  showCurrentPage(sideBar, page.name);
+  titlePlace.replaceChildren(title ? createTitle(title, action?.(openPage, value)) : "");
+  datePicker.node.hidden = !hasDay;
+  const hadFocus = tabsPlace.contains(document.activeElement);
+  tabsPlace.replaceChildren(tab ? createPageTabs() : "");
+  if (hadFocus) tabsPlace.querySelector("[aria-current]")?.focus();
+
+  function createPageTabs() {
+    // Another tab keeps the day.
+    const addressOfTab = (other) =>
+      hasDay ? dayAddress(addressOf(page, other), value).slice(1) : addressOf(page, other);
+    const links = tabs.map((other) => ({ name: addressOfTab(other), text: other.text }));
+    return createTabs(links, addressOfTab(tab), tab.action?.(openPage, value));
+  }
 }
 
-/** Open the page of the address. Its day also goes to the Day picker, which can have an old one. */
+/** Open the page of the address. Its day also goes to the Date picker, which can have an old one. */
 async function openPage() {
   const { page, value } = readAddress();
-  if (page.hasDay) dayPicker.setDay(value);
+  if (page.hasDay) datePicker.setDay(value);
   isDayTyped = false;
   await loadPage();
 }
@@ -101,14 +141,14 @@ async function openPage() {
 /** Load the page of the address and show it, unless another one was opened in the meantime. */
 async function loadPage() {
   const load = ++latestPage;
-  const { page, value } = readAddress();
+  const address = readAddress();
   latestDay = today();
-  showBar(page, value);
+  showTop(address);
   // Without `inert`, a change in the old content could be too late to be in the new one.
   content.inert = true;
   if (!content.hasChildNodes()) content.append(createPageMessage("loading", "Loading…"));
   try {
-    const node = await page.show(openPage, value);
+    const node = await (address.tab ?? address.page).show(openPage, address.value);
     if (load !== latestPage) return;
     content.replaceChildren(node);
   } catch (error) {
@@ -124,7 +164,6 @@ async function loadPage() {
 async function changePage() {
   forgetDialog();
   document.querySelectorAll("dialog").forEach((dialog) => dialog.close());
-  if (adminMenu.menu.isConnected) adminMenu.menu.togglePopover(false);
   await openPage();
   scrollTo(0, 0);
 }

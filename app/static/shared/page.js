@@ -1,63 +1,77 @@
-import { createIconButton, element, icon } from "./dom.js";
+import { createIconButton, element, icon, openDialog } from "./dom.js";
 
-/** A link to a page, from its { name, text }. */
-const createLink = ({ name, text }) => Object.assign(element("a", "", text), { href: `#${name}` });
+/** A link to a page, by its name in the address. The one of the main page is "". */
+const createLink = (name, ...children) =>
+  Object.assign(element("a", "", ...children), { href: `#${name}` });
 
-/**
- * Mark the page that is open, in the Tabs or in the menu of the Admin menu. It returns its link, or
- * undefined if it is not there.
- */
-export function showCurrent(node, name) {
-  let current;
-  for (const link of node.children) {
-    const isOpen = link.hash === `#${name}`;
-    link.setAttribute("aria-current", isOpen ? "page" : "false");
-    if (isOpen) current = link;
-  }
-  // With more tabs than fit, the open one has to be in sight. This does not scroll the page.
-  if (current) node.scrollLeft = current.offsetLeft - (node.clientWidth - current.offsetWidth) / 2;
-  return current;
-}
-
-/** A link for each page that is used often. The ones that do not fit are reached with a swipe. */
-export function createTabs(pages) {
-  const node = element("nav", "tabs", ...pages.map(createLink));
-  node.setAttribute("aria-label", "Sections");
-  return node;
-}
-
-/** The admin button, and the menu that it opens, with the pages that are used less. */
-export function createAdminMenu(pages) {
-  const button = createIconButton("dns", "Admin", null, "admin-button");
-  const menu = element("div", "admin-menu", ...pages.map(createLink));
-  menu.popover = "auto";
-  button.popoverTargetElement = menu;
-  menu.addEventListener("beforetoggle", () => {
-    const { right, bottom } = button.getBoundingClientRect();
-    const page = document.documentElement.getBoundingClientRect(); // without its scrollbar
-    menu.style.right = `${page.right - right - 8}px`;
-    menu.style.top = `${bottom + scrollY + 4}px`;
-  });
-  menu.addEventListener("click", () => menu.hidePopover());
-  return { button, menu };
-}
+const createMainTitle = (text) => element("h1", "", createLink("", text));
 
 /**
- * The title, which opens the main page, and the home icon, which goes to the home page of the server,
- * one level above. `adminMenu` is what `createAdminMenu()` returns, if there is one.
+ * The Main title, which opens the main page, and the home icon, which goes to the home page of the
+ * server, one level above. `mainMenu` is what `createMainMenu()` returns, if there is one.
  */
-export function createTitleBar(title, adminMenu) {
-  const main = Object.assign(element("a", "", title), { href: "#" });
+export function createTitleBar(mainTitle, mainMenu) {
   // The catalog has two pages side by side, each one in a frame.
   const home = Object.assign(element("a", "home", icon("home")), { href: "../", target: "_top" });
   home.setAttribute("aria-label", "Home");
   home.title = "Home";
-  return element(
-    "header",
-    "title-bar",
-    element("h1", "", main),
-    adminMenu?.button,
-    adminMenu?.menu,
-    home,
+  return element("header", "title-bar", createMainTitle(mainTitle), mainMenu, home);
+}
+
+/** The button that opens the Side bar, which `createSideBar()` makes. */
+export function createMainMenu(sideBar) {
+  const open = () => {
+    openDialog(sideBar);
+    button.setAttribute("aria-expanded", "true");
+  };
+  const button = createIconButton("menu", "Menu", open, "main-menu");
+  button.setAttribute("aria-expanded", "false");
+  sideBar.addEventListener("close", () => {
+    sideBar.remove();
+    button.setAttribute("aria-expanded", "false");
+  });
+  return button;
+}
+
+/**
+ * The Main title, and below it a link to each page, to go from one to another. Each page is
+ * { name, title, note }, and `note` is a less important text, such as what the page has.
+ */
+export function createSideBar(mainTitle, pages) {
+  const links = pages.map(({ name, title, note }) =>
+    createLink(name, element("span", "", title), note && element("span", "note", note)),
   );
+  const list = element("nav", "", ...links);
+  const sideBar = element("dialog", "side-bar", createMainTitle(mainTitle), list);
+  sideBar.setAttribute("aria-label", "Menu");
+  sideBar.addEventListener("click", ({ target, clientX }) => {
+    const isOutside = target === sideBar && clientX > sideBar.getBoundingClientRect().right;
+    if (isOutside || target.closest("a")) sideBar.close();
+  });
+  return sideBar;
+}
+
+/** Mark the page that is open in the Side bar. */
+export function showCurrentPage(sideBar, name) {
+  for (const link of sideBar.querySelectorAll("nav > a")) {
+    const isOpen = link.getAttribute("href") === `#${name}`;
+    link.setAttribute("aria-current", isOpen ? "page" : "false");
+  }
+}
+
+/**
+ * The parts of a page, below its Title, where only one is open. Each one is { name, text }, where
+ * `name` is its address, such as "entries/week", and `current` is the one that is open. `action` is a
+ * main button at their right. The ones that do not fit are reached with a swipe.
+ */
+export function createTabs(tabs, current, action) {
+  const links = tabs.map(({ name, text }) => createLink(name, text));
+  const list = element("nav", "", ...links);
+  const open = links[tabs.findIndex(({ name }) => name === current)];
+  open?.setAttribute("aria-current", "page");
+  // With more than fit, the open one has to be in sight. Its place is not known until it is shown.
+  requestAnimationFrame(() => {
+    if (open) list.scrollLeft = open.offsetLeft - (list.clientWidth - open.offsetWidth) / 2;
+  });
+  return element("div", "tabs", list, action);
 }

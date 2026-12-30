@@ -76,6 +76,6 @@ Each project has one name in three forms, used the same way everywhere. The stat
 
 | Form         | Example           | Used for |
 | ------------ | ----------------- | -------- |
-| `<title>`    | `Weather Station` | Title of the page, card on the home page |
+| `<title>`    | `Weather Station` | Main title of the page, card on the home page |
 | `<name>`     | `weather-station` | Repository and folder, Compose service, container, Docker image (`<name>:latest`), URL path (`/<name>/`), icon on the home page (`<name>.svg`), environment file on the server (`~/secrets/<name>.env`) |
 | `<database>` | `weather_station` | Database, database user |

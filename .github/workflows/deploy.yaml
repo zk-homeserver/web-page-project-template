@@ -7,7 +7,7 @@ on:
 
 jobs:
   deploy:
-    if: github.repository != 'zk-homeserver/web-page-project-template' # The template only has its catalog
+    if: github.repository != 'zk-homeserver/web-page-project-template' # Never deploy the template itself
     runs-on: [self-hosted, Linux, X64]
 
     steps:
@@ -22,18 +22,3 @@ jobs:
 
       - name: Build image and recreate container
         run: docker compose up -d --build --force-recreate
-
-  # The catalog of components, which only the template serves. It has no database and no secrets.
-  catalog:
-    if: github.repository == 'zk-homeserver/web-page-project-template'
-    runs-on: [self-hosted, Linux, X64]
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Ensure Docker network exists
-        run: docker network inspect proxy_network >/dev/null 2>&1 || docker network create proxy_network
-
-      - name: Build image and recreate container
-        run: docker compose -f catalog/compose.yaml up -d --build --force-recreate

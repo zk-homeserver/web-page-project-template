@@ -4,7 +4,7 @@ They are for the pages of a project, and most of them also for the shared files.
 judgment, such as which component is the right one, are for whoever reviews the page.
 
 When a rule cannot be followed, `project/spec.md` has to say why, as docs/styles/sizes.md explains. A
-size like "30 px" or a class like `.tile` that is written there is accepted here.
+size like "30 px" or a class like `.card` that is written there is accepted here.
 """
 
 import re
@@ -102,6 +102,8 @@ def js_problems(js, own_classes=frozenset()):
                 yield f'"{name}" is the class of a component, which has a function'
             elif name not in LAYOUT_CLASSES | own_classes:
                 yield f'"{name}" is a class without a style'
+    if re.search(r"\bshowDialog\(\s*(?:\"\"|''|``|null|undefined)\s*[,)]", js):
+        yield "showDialog(): a dialog needs a title"
     for color in re.findall(rf'{COLOR_FUNCTION}|["`]#[0-9a-fA-F]{{3,8}}["`]', js):
         yield f"{color} is not one of the colors in docs/styles/colors.md"
 
@@ -132,7 +134,7 @@ def test_styles_of_the_project():
         ".own { color: #fff; }",
         ".own { background: rgb(0 0 0 / 0.5); }",
         ".own { border: 1px solid red; }",
-        ".own .tile { padding: 8px; }",
+        ".own .card { padding: 8px; }",
         "button { padding: 8px; }",
     ],
 )
@@ -147,10 +149,11 @@ def test_wrong_styles_are_found(css):
         'document.createElement("div");',
         'element("select", "");',
         'element("button", "", "Text");',
-        'element("div", "tile", "Text");',
+        'element("div", "card", "Text");',
         'element("div", "unknown", "Text");',
         'node.style.width = "13px";',
         'node.style.color = "#fff";',
+        'showDialog("", build);',
     ],
 )
 def test_wrong_pages_are_found(js):

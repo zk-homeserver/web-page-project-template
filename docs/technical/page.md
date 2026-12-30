@@ -8,11 +8,12 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
-| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes the Title bar, the Tabs, the Admin menu, the Day picker that stays, and the main button of the page |
-| `table.js`, `swipe.js`  | Table, Search with a Table, and the swipe to delete |
+| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title, the Date picker that stays, the Tabs and the main button |
+| `table.js`, `swipe.js`  | Table, Search bar with a Table, and the swipe to delete |
+| `actions.js`, `sortable.js` | Action list, and Sortable action list |
 | `dropdown.js`           | Dropdown |
-| `day.js`                | Day picker, and the address of a page with a day |
-| `sortable.js`           | Sortable list |
+| `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an Action list |
+| `day.js`                | Date picker, and the address of a page with a day |
 | `api.js`                | Requests. One that reads waits until the changes that are being sent have ended |
 | `dom.js`                | All the other components, and how a change is sent |
 | `format.js`             | The text of dates and numbers |
@@ -22,7 +23,7 @@ The ones of the project are in `app/static/`, next to that folder:
 
 | File                    | Purpose |
 | ----------------------- | ------- |
-| `app.js`                | The first one that the browser runs. It calls `startPages()` with the title and the pages |
+| `app.js`                | The first one that the browser runs. It calls `startPages()` with the Main title and the pages |
 | A module for each page  | What the page shows, and its dialogs. It uses the shared ones, as `./shared/dom.js` |
 | `style.css`             | Only what the page needs and the shared one does not have. It is loaded after it, and uses its colors |
 | `icons/`                | The icons that only this project has |
@@ -34,12 +35,15 @@ The ones of the project are in `app/static/`, next to that folder:
 - **The server only has HTTP**, so the browser disables `crypto.randomUUID`, service workers, the clipboard and the wake lock there. They do work on `localhost`, which hides the problem. `newId()` makes the ids.
 - **Add text with `element()`**, never with `innerHTML`.
 - **Safari on an iPhone ignores the `min-height` of a date input**, and nothing on the development PC shows it. It needs `appearance: none`.
+- **What follows the finger only changes `translate`**, on something with `will-change`. Measuring the page or changing a size on each move is fast on the development PC, and slow on a phone.
+- **A dialog is opened with `openDialog()`**, which `showDialog()` already does. With only `showModal()`, the browser gives the focus to its first button, and an iPhone highlights it.
 
 ## Addresses
 
-- The title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works. An address that does not exist opens the main page.
+- The Main title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works. An address that does not exist opens the main page.
+- A tab has its name after the one of its page, such as `#entries/week`. Without it, the first one opens.
 - An address can have something more after a "/", such as an id or a day, and the page receives it. `dayAddress()` makes the one of a day, and `addressDay()` reads it.
-- **A page that loads again for each day has `hasDay` in `app.js`.** The Day picker is then in the place of the Tabs, which stays, and the page receives the day. In the content, a date that is being typed would be lost.
+- **A page that loads again for each day has `hasDay` in `app.js`.** The Date picker is then between the Title and the Tabs, where it stays, and the page receives the day. In the content, a date that is being typed would be lost.
 - The link of the home icon is `../`, so on the development PC it only reloads the page.
 
 ## Changes

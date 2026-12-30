@@ -1,40 +1,41 @@
+import { createActionItem, createActionList } from "./shared/actions.js";
 import { api } from "./shared/api.js";
 import {
-  createActionItem,
-  createActionList,
+  createCard,
+  createCards,
   createCheckbox,
-  createHeading,
   createIconButton,
   createPageMessage,
   createProblemMessage,
-  createTile,
-  createTiles,
+  createSection,
   element,
   sendFromPage,
 } from "./shared/dom.js";
 import { fullDate, number } from "./shared/format.js";
 import { addItem } from "./items.js";
 
-/** EXAMPLE: the main page, with Tiles and an Action list with checkboxes. */
+/** EXAMPLE: the main page, with Cards and an Action list with checkboxes. */
 export async function showOverview(reload) {
   const [overview, items] = await Promise.all([api("overview"), api("items")]);
   const add = createIconButton("add", "New item", () => addItem(reload));
   return element(
     "div",
     "",
-    createSummary(overview),
-    createHeading("h2", "Items", add),
+    ...createSummary(overview),
+    createSection("Items", add),
     createChecklist(items),
   );
 }
 
 function createSummary({ entries, average, latest, latest_day: latestDay }) {
-  if (!entries) return createPageMessage("empty", "There is no data yet.");
-  return createTiles(
-    createTile("Latest", number(latest, 1), fullDate(latestDay)),
-    createTile("Average", number(average, 1)),
-    createTile("Entries", number(entries)),
-  );
+  if (!entries) return [createPageMessage("empty", "There is no data yet.")];
+  return [
+    createCards([
+      createCard("Latest", number(latest, 1), fullDate(latestDay)),
+      createCard("Average", number(average, 1)),
+    ]),
+    createCards([createCard("Entries", number(entries))]),
+  ];
 }
 
 function createChecklist(items) {

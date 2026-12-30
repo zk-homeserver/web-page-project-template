@@ -24,7 +24,7 @@ Ask about whatever the request and the sample do not answer, all at once, before
 
 - **Name:** the three forms in "Names" of `CLAUDE.md`. Suggest them from the name of the folder.
 - **Data:** where it comes from, its format and size, how it gets to the database, and if it is also edited in the page.
-- **Page:** what the main page shows, which other pages there are, and which of them go in the menu of the admin button.
+- **Page:** what the main page shows, which other pages there are, and which of them have Tabs.
 - **Icons:** the one of the page, and the ones for its buttons that are not in `app/static/shared/icons/`. They are SVG files, in a single color and with a transparent background.
 - **Time zone:** only if the data is in UTC or has offsets.
 
@@ -53,19 +53,19 @@ It has the [steps of any change](../workflow.md#the-steps-of-a-change), on `main
 
 ### Replace the example
 
-The example has a table called `entry`, with one value per day, and one called `item`, with a list to put in order. The main page has some tiles, and the items with a checkbox. "Entries" has a list with a form, and the Admin menu has "Items", to add, change and order them. What is specific to it is marked with `EXAMPLE`. Replace it with what `spec.md` says, and remove the marks:
+The example has a table called `entry`, with one value per day, and one called `item`, with a list to put in order. The main page has some Cards, and the items with a checkbox. "Entries" has a list with a form, and "Items" is to add, change and order them. What is specific to it is marked with `EXAMPLE`. Replace it with what `spec.md` says, and remove the marks:
 
 | File | What it has |
 | ---- | ----------- |
 | `app/schema.sql` | The tables |
 | `app/main.py` | The endpoints |
-| `app/static/app.js` | The title, and which pages there are, in the tabs and in the admin menu |
+| `app/static/app.js` | The Main title, and which pages there are |
 | `app/static/overview.js`, `entries.js` and `items.js` | The pages |
 | `app/static/favicon.svg` | The icon of the page. Keep the name of the file |
 | `tests/test_main.py` | The tests of the endpoints. Keep the import of `tests/shared/database.py` |
 | `tests/made-up-data.sql` | Data to look at the page |
 
-- **Without tabs, or without admin pages**, leave them out of `app.js`. What is only for them is then not shown.
+- **With only the main page**, leave `pages` out of `app.js`. The Main menu is then not shown.
 - **What is in the folders called `shared` stays as it is**, also what the page does not use. It belongs to the template.
 
 ### Test it

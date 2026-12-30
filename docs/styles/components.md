@@ -4,7 +4,7 @@ The parts that a page is made of: their names, what each one is for, how it beha
 
 **The catalog shows all of them working**, with every variant, in light and dark mode: `http://homeserver/template/`. [`testing.md`](../technical/testing.md#the-catalog) says how to see the one of a branch.
 
-**Each name is the same everywhere:** here, in the catalog, in the function and in the class. A Goal bar is made by `createGoalBar()`, and its class is `.goal-bar`. So one sentence is enough to describe a page: "a Table with a Search, and a tap opens the item in a Dialog, with an Input list".
+**Each name is the same everywhere:** here, in the catalog, in the function and in the class. A Goal bar is made by `createGoalBar()`, and its class is `.goal-bar`. So one sentence is enough to describe a page: "a Table with a Search bar, and a tap opens the item in a Dialog, with a Choose weekday".
 
 Use these parts before making a new one, and always through their function, so that all the pages look and work the same. [What the tests check](../technical/testing.md#what-is-checked-about-the-styles) finds most of what does not.
 
@@ -22,41 +22,50 @@ Use these parts before making a new one, and always through their function, so t
 
 ### Title bar
 
-The title, which opens the main page. At the right are the admin button, if there is an Admin menu, and the home icon, which goes back to the home page of the server. `startPages()` makes it, with `createTitleBar()`.
+The Main title, which is the name of the project and opens the main page. At the right are the Main menu, if there is more than one page, and the home icon, which goes back to the home page of the server. `startPages()` makes it, with `createTitleBar()`.
+
+### Main menu
+
+The button that opens the Side bar. While it is open, the button looks like it does under the pointer. `startPages()` makes it, with `createMainMenu()`.
+
+### Side bar
+
+To go from one page to another. It has the Main title, and below it all the pages, one below the other. `startPages()` makes it, with `createSideBar()`.
+
+- It is at the left, from the top of the screen to the bottom, and works like a Dialog: it has its colors, and the page behind is dark and cannot be used. A tap outside closes it.
+- Each page can have a note below its name, such as a short description. A page with Tabs has their names there, unless it has a note of its own.
+- The Main title stays in place when there are many pages and they scroll.
+- The page that is open is marked. The main page is there only if it has a Title.
+
+A page that only opens from another one, such as the details of an item, is not in the Side bar.
+
+### Title
+
+The name of the page, below the Title bar. It can have the main button of the page at its right, such as the "+" to add something. `startPages()` makes it, with `createTitle()`.
+
+**Every page of the Side bar has one**, or `startPages()` fails. The main page can be without it, but then it has no main button and no Tabs. A page that opens from another one makes its own if its name is in the data, such as the one of an item.
 
 ### Tabs
 
-A link for each page that is used often, below the Title bar. At their right is the main button of the page, such as the "+" to add something. The tabs that do not fit are reached with a swipe. `startPages()` makes them, with `createTabs()`.
+The parts of a page, when it has too much for one. **They are always below its Title**, never above it, and never go to another page. The first one opens with the page. The ones that do not fit are reached with a swipe. `startPages()` makes them, with `createTabs()`.
 
-### Admin menu
+They can have a main button at their right, if it is only for that tab. The one that is for all of the page goes in the Title.
 
-The admin button opens a menu with the pages that are used less, or that change how the others work. When one of them is open, the button is on, and the name of the page is in the place of the Tabs, with its main button at the right. `startPages()` makes it, with `createAdminMenu()`.
+### Date picker
 
-A page that only opens from another one, such as the details of an item, is neither in the menu nor in the Tabs.
+For a page that shows a day. It has the previous day, the date and the next day, and goes below the Title. `createDatePicker()` makes it. If the page loads again for each day, `startPages()` makes it.
 
-### Day picker
+### Section
 
-For a page that shows a day. It has the previous day, the date and the next day. `createDayPicker()` makes it. If the page loads again for each day, it goes in the place of the Tabs, with the main button of the page at its right, and `startPages()` makes it.
+The name of a part of a page or of a tab, with what it has below it. It can have a normal button at its right, such as a "+". `createSection()` makes it. A Dialog has none, because its title has the same size: use a [Field group](#field-group) there.
 
-### Heading
+### Tool bar
 
-The name of a section. It can have a button at its right, such as a "+". `createHeading()` makes it: an `h2` in a page, and an `h3` in a Dialog or below the name of an admin page.
-
-### Group heading
-
-A smaller one, for the group or the date of what is below it. `createGroupHeading()` makes it, and `createTableGroup()` makes it with its Table.
-
-### Card
-
-A surface for what belongs together and is not a list, such as some Goal bars. `createCard()` makes it. A Table and the items of an Action list already have their own.
-
-### Bottom bar
-
-Buttons that stay at the bottom of the screen when the rest scrolls, in a page or in a Dialog. They are icons, always in this order: at the left delete and the Toggle buttons, and at the right add, edit and save. The one to save is always the `check` icon, instead of a "Save" button. `createBottomBar()` makes it. In a page, it is the last thing in what the page returns. A Dialog already has one.
+Buttons that stay at the bottom of the screen when the rest scrolls, in a page or in a Dialog. They are icons, always in this order: at the left delete and the Toggle buttons, and at the right add, edit and save. The one to save is always the `check` icon, instead of a "Save" button. `createToolBar()` makes it. In a page, it is the last thing in what the page returns. A Dialog already has one.
 
 ### Page message
 
-What a page or a section shows instead of its content: it is loading, it is empty, or it could not load. The last two can have a button, such as "Try again". `createPageMessage()` makes it. `startPages()` already shows the ones for loading and for an error, and a Table the one for empty.
+What a page or a section shows instead of its content: it is loading, it is empty, or it could not load. The last two can have a button, such as a "+" or "Try again". `createPageMessage()` makes it. `startPages()` already shows the ones for loading and for an error, and a Table the one for empty.
 
 ### Problem message
 
@@ -64,80 +73,70 @@ Why a change was not saved, in the color of the errors. `createProblemMessage()`
 
 ## Lists and values
 
-### Tiles
+### Cards
 
-A few important values, side by side, each with a label above and maybe a note below. `createTiles()` makes them, and `createTile()` each one.
+One or two important values, side by side, each with a label above and maybe a note below. `createCards()` makes them, and `createCard()` each one.
+
+- **A Card has always the same width**, so one alone does not take the whole row. It can be at the left, in the center or at the right.
+- **There are two together at most.** For three or more, use it several times, one below the other, with one or two in each.
 
 ### Action list
 
-Items with all of their buttons in sight: maybe a Checkbox at the left, then the text, and at the right the buttons, such as edit and delete. `createActionList()` makes it, and `createActionItem()` each item. It is for a few items. For many, or when a tap opens the item, a Table is better.
+Items with what can be done with each one: maybe a Checkbox at the left, then the text, and at the right the `arrow_down` button, which opens a menu. The menu has the icon buttons, one below the other: edit, and then delete. An item without actions, such as one with only a Checkbox, has no button. `createActionList()` makes it, and `createActionItem()` each item.
 
-### Sortable list
+It is for a few items. For many, or when a tap opens the item, a Table is better.
 
-An Action list where the items move, by dragging their handle or with the keyboard. `createSortableList()` makes it.
+### Sortable action list
+
+An Action list where the items move, by dragging their handle or with the keyboard. Its items can also be without actions. `createSortableActionList()` makes it.
 
 ### Table
 
-A Card with a line for each item, for when there are many or each one has a value. `createTable()` makes it, and `createTableLine()` each line, which has:
+A line for each item, for when there are many or each one has a value. It is also for only one thing to read, such as a text with a note. `createTable()` makes it, and `createTableLine()` each line, which has:
 
 - the title at the left, and the value at the right,
 - a note below, which can have a second text at its right,
 - maybe a Checkbox at the left. While it is off, the text of the line is muted.
 
-These variants can be together, except the first one with any other:
+While a line is tapped, all of it has the color that it has under the pointer on a computer. These variants can be together, except the first one with any other:
 
 - **Read-only:** a tap does nothing.
 - **A tap opens the item**, usually in a Dialog, so there is no edit button. All of the line is the button, except its Checkbox.
 - **Swipe to delete**, only if it is useful to delete from there. A short swipe to the left uncovers the delete button, and one of more than half of the line asks at once. The keyboard can reach the button. It needs `onRemove`.
-- **In groups:** a Table below each Group heading, made by `createTableGroup()`.
+- **In groups:** a Section for each group, with its Table.
 
-### Search
+### Search bar
 
-It finds the items of a list while its text is typed. At its right it has an "x" of its own, only while it has text, which deletes the text and keeps the focus. `createSearch()` makes it. It goes in a `filters` row above the list, with a "+" at its right if there is one.
+It finds the items of a list while its text is typed. At its right it has an "x" of its own, only while it has text, which deletes the text and keeps the focus. `createSearchBar()` makes it. It goes in a `filters` row above the list. It can have a normal button at its right, such as a "+", which is in the same place as the one of a Section.
 
-A Table with a Search is made by `createSearchTable()`. The text is still there after a change, a reload or the back button.
-
-### Value list
-
-Values to read, one for each line, such as "Distance 12 km", with no card and no lines between them. `createValueList()` makes it, and `createEntry()` each line.
-
-- The text is at the left, and at the right edge are the number and then its unit. The numbers are aligned to the right, and the units have a column of their own.
-- Below a Heading they are indented. Without one, they are not.
-
-### Input list
-
-A Value list to change the values, with a control in the place of the number. It is for numbers and short options. A text or a date needs more room, so it goes in a [Field](#field). `createInputList()` makes it, and `createEntry()` each line.
-
-- The unit is a text after the input, or a Dropdown if it can change.
-- All the lines have the same columns, except one with a Dropdown, or else it would make the others wider.
-- `createEntry()` always says which control the text is for, or else a tap acts on the first one.
+A Table with a Search bar is made by `createSearchTable()`. The text is still there after a change, a reload or the back button.
 
 ### Goal bar
 
-How much of a goal is done, and what is only planned, with the numbers above the bar and the note below it. The two marks are at 90% and 110% of the goal, where it is on track. Above that, the label has a Warning mark. Without a goal there is no bar, and only the value is shown. `createGoalBar()` makes it. It goes in a Card, alone or with others.
+How much of a goal is done, and what is only planned, with the numbers above the bar and the note below it. The two marks are at 90% and 110% of the goal, where it is on track. Above that, the label has a Warning mark. Without a goal there is no bar, and only the value is shown. `createGoalBar()` makes it. It is a line of a Table, alone or with others.
 
 ### Warning mark
 
-An exclamation after the name of a value that is outside of its limits. It is not an error. `createWarningMark()` makes it.
+An exclamation in a color of its own, after the name of a value that is outside of its limits. It is not an error. `createWarningMark()` makes it.
 
 ### Favorite mark
 
-A solid heart after the name of a favorite, which never goes alone to the next line. `createFavoriteMark()` makes it, with the name. The button to change it is a [Toggle button](#toggle-button).
+A solid heart in a color of its own, after the name of a favorite, which never goes alone to the next line. `createFavoriteMark()` makes it, with the name. The button to change it is a [Toggle button](#toggle-button).
 
 ## Forms and dialog
 
 ### Button
 
 - **With a text:** `createButton()`. The main one of a section has the class `main`, and there is one at most.
-- **With an icon:** `createIconButton()`. Its label says what it does, for a screen reader.
-- **To save a form:** `createSaveButton()`, which goes in the Bottom bar of the Dialog. Enter also saves.
+- **With an icon:** `createIconButton()`. Its label says what it does, for a screen reader. The one to delete always has the color of the problems.
+- **To save a form:** `createSaveButton()`, which goes in the Tool bar of the Dialog. Enter also saves.
 
 ### Field
 
 A control with its label above, for what needs the whole width. `createField()` makes it, with any of these, or a component of this section:
 
 - **Text:** `createTextInput()`, and `createLongTextInput()` for several lines.
-- **Number:** `createNumberInput()`, with its limits. `createMeasure()` adds the unit after it, which is a text or a Dropdown.
+- **Number:** `createNumberInput()`, with its limits. `createMeasure()` adds the unit after it, which is a text, or a Cyclable selection if it can change.
 - **Name:** `createNameInput()`, which cannot be empty.
 
 The browser shows at the field what is not valid, and the API also has to refuse it. Two short ones can go side by side, in a `pair`.
@@ -148,15 +147,17 @@ A date, with its label above. `createDateField()` makes it, and `createDateInput
 
 ### Dropdown
 
-One option of many, or of a few when there is little room. `createDropdown()` makes it, and never a `<select>`, which each browser shows in its own way. The list has the look of the Admin menu.
+One option of many, or of a few when there is little room. `createDropdown()` makes it, and never a `<select>`, which each browser shows in its own way.
 
-### Single choice
+### Cyclable selection
 
-A few options that are always in sight, where only one can be on. `createSingleChoice()` makes it.
+One option of a few, which changes to the next one with each tap, and after the last one to the first. It only has the text of the option, at the left. It is for what has two or three short options, such as a unit. For more, a Dropdown shows all of them. `createCyclableSelection()` makes it.
 
-### Multiple choice
+### Choose weekday
 
-Options that are always in sight, where any number of them can be on. `createMultipleChoice()` makes it, and `createWeekdayChoice()` the one with the days of the week, in one line.
+The days of the week, in one line, to choose one, or any number of them. `createChooseWeekday()` makes both.
+
+For other options, a Dropdown chooses one, and a Table with a Checkbox in each line any number of them.
 
 ### Toggle button
 
@@ -168,15 +169,17 @@ Something that is done or not, in the line of an item. It is saved at once, and 
 
 ### Field group
 
-Fields that are used less, below a name that opens them. `createFieldGroup()` makes it. It opens by itself if one of its fields is not valid.
+Fields that are used less, below a name that opens them, with an arrow that says if it is open. `createFieldGroup()` makes it. It opens by itself if one of its fields is not valid.
 
 ### Dialog
 
 To add, change or see one item, above the page. `showDialog()` makes it.
 
-- The title is at the top, with the "X" at its right. A note can go below the title, such as a date.
-- The other buttons are in its [Bottom bar](#bottom-bar).
-- The title and the Bottom bar stay in place when the rest scrolls. The page behind does not scroll.
+- **It always has a title**, or `showDialog()` fails. It is at the top, with the "X" at its right. A note can go below it, such as a date.
+- The other buttons are in its [Tool bar](#tool-bar).
+- The title and the Tool bar stay in place when the rest scrolls. The page behind does not scroll.
+- Everything is at the same distance from its sides, and its width is always the same.
+- When it opens, nothing in it is highlighted, except a field with `autofocus`.
 - If saving fails, a Problem message is shown next to the title, and the form stays open with what was typed.
 - If the address changes, for example with the back button, the Dialog closes.
 
@@ -206,7 +209,7 @@ These classes only place what is inside of them. They go in `element()`, such as
 | ----- | ------- |
 | `form` | The fields of a form, one below the other |
 | `pair` | Two Fields side by side |
-| `filters` | What is above a list, such as a Search with its "+" |
+| `filters` | What is above a list, such as a Search bar with its "+" |
 | `icons` | Several icon buttons in a row |
 | `note` | A less important text. With `below`, one that explains the list above it |
 
@@ -214,4 +217,4 @@ These classes only place what is inside of them. They go in `element()`, such as
 
 Something that these cannot do is proposed to the owner first, with a name. If only one project needs it, it is in the files of that project, and `project/spec.md` describes it.
 
-If every project can use it, it goes in the template: its function and its class in `app/static/shared/`, its samples in `catalog-components.js`, its section here with the same name, and its sizes in `sizes.md`. The tests fail while one of them is missing. Its samples have every case that it can have: normal, empty, with a long text, with a large number, with an unknown value, disabled, while it loads, and with an error.
+If every project can use it, it goes in the template: its function and its class in `app/static/shared/`, its samples in `catalog-components.js`, its section here with the same name, and its sizes in `sizes.md`. The tests fail while one of them is missing. Its samples have the cases that look different: normal, empty, with a long text, with an unknown value, disabled, while it loads, or with an error.
