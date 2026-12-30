@@ -1,4 +1,4 @@
-import { element, iconButton } from "./dom.js";
+import { element, createIconButton } from "./dom.js";
 
 // Pixels from the top or bottom where dragging scrolls the page or the dialog
 const SCROLL_EDGE = 90;
@@ -11,7 +11,7 @@ const SCROLL_EDGE = 90;
  * back to the last order that was saved. What is moved in the meantime is sent after it.
  */
 export function createSortableList(items, createItem, onMove) {
-  const list = element("ol", "list");
+  const list = element("ol", "sortable-list");
   const itemOf = new Map(); // by <li>
   let saved = []; // each <li>, in the last order that was saved
   let wanted; // the same, in the order that the user chose
@@ -19,7 +19,7 @@ export function createSortableList(items, createItem, onMove) {
 
   for (const item of items) {
     const label = `Move ${item.name}. Drag it, or use the up and down keys.`;
-    const handle = iconButton("drag_handle", label, null, "handle");
+    const handle = createIconButton("drag_handle", label, null, "handle");
     const row = createItem(item, handle);
     handle.addEventListener("pointerdown", (event) => drag(event, row));
     handle.addEventListener("keydown", (event) => {

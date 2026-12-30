@@ -9,7 +9,8 @@ export function element(tag, className, ...children) {
   return node;
 }
 
-export function button(text, onClick, className) {
+/** A button with a text. With "main" as its class, it is the main one. */
+export function createButton(text, onClick, className) {
   const node = element("button", className, text);
   node.type = "button";
   if (onClick) node.addEventListener("click", onClick);
@@ -24,8 +25,8 @@ export function icon(name) {
 }
 
 /** A button without text. The label says what it does. */
-export function iconButton(name, label, onClick, className = "") {
-  const node = button(icon(name), onClick, `icon-button ${className}`.trim());
+export function createIconButton(name, label, onClick, className = "") {
+  const node = createButton(icon(name), onClick, `icon-button ${className}`.trim());
   node.setAttribute("aria-label", label);
   node.title = label;
   return node;
@@ -34,8 +35,8 @@ export function iconButton(name, label, onClick, className = "") {
 let forms = 0;
 
 /** The button to save a form. It is out of the form, and Enter also has to save. */
-export function saveButton(label, form) {
-  const node = iconButton("check", label, null, "primary");
+export function createSaveButton(label, form) {
+  const node = createIconButton("check", label, null, "main");
   form.id = `form-${++forms}`; // or else it sends the one of the dialog behind
   node.type = "submit";
   node.setAttribute("form", form.id);
@@ -48,7 +49,7 @@ export function saveButton(label, form) {
  * not lost: its value is sent after the previous one.
  */
 export function createCheckbox(label, checked, onChange) {
-  const node = iconButton("check_box_outline_blank", label, toggle, "check");
+  const node = createIconButton("check_box_outline_blank", label, toggle, "checkbox");
   node.setAttribute("role", "checkbox");
   let saved = checked;
   let busy = false;
@@ -90,7 +91,7 @@ export function createCheckbox(label, checked, onChange) {
  * is. `onChange` receives if it is on.
  */
 export function createToggleButton(name, label, isOn, onChange) {
-  const node = iconButton(
+  const node = createIconButton(
     name,
     label,
     () => {
@@ -98,17 +99,17 @@ export function createToggleButton(name, label, isOn, onChange) {
       node.setAttribute("aria-pressed", isOn);
       onChange?.(isOn);
     },
-    "toggle",
+    "toggle-button",
   );
   node.setAttribute("aria-pressed", isOn);
   return node;
 }
 
-/** A name, with a heart if it is a favorite. The heart is never alone in the next line. */
-export function nameWithHeart(name, isFavorite) {
+/** A name, with its Favorite mark if it is one. The heart is never alone in the next line. */
+export function createFavoriteMark(name, isFavorite) {
   if (!isFavorite) return name;
   const heart = icon("favorite_filled");
-  heart.classList.add("heart");
+  heart.classList.add("favorite-mark");
   heart.setAttribute("role", "img");
   heart.setAttribute("aria-label", "Favorite");
   const start = name.lastIndexOf(" ") + 1;
@@ -123,23 +124,67 @@ export function nameWithHeart(name, isFavorite) {
 export const createHeading = (tag, text, action) =>
   element("div", "heading", element(tag, "", text), action);
 
+/** A smaller heading, such as the group or the date of what is below it */
+export const createGroupHeading = (text) => element("h3", "group-heading", text);
+
 /**
- * A control with its label above. A dropdown, toggles and choices have a label of their own, so a
- * tap on this one does nothing.
+ * What a page or a section shows instead of its content. `kind` is "loading", "empty" or "error", and
+ * `action` is a button below the text, such as "Try again".
  */
-export const field = (label, control) =>
+export function createPageMessage(kind, text, action) {
+  const node = element("div", `page-message ${kind}`, element("p", "", text), action);
+  node.setAttribute("role", kind === "error" ? "alert" : "status");
+  return node;
+}
+
+/** A surface for what belongs together and is not a list, such as some Goal bars */
+export const createCard = (...children) => element("div", "card", ...children);
+
+/** A few important values, side by side. Each one is made by `createTile()`. */
+export const createTiles = (...tiles) => element("div", "tiles", ...tiles);
+
+/** The value is a text, such as `number(72.5, 1)`, which gives "–" when it is not known. */
+export const createTile = (label, value, note) =>
   element(
-    control.matches(".dropdown, .toggles, .choices") ? "div" : "label",
+    "div",
+    "tile",
+    element("div", "label", label),
+    element("div", "value", value),
+    note && element("div", "note", note),
+  );
+
+/**
+ * The buttons that stay at the bottom of a page or a dialog, in this order: delete and the ones that
+ * stay on, which go to the left, and then add, edit and save. In a page, it is the last thing in what
+ * the page returns.
+ */
+export const createBottomBar = (...buttons) => element("div", "bottom-bar", ...buttons);
+
+/**
+ * A control with its label above. A dropdown and the buttons to choose have a label of their own, so
+ * a tap on this one does nothing.
+ */
+export const createField = (label, control) =>
+  element(
+    control.matches(".dropdown, .multiple-choice, .single-choice") ? "div" : "label",
     "field",
     element("span", "", label),
     control,
   );
 
+/** A text to type. `options` are properties of the input, such as { placeholder: "Optional" }. */
+export const createTextInput = (value, options) =>
+  Object.assign(element("input"), { value: value ?? "", ...options });
+
+/** A text with several lines */
+export const createLongTextInput = (value, options) =>
+  Object.assign(element("textarea"), { rows: 3, value: value ?? "", ...options });
+
 /**
  * A number to type. With `limits`, such as { above: 0, max: 100 } or { min: 0, below: 100 }, the
  * browser shows what is wrong at the field, and does not send the form.
  */
-export function numberInput(value, limits = {}) {
+export function createNumberInput(value, limits = {}) {
   const node = element("input");
   Object.assign(node, { type: "number", step: "any", inputMode: "decimal" });
   node.value = value ?? "";
@@ -167,9 +212,8 @@ export const valueOf = (input) =>
   input.value && input.validity.valid ? input.valueAsNumber : null;
 
 /** A name to type, which cannot be empty. */
-export function nameInput(value) {
-  const node = element("input");
-  Object.assign(node, { value: value ?? "", maxLength: 100 });
+export function createNameInput(value) {
+  const node = createTextInput(value, { maxLength: 100 });
   const check = () => node.setCustomValidity(node.value.trim() ? "" : "Write a name.");
   node.addEventListener("input", check);
   check();
@@ -177,7 +221,7 @@ export function nameInput(value) {
 }
 
 /** A number with its unit, which is a text or a dropdown. */
-export const measure = (control, unit) =>
+export const createMeasure = (control, unit) =>
   element(
     "span",
     "measure",
@@ -188,12 +232,12 @@ export const measure = (control, unit) =>
 let entries = 0;
 
 /**
- * A one line entry: its text at the left, and at the right its value and its unit. The value is a
- * text to read, or a control to change it, such as `numberInput()` or a dropdown. The text can also
- * be an element, with a checkbox or a button.
+ * A line of a Value list or an Input list: its text at the left, and at the right its value and its
+ * unit. In a Value list, the value is a text. In an Input list, it is a control to change it, such as
+ * `createNumberInput()` or a dropdown. The text can also be an element, with a checkbox or a button.
  */
 export function createEntry(label, value, unit) {
-  const content = measure(
+  const content = createMeasure(
     typeof value === "string" ? element("span", "number", value) : value,
     unit,
   );
@@ -210,14 +254,24 @@ export function createEntry(label, value, unit) {
   return entry;
 }
 
-/** One line entries, with their heading or not. `action` is the button of the heading. */
-export const createEntries = (title, entries, action) =>
+const createEntries = (className, title, entries, action) =>
   element(
     "section",
     "",
     title && createHeading("h3", title, action),
-    element("div", "entries", ...entries),
+    element("div", className, ...entries),
   );
+
+/**
+ * Values to read, one for each line, which `createEntry()` makes. `title` is their heading, or "", and
+ * `action` is the button of that heading.
+ */
+export const createValueList = (title, entries, action) =>
+  createEntries("value-list", title, entries, action);
+
+/** The same, with a control in each line, to change the values */
+export const createInputList = (title, entries, action) =>
+  createEntries("input-list", title, entries, action);
 
 /** A search, with an "x" to delete its text. `onInput` receives the text each time it changes. */
 export function createSearch(label, onInput, value = "") {
@@ -225,7 +279,7 @@ export function createSearch(label, onInput, value = "") {
   Object.assign(input, { type: "search", placeholder: label, autocomplete: "off", value });
   input.setAttribute("aria-label", label);
   input.addEventListener("input", () => onInput(input.value));
-  const clear = iconButton(
+  const clear = createIconButton(
     "close",
     "Clear the search",
     () => {
@@ -242,10 +296,10 @@ export function createSearch(label, onInput, value = "") {
  * Several buttons, where any number of them can be on. Each option is { value, text }. `onChange`
  * receives the values that are on.
  */
-export function createToggles(label, options, values, onChange) {
+export function createMultipleChoice(label, options, values, onChange) {
   const chosen = new Set(values);
   const buttons = options.map(({ value, text }) => {
-    const node = button(text, () => {
+    const node = createButton(text, () => {
       if (!chosen.delete(value)) chosen.add(value);
       node.setAttribute("aria-pressed", chosen.has(value));
       onChange?.([...chosen]);
@@ -253,10 +307,25 @@ export function createToggles(label, options, values, onChange) {
     node.setAttribute("aria-pressed", chosen.has(value));
     return node;
   });
-  const group = element("div", "toggles", ...buttons);
+  const group = element("div", "multiple-choice", ...buttons);
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", label);
   return group;
+}
+
+const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((text, index) => ({
+  value: index + 1,
+  text,
+}));
+
+/**
+ * A Multiple choice of the days of the week, in one line. The values go from 1, which is Monday, to 7,
+ * like the `isodow` of PostgreSQL.
+ */
+export function createWeekdayChoice(label, values, onChange) {
+  const node = createMultipleChoice(label, WEEKDAYS, values, onChange);
+  node.classList.add("week");
+  return node;
 }
 
 let choices = 0;
@@ -266,7 +335,7 @@ let choices = 0;
  * Each option is { value, text }. `onChange` receives the value of the one that is on. Without a
  * `value`, none is on, and the form is not sent until the user chooses one.
  */
-export function createChoices(label, options, value, onChange) {
+export function createSingleChoice(label, options, value, onChange) {
   const name = `choices-${++choices}`;
   const labels = options.map((option) => {
     const input = element("input");
@@ -275,32 +344,30 @@ export function createChoices(label, options, value, onChange) {
     input.addEventListener("change", () => onChange?.(option.value));
     return element("label", "", input, option.text);
   });
-  const group = element("div", "choices", ...labels);
+  const group = element("div", "single-choice", ...labels);
   group.setAttribute("role", "radiogroup");
   group.setAttribute("aria-label", label);
   return group;
 }
 
-/** A group of fields that opens, for the ones that are used less. */
-export function createGroup(title, ...children) {
-  const node = element("details", "", element("summary", "", title), ...children);
+/** Fields that are used less, in a group that opens. It starts open with `open = true`. */
+export function createFieldGroup(title, ...children) {
+  const node = element("details", "field-group", element("summary", "", title), ...children);
   // While it is closed, the browser could not show what is wrong in one of its fields.
   node.addEventListener("invalid", () => (node.open = true), true);
   return node;
 }
 
 /** The exclamation of a value that is outside of its limits, after its name */
-export const createWarning = () => element("span", "warning", icon("priority_high"));
+export const createWarningMark = () => element("span", "warning-mark", icon("priority_high"));
 
 // A bar goes from 0 to 130% of the goal, with two marks at 90% and 110%, where it is on track.
 const BAR = 1.3;
-const MARKS = { left: `${90 / BAR}%`, width: `${20 / BAR}%` };
+const LOW = 0.9;
+const HIGH = 1.1;
 
-/**
- * A bar with a goal. It has what is done, and after it what is only planned, if there is something.
- * Both are parts of the goal, such as 0.5. Its numbers go next to it, as a text.
- */
-export function createBar(done, planned = 0) {
+/** What is done, and after it what is only planned. Both are parts of the goal, such as 0.5. */
+function createBar(done, planned) {
   const first = Math.min(done / BAR, 1);
   const widths = { done: first, planned: Math.min(planned / BAR, 1 - first) };
   const parts = Object.entries(widths).map(([name, width]) => {
@@ -309,15 +376,48 @@ export function createBar(done, planned = 0) {
     return part;
   });
   const marks = element("span", "marks");
-  Object.assign(marks.style, MARKS);
+  marks.style.left = `${(LOW / BAR) * 100}%`;
+  marks.style.width = `${((HIGH - LOW) / BAR) * 100}%`;
   return element("div", "bar", element("span", "fill", ...parts), marks);
 }
 
-/** A row of a list, with its buttons at the right. `start` is the handle or checkbox at the left. */
-export const createRow = (title, note, buttons, start) =>
+/**
+ * How much of a goal is done, with its text: "50 of 80 km", and below the bar what is only planned.
+ * Above 110% of the goal, the label has a Warning mark. Without a `goal`, there is no bar. `digits` are
+ * the decimals of the numbers. It goes in a Card, alone or with others.
+ */
+export function createGoalBar({ label, value, goal, planned = 0, unit = "", digits = 0 }) {
+  const isHigh = Boolean(goal) && value > goal * HIGH;
+  const rest = goal ? `of ${number(goal, digits)} ${unit}` : unit;
+  const notes = [
+    isHigh && "Above the goal",
+    planned > 0 && `${number(planned, digits)} ${unit} planned`,
+  ];
+  return element(
+    "div",
+    "goal-bar",
+    element(
+      "div",
+      "amounts",
+      element("span", "", label, isHigh ? " " : null, isHigh ? createWarningMark() : null),
+      element("span", "", `${number(value, digits)} `, element("span", "note", rest)),
+    ),
+    goal ? createBar(value / goal, planned / goal) : null,
+    element("div", "note", notes.filter(Boolean).join(" · ")),
+  );
+}
+
+/**
+ * Items with all of their buttons in the same row. Each one is made by `createActionItem()`. For a list
+ * to put in order, see `createSortableList()`.
+ */
+export const createActionList = (...items) => element("ol", "action-list", ...items);
+
+/** An item, with its buttons at the right. `start` is the handle or the checkbox at the left. */
+export const createActionItem = (title, note, buttons, start) =>
   element(
     "li",
-    "card row",
+    "card action-item",
     start,
     element("div", "names", element("strong", "", title), note && element("span", "note", note)),
     element("div", "icons", ...buttons),
@@ -331,7 +431,7 @@ export const createRow = (title, note, buttons, start) =>
  * It returns the `node`, and `setDay` to change the day from outside, without calling `onChange`.
  * With its `input`, `onChange` can refuse a day with `setCustomValidity()`.
  */
-export function dateInput(label, day, onChange, text = fullDate) {
+export function createDateInput(label, day, onChange, text = fullDate) {
   const shown = element("span");
   const input = element("input");
   let refusal = ""; // why the day is not valid, while another one is being typed
@@ -370,16 +470,16 @@ export function dateInput(label, day, onChange, text = fullDate) {
   }
 
   setDay(day);
-  return { node: element("span", "date", shown, input), input, setDay };
+  return { node: element("span", "date-field", shown, input), input, setDay };
 }
 
 /** A date to change, with its label above */
-export const dateField = (label, day, onChange) =>
-  field(label, dateInput(label, day, onChange).node);
+export const createDateField = (label, day, onChange) =>
+  createField(label, createDateInput(label, day, onChange).node);
 
-/** Where a problem is shown. A screen reader says it when it appears. */
-export function problemText(text) {
-  const node = element("p", "problem", text);
+/** Why something failed, next to it. It is empty until then, and a screen reader says it. */
+export function createProblemMessage(text) {
+  const node = element("p", "problem-message", text);
   node.setAttribute("role", "alert");
   return node;
 }
@@ -410,8 +510,8 @@ export async function sendFromPage(change, problem, name) {
 
 /**
  * Show a dialog, and wait until it closes. `build` returns what is inside. It receives `close`, and
- * `icons`, for the buttons at the bottom: delete and the ones that stay on, which go to the left, and
- * add, edit and save. `note` goes below the title, such as the date of an entry.
+ * `bottomBar`, to append its buttons, as `createBottomBar()` says. `note` goes below the title, such as
+ * the date of an entry.
  *
  * `build` also receives `send`, for every change of the dialog, such as `send(() => api(...))`. It
  * closes the dialog with true, or shows the problem. Until then, it ignores a second tap or Enter.
@@ -427,8 +527,8 @@ export async function sendFromPage(change, problem, name) {
 export function showDialog(title, build, note) {
   return new Promise((resolve) => {
     const dialog = element("dialog");
-    const icons = element("div", "icons");
-    const problem = problemText();
+    const bottomBar = createBottomBar();
+    const problem = createProblemMessage();
     let result;
     let isUnsure = false;
     const close = (value) => {
@@ -436,20 +536,20 @@ export function showDialog(title, build, note) {
       dialog.close();
     };
     async function send(change) {
-      if (icons.inert) return;
-      icons.inert = true;
+      if (bottomBar.inert) return;
+      bottomBar.inert = true;
       try {
         await change();
         close(true);
       } catch (error) {
         if (!(error.status >= 400 && error.status < 500)) isUnsure = true;
         problem.textContent = error.message;
-        icons.inert = false;
+        bottomBar.inert = false;
         if (!dialog.open) alert(`A change in "${title}" may not be saved. ${error.message}`);
       }
     }
-    const content = build({ close, icons, send, problem });
-    const dismiss = iconButton("close", "Close", () => close());
+    const content = build({ close, bottomBar, send, problem });
+    const dismiss = createIconButton("close", "Close", () => close());
     // The problem is with the title, which does not scroll.
     const top = element(
       "div",
@@ -459,10 +559,10 @@ export function showDialog(title, build, note) {
       problem,
     );
     dialog.append(element("div", "dialog-header", top, dismiss), ...content);
-    if (icons.children.length) dialog.append(icons);
+    if (bottomBar.children.length) dialog.append(bottomBar);
     dialog.addEventListener("close", () => {
       dialog.remove();
-      resolve(result ?? (icons.inert || isUnsure ? "unsure" : undefined));
+      resolve(result ?? (bottomBar.inert || isUnsure ? "unsure" : undefined));
     });
     document.body.append(dialog);
     dialog.showModal();

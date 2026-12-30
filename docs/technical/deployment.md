@@ -16,6 +16,14 @@ A push to `main` runs `.github/workflows/deploy.yaml` on the self-hosted runner,
 - Never print the file or its values: do not add `docker compose config`, `env` or `cat` of it to the workflow, and do not read it over `ssh`.
 - If something fails, look at the run in the repository's Actions tab, then at `ssh zk@homeserver "docker logs --tail 50 <name>"`.
 
+## The catalog of the template
+
+The template is not deployed as an application, because it has no database. It only serves its [catalog](./testing.md#the-catalog), at `http://homeserver/template/`, so that the owner can open it on the phone while thinking about a page.
+
+- **It is a container of its own**, called `template`, with nginx and the files of `app/static/shared/`. It needs no variables. Its files are in `catalog/`.
+- The same workflow has a job for it, `catalog`, which only runs in the repository of the template. The job `deploy` runs in all of the others. So a project also has the folder `catalog/`, and nothing uses it there.
+- **It shows what was merged to `main`.** For a branch, open it on the development PC.
+
 ## nginx
 
 Read `../nginx/README.md` before changing how the page is served or added to the home page. It has what the container and the page need, the steps in "Adding an application", and how nginx is deployed. Do not repeat any of it here: if something is missing, add it there.

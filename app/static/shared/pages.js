@@ -1,12 +1,16 @@
 import { forgetDialog } from "./api.js";
-import { addressDay, createDayRow, dayAddress } from "./day.js";
-import { button, element } from "./dom.js";
+import { addressDay, createDayPicker, dayAddress } from "./day.js";
+import { createButton, createPageMessage, element } from "./dom.js";
 import { today } from "./format.js";
+import { createAdminMenu, createTabs, createTitleBar, showCurrent } from "./page.js";
 
-const $ = (id) => document.getElementById(id);
+const content = document.getElementById("content");
 
 const pages = new Map(); // by their name in the address, which is "" for the main one
-const dayRow = createDayRow(moveToDay, typeDay);
+const dayPicker = createDayPicker(moveToDay, typeDay);
+const pageName = element("h2", "page-name"); // the one of a page of the menu
+const pageAction = element("div", "page-action"); // its main button
+let tabBar, adminMenu, bar; // from startPages()
 let isDayTyped = false; // whether the field of the day changed the address since the page was opened
 let latestPage = 0;
 let latestDay; // when the page was loaded
@@ -26,23 +30,22 @@ let latestDay; // when the page was loaded
  *   a change, and what the address has after the name, such as the id in "#entries/12", or "".
  * - `action` returns the main button of the page, at the right of the tabs or of the name of the
  *   page. It receives the same as `show`. It can be left out.
- * - `hasDay` is true in a page that loads again for each day. The row of the day is then in the place
- *   of the tabs, and `show` receives the day, which is today if the address has none.
+ * - `hasDay` is true in a page that loads again for each day. The Day picker is then in the place of
+ *   the tabs, and `show` receives the day, which is today if the address has none.
  */
 export function startPages({ title, main, tabs = [], admin = [], others = [] }) {
   document.title = title;
-  $("title").textContent = title;
   for (const page of [{ ...main, name: "" }, ...tabs, ...admin, ...others]) {
     pages.set(page.name, page);
   }
-  $("bar").prepend(dayRow.node);
-  $("tabs").append(...tabs.map(createLink));
-  $("admin-menu").append(...admin.map(createLink));
-  $("admin").hidden = !admin.length;
+  adminMenu = createAdminMenu(admin);
+  tabBar = createTabs(tabs);
+  bar = element("div", "page-bar", dayPicker.node, tabBar, pageName, pageAction);
+  content.before(createTitleBar(title, admin.length ? adminMenu : null), bar);
+  addEventListener("hashchange", changePage);
+  document.addEventListener("visibilitychange", openPageOfToday);
   openPage();
 }
-
-const createLink = ({ name, text }) => Object.assign(element("a", "", text), { href: `#${name}` });
 
 /** The page of the address, and what is after its name. */
 function readAddress() {
@@ -61,7 +64,8 @@ function moveToDay(day) {
 
 /**
  * The field. A browser sends a day for each digit that leaves a valid date, and all of them are a
- * single step of the back button. The row already has the day, and is not changed while it is typed.
+ * single step of the back button. The Day picker already has the day, and is not changed while it is
+ * typed.
  */
 function typeDay(day) {
   const address = dayAddress(readAddress().page.name, day);
@@ -74,26 +78,22 @@ function typeDay(day) {
 
 /** Show which page is open. The name of one of the menu, or the day, is in the place of the tabs. */
 function showBar({ name, action, hasDay = false }, value) {
-  let adminPage = "";
-  document.querySelectorAll("#tabs a, #admin-menu a").forEach((link) => {
-    const isOpen = link.hash === `#${name}`;
-    link.setAttribute("aria-current", isOpen ? "page" : "false");
-    if (isOpen && link.closest("#admin-menu")) adminPage = link.textContent;
-  });
-  $("admin").setAttribute("aria-current", adminPage ? "page" : "false");
-  dayRow.node.hidden = !hasDay;
-  $("page-title").hidden = !adminPage || hasDay;
-  $("page-title").textContent = adminPage;
-  $("tabs").hidden = Boolean(adminPage) || hasDay || !$("tabs").childElementCount;
-  $("action").hidden = !action; // or else it still takes its gap
-  $("action").replaceChildren(action?.(openPage, value) ?? "");
-  $("bar").hidden = [...$("bar").children].every((part) => part.hidden);
+  const adminPage = showCurrent(adminMenu.menu, name)?.textContent ?? "";
+  adminMenu.button.setAttribute("aria-current", adminPage ? "page" : "false");
+  dayPicker.node.hidden = !hasDay;
+  pageName.hidden = !adminPage || hasDay;
+  pageName.textContent = adminPage;
+  tabBar.hidden = Boolean(adminPage) || hasDay || !tabBar.childElementCount;
+  pageAction.hidden = !action; // or else it still takes its gap
+  pageAction.replaceChildren(action?.(openPage, value) ?? "");
+  bar.hidden = [...bar.children].every((part) => part.hidden);
+  showCurrent(tabBar, name); // once it is in sight, because it may scroll
 }
 
-/** Open the page of the address. Its day also goes to the row, which can have an old one. */
+/** Open the page of the address. Its day also goes to the Day picker, which can have an old one. */
 async function openPage() {
   const { page, value } = readAddress();
-  if (page.hasDay) dayRow.setDay(value);
+  if (page.hasDay) dayPicker.setDay(value);
   isDayTyped = false;
   await loadPage();
 }
@@ -105,40 +105,32 @@ async function loadPage() {
   latestDay = today();
   showBar(page, value);
   // Without `inert`, a change in the old content could be too late to be in the new one.
-  $("content").inert = true;
+  content.inert = true;
+  if (!content.hasChildNodes()) content.append(createPageMessage("loading", "Loading…"));
   try {
-    const content = await page.show(openPage, value);
+    const node = await page.show(openPage, value);
     if (load !== latestPage) return;
-    $("content").replaceChildren(content);
-    $("message").hidden = true;
+    content.replaceChildren(node);
   } catch (error) {
     if (load !== latestPage) return;
-    $("content").replaceChildren();
-    $("message").replaceChildren(element("p", "", error.message), button("Try again", openPage));
-    $("message").hidden = false;
+    const retry = createButton("Try again", openPage);
+    content.replaceChildren(createPageMessage("error", error.message, retry));
   } finally {
-    if (load === latestPage) $("content").inert = false;
+    if (load === latestPage) content.inert = false;
   }
 }
 
-addEventListener("hashchange", async () => {
+/** The address is the one of another page. */
+async function changePage() {
   forgetDialog();
   document.querySelectorAll("dialog").forEach((dialog) => dialog.close());
-  $("admin-menu").togglePopover(false);
+  if (adminMenu.menu.isConnected) adminMenu.menu.togglePopover(false);
   await openPage();
   scrollTo(0, 0);
-});
+}
 
-// The page can stay open until the next day.
-document.addEventListener("visibilitychange", () => {
+/** The page can stay open until the next day. */
+function openPageOfToday() {
   const isOld = !document.hidden && latestDay !== today();
   if (isOld && !document.querySelector("dialog")) openPage();
-});
-
-$("admin-menu").addEventListener("beforetoggle", ({ currentTarget: menu }) => {
-  const { right, bottom } = $("admin").getBoundingClientRect();
-  const page = document.documentElement.getBoundingClientRect(); // without the space of the scrollbar
-  menu.style.right = `${page.right - right - 8}px`;
-  menu.style.top = `${bottom + scrollY + 4}px`;
-});
-$("admin-menu").addEventListener("click", ({ currentTarget: menu }) => menu.hidePopover());
+}

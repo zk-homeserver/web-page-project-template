@@ -1,13 +1,22 @@
-import { createSearch, element, iconButton } from "./dom.js";
+import {
+  createGroupHeading,
+  createIconButton,
+  createPageMessage,
+  createSearch,
+  element,
+} from "./dom.js";
 import { matches } from "./format.js";
 import { makeSwipeable } from "./swipe.js";
 
-/** A table: a card with a line for each item, which `createLine()` makes. */
-export const createTable = (lines) => element("div", "card lines", ...lines);
+/** A card with a line for each item, which `createTableLine()` makes, or `empty` if there is none. */
+export const createTable = (lines, empty = "There is nothing yet.") =>
+  lines.length
+    ? element("div", "card table", ...lines)
+    : createPageMessage("empty", empty);
 
-/** A table with a small heading above it, or nothing when it is empty */
-export const createSection = (title, lines) =>
-  lines.length ? [element("h3", "", title), createTable(lines)] : [];
+/** A table with a Group heading above it, or nothing when it is empty */
+export const createTableGroup = (title, lines) =>
+  lines.length ? [createGroupHeading(title), createTable(lines)] : [];
 
 /**
  * A line of a table: its title and its value, with a note below. All but the title is optional:
@@ -18,7 +27,7 @@ export const createSection = (title, lines) =>
  * - `onRemove` lets the user delete it with a swipe to the left, which asks `question` first. If it
  *   returns false, the line stays.
  */
-export function createLine({
+export function createTableLine({
   title,
   value,
   note,
@@ -40,10 +49,10 @@ export function createLine({
     text.type = "button";
     text.addEventListener("click", onOpen);
   }
-  const line = element("div", "line", element("div", "front", check, text));
+  const line = element("div", "table-line", element("div", "front", check, text));
   if (onRemove) {
     const name = text.firstElementChild.textContent.trim(); // the title can be an element
-    line.append(iconButton("delete", `Delete ${name}`));
+    line.append(createIconButton("delete", `Delete ${name}`));
     makeSwipeable(line, question ?? `Delete ${name}?`, onRemove);
   }
   return line;
@@ -66,9 +75,7 @@ export function createSearchTable(kind, toLine, { isPage = false, action } = {})
     items = newItems;
     const found = items.filter(({ name, note = "" }) => matches(search, `${name} ${note}`));
     const text = items.length ? `There is no ${kind} with this name.` : `There are no ${kind}s yet.`;
-    result.replaceChildren(
-      found.length ? createTable(found.map(toLine)) : element("p", "note", text),
-    );
+    result.replaceChildren(createTable(found.map(toLine), text));
   }
 
   function onSearch(text) {

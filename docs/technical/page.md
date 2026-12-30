@@ -8,14 +8,15 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
-| `pages.js`              | `startPages()` opens each page from the address, such as `#entries`. Also the tabs, the admin menu, the row of the day that stays, and the main button of the page |
-| `styles.js`             | The page "Styles": most of the components, with made-up data, to see how they look |
-| `table.js`, `swipe.js`  | Tables, and their lines that are deleted with a swipe |
-| `dropdown.js`           | Dropdowns |
-| `day.js`                | The row of the day, and the address of a page with a day |
-| `sortable.js`           | A list to move its items, by dragging them or with the keyboard |
+| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes the Title bar, the Tabs, the Admin menu, the Day picker that stays, and the main button of the page |
+| `table.js`, `swipe.js`  | Table, Search with a Table, and the swipe to delete |
+| `dropdown.js`           | Dropdown |
+| `day.js`                | Day picker, and the address of a page with a day |
+| `sortable.js`           | Sortable list |
 | `api.js`                | Requests. One that reads waits until the changes that are being sent have ended |
-| `dom.js`, `format.js`   | Elements, icons, fields, one line entries, searches, checkboxes, buttons that stay on, bars, headings, rows and dialogs, and the text of dates and numbers |
+| `dom.js`                | All the other components, and how a change is sent |
+| `format.js`             | The text of dates and numbers |
+| `catalog.html`, and the other files called `catalog` | The [catalog](./testing.md#the-catalog) of components. The page does not use them. Its samples are in `catalog-components.js` |
 
 The ones of the project are in `app/static/`, next to that folder:
 
@@ -38,7 +39,7 @@ The ones of the project are in `app/static/`, next to that folder:
 
 - The title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works. An address that does not exist opens the main page.
 - An address can have something more after a "/", such as an id or a day, and the page receives it. `dayAddress()` makes the one of a day, and `addressDay()` reads it.
-- **A page that loads again for each day has `hasDay` in `app.js`.** The row of the day is then in the place of the tabs, in `#bar`, which stays, and the page receives the day. In the content, a date that is being typed would be lost.
+- **A page that loads again for each day has `hasDay` in `app.js`.** The Day picker is then in the place of the Tabs, which stays, and the page receives the day. In the content, a date that is being typed would be lost.
 - The link of the home icon is `../`, so on the development PC it only reloads the page.
 
 ## Changes

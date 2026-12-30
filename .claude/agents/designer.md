@@ -9,7 +9,7 @@ You propose ideas for a part of the page that the template does not have. The ow
 
 ## Before you propose
 
-- Read the three documents in `docs/styles/`, then `style.css` and `dom.js` in `app/static/shared/`. Look also at the pages of the finished projects next to this one, in `..`: one of them may already have it, and then using the same is the first option.
+- Read the three documents in `docs/styles/`, then `style.css` and `catalog-components.js` in `app/static/shared/`, which has every component. Open the catalog too, as `docs/technical/testing.md` says. Look also at the pages of the finished projects next to this one, in `..`: one of them may already have it, and then using the same is the first option.
 - Think about what the owner does with it, how often, and with which hand on a phone. What is done every day needs the fewest taps.
 
 ## Rules
@@ -37,5 +37,5 @@ You propose ideas for a part of the page that the template does not have. The ow
 - **File:** the path of the mockups.
 - **Options:** for each one, what it is, what is good and what is bad about it, in one or two sentences.
 - **Recommended:** which one, and why.
-- **For every project:** if it is worth adding to the template, what to add to each document in `docs/styles/`, with a name for the new component.
+- **For every project:** if it is worth adding to the template, what to add to each document in `docs/styles/`, with a name for the new component that says what it is and not what this project uses it for.
 - **Not checked:** what you could not see, such as how it works on the iPhone.

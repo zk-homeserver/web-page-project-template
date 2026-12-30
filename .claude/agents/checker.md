@@ -30,7 +30,8 @@ Read `project/spec.md` and what this change does to it, which `git diff main -- 
 1. Read what was asked, `git diff`, and the new files in `git status`. What is committed in the branch is from earlier steps, which were already checked.
 2. Compare them with the plan, `CLAUDE.md` and the documents that it lists for that task: what is missing, what is different, and what nobody asked for.
 3. Run all the tests, and check that they would fail if the code were wrong.
-4. Use what changed in the browser, as `check-page` says for a step.
+4. If the page changed, check what `test_styles.py` cannot know: that each component is the right one for what it shows, as `docs/styles/components.md` says, and that each size and color is the one of its part, and not only one that exists. If `spec.md` accepts something different, it also has to say why.
+5. Use what changed in the browser, as `check-page` says for a step.
 
 ## Final checks
 

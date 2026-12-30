@@ -11,17 +11,23 @@ To start each small web page of the owner from something that already works: pag
 - **Template:** this repository.
 - **Project:** a page made from it, in a repository of its own.
 - **Update:** bringing to a project what is new in the template.
-- **Component:** a part of a page that has a function, such as a dropdown or a dialog.
+- **Component:** a part of a page that has a name and a function, such as a Dropdown or a Dialog.
+- **Catalog:** a page with every component, working, with its name and its variants.
 - **Example:** the pages, tables and tests that a project replaces. They are marked with `EXAMPLE`.
 
 ## Pages
 
-They are the example, except "Styles", which every project has.
+The example, which a project replaces:
 
 - **Main page:** tiles with a summary, and the items with a checkbox.
 - **Entries:** a value for each day, to add, change and delete.
 - **Items**, in the admin menu: a list to put in order.
-- **Styles**, in the admin menu: most of the components, with made-up data. It saves nothing.
+
+The catalog, at `http://homeserver/template/`, which is the only thing that the template deploys:
+
+- **Main page:** the name of every component and what it is for, with a search. A tap opens it.
+- **A tab for each group of components**, with every variant of each one. Everything can be tried, and nothing is saved.
+- **Light, dark or like the device**, chosen at the top. On a computer, also both side by side, which move together.
 
 ## Data
 
@@ -29,6 +35,12 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 
 ## Decisions
 
+- **Each component has one name** (Dec 29, 2026), the same in the catalog, the documents, the function and the class. The owner describes a page with it, and an agent knows which part it is.
+- **The texts of the catalog are the names of the parts** (Dec 29, 2026), such as "Label" or "Note", and not made-up data about a topic, so that the owner learns them.
+- **The catalog is on the server, in a container of its own** (Dec 29, 2026). The owner wanted commands to open it from the development PC, but on the server it can be opened at any moment, also on the phone. The application of the template is not deployed, because it needs a database. The nginx of the server does not have the files, because it only has what is in its own repository.
+- **The styles are checked by a test, which also runs before an agent finishes** (Dec 29, 2026). A document alone is only an instruction. What needs judgment is for the `checker` agent.
+- **A page on a computer has the size of a phone** (Dec 29, 2026). It is used on a phone, so there is only one look to design and check.
+- **There is no "Load more"** (Dec 29, 2026). No page had it. A long list has a Search.
 - **Every file belongs to the template or to the project** (Dec 29, 2026). A project was a copy without the history, so each change of the template had to be compared and brought by hand. Now it is a clone, and Git does it.
 - **A clone, and not a fork** (Dec 29, 2026). GitHub would offer to send the pull requests of a fork to the template.
 - **One document says what a project does, and it describes the present** (Dec 29, 2026). With a section for each version, nobody would know which sentences are still true. Git already has the old ones.

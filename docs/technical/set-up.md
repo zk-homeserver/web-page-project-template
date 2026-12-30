@@ -53,7 +53,7 @@ It has the [steps of any change](../workflow.md#the-steps-of-a-change), on `main
 
 ### Replace the example
 
-The example has a table called `entry`, with one value per day, and one called `item`, with a list to put in order. The main page has some tiles, and the items with a checkbox. "Entries" has a list with a form, and the admin menu has "Items", to add, change and order them, and "Styles". What is specific to it is marked with `EXAMPLE`. Replace it with what `spec.md` says, and remove the marks:
+The example has a table called `entry`, with one value per day, and one called `item`, with a list to put in order. The main page has some tiles, and the items with a checkbox. "Entries" has a list with a form, and the Admin menu has "Items", to add, change and order them. What is specific to it is marked with `EXAMPLE`. Replace it with what `spec.md` says, and remove the marks:
 
 | File | What it has |
 | ---- | ----------- |
@@ -66,7 +66,6 @@ The example has a table called `entry`, with one value per day, and one called `
 | `tests/made-up-data.sql` | Data to look at the page |
 
 - **Without tabs, or without admin pages**, leave them out of `app.js`. What is only for them is then not shown.
-- **"Styles" stays in the admin menu until the page is built**, to see which components there are. Then remove it from `app.js`, with its import.
 - **What is in the folders called `shared` stays as it is**, also what the page does not use. It belongs to the template.
 
 ### Test it

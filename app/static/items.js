@@ -1,14 +1,15 @@
 import { api, loadForDialog } from "./shared/api.js";
 import {
-  createRow,
+  createActionItem,
+  createField,
+  createIconButton,
+  createNameInput,
+  createPageMessage,
+  createProblemMessage,
+  createSaveButton,
   element,
-  field,
-  iconButton,
-  nameInput,
   newId,
   openFromPage,
-  problemText,
-  saveButton,
   sendFromPage,
   showDialog,
 } from "./shared/dom.js";
@@ -17,8 +18,8 @@ import { createSortableList } from "./shared/sortable.js";
 /** EXAMPLE: a page with a list in the order that the user chooses. */
 export async function showItems(reload) {
   const items = await api("items");
-  if (!items.length) return element("p", "note", "There are no items yet");
-  const problem = problemText();
+  if (!items.length) return createPageMessage("empty", "There are no items yet.");
+  const problem = createProblemMessage();
 
   function createItem({ id, name }, handle) {
     const edit = () => openFromPage(() => openItem(id), reload);
@@ -28,10 +29,10 @@ export async function showItems(reload) {
       if (await sendFromPage(change, problem, name)) reload();
     };
     const buttons = [
-      iconButton("edit", `Edit ${name}`, edit),
-      iconButton("delete", `Delete ${name}`, remove),
+      createIconButton("edit", `Edit ${name}`, edit),
+      createIconButton("delete", `Delete ${name}`, remove),
     ];
-    return createRow(name, "", buttons, handle);
+    return createActionItem(name, "", buttons, handle);
   }
 
   function saveOrder(ordered) {
@@ -54,19 +55,19 @@ async function openItem(existingId) {
   if (!items) return;
   const item = items.find(({ id }) => id === existingId);
   if (existingId && !item) throw new Error("This does not exist any more.");
-  return showDialog(item ? "Edit item" : "New item", ({ icons, send }) => {
+  return showDialog(item ? "Edit item" : "New item", ({ bottomBar, send }) => {
     const id = existingId ?? newId(); // now, and not on each attempt to save it
-    const name = nameInput(item?.name);
+    const name = createNameInput(item?.name);
     name.autocomplete = "off";
     name.autofocus = !item;
-    const form = element("form", "form", field("Name", name));
+    const form = element("form", "form", createField("Name", name));
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       send(() => api(`items/${id}`, { method: "PUT", body: { name: name.value } }));
     });
 
-    icons.append(saveButton("Save item", form));
+    bottomBar.append(createSaveButton("Save item", form));
     return [form];
   });
 }

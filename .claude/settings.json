@@ -33,5 +33,32 @@
       "PowerShell(ssh *)",
       "PowerShell(scp *)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --frozen --directory \"$CLAUDE_PROJECT_DIR\" python .claude/hooks/check_styles.py",
+            "timeout": 60,
+            "statusMessage": "Checking the styles"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "developer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --frozen --directory \"$CLAUDE_PROJECT_DIR\" python .claude/hooks/check_styles.py",
+            "timeout": 60,
+            "statusMessage": "Checking the styles"
+          }
+        ]
+      }
+    ]
   }
 }
