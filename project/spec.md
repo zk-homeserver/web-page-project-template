@@ -23,7 +23,7 @@ The example, which a project replaces:
 - **Entries:** a value for each day, to add, change and delete.
 - **Items**, in the admin menu: a list to put in order.
 
-The catalog, at `http://homeserver/template/`, which is the only thing that the template deploys:
+The catalog, at `http://homeserver/template/`, which is the only thing of the template on the server:
 
 - **Main page:** the name of every component and what it is for, with a search. A tap opens it.
 - **A tab for each group of components**, with every variant of each one. Everything can be tried, and nothing is saved.
@@ -38,6 +38,7 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 - **Each component has one name** (Dec 29, 2026), the same in the catalog, the documents, the function and the class. The owner describes a page with it, and an agent knows which part it is.
 - **The texts of the catalog are the names of the parts** (Dec 29, 2026), such as "Label" or "Note", and not made-up data about a topic, so that the owner learns them.
 - **The catalog is on the server, in a container of its own** (Dec 29, 2026). The owner wanted commands to open it from the development PC, but on the server it can be opened at any moment, also on the phone. The application of the template is not deployed, because it needs a database. The nginx of the server does not have the files, because it only has what is in its own repository.
+- **The owner updates the catalog by hand** (Dec 29, 2026). The repository of the template stays public, so the runner of the server does not run its workflows.
 - **The styles are checked by a test, which also runs before an agent finishes** (Dec 29, 2026). A document alone is only an instruction. What needs judgment is for the `checker` agent.
 - **A page on a computer has the size of a phone** (Dec 29, 2026). It is used on a phone, so there is only one look to design and check.
 - **There is no "Load more"** (Dec 29, 2026). No page had it. A long list has a Search.

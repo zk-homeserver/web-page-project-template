@@ -2,7 +2,7 @@
 
 - **Project:** the template itself, in the folder `web-page-project-template`
 - **Set up:** not needed here
-- **Deployed:** only its catalog, with each merge to `main`. The application of the template is never deployed
+- **Deployed:** only its catalog, which the owner [updates by hand](../docs/technical/deployment.md#the-catalog-of-the-template). The application of the template is never deployed
 - **Now:** nothing
 
 **This is only the template in that folder, or in a worktree of it.** In any other one, it is a new project that is not set up yet, and nothing in `project/` is about it. Its first step is [`docs/technical/set-up.md`](../docs/technical/set-up.md).

@@ -46,7 +46,7 @@ It cannot know if a component was the right one, or how the page looks. That is 
 
 ## The catalog
 
-`http://homeserver/template/` has the one of the last merge to `main` of the template. This shows the one of a branch, at `http://127.0.0.1:8002/catalog.html`, without a database:
+`http://homeserver/template/` has the one of the template, since [the last time that the owner updated it](./deployment.md#the-catalog-of-the-template). This shows the one of a branch, at `http://127.0.0.1:8002/catalog.html`, without a database:
 
 ```powershell
 uv run --no-project python -m http.server 8002 --bind 127.0.0.1 --directory app/static/shared
