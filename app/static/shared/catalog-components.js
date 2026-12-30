@@ -1,40 +1,34 @@
+import { createActionItem, createActionList } from "./actions.js";
 import { loadForDialog } from "./api.js";
-import { createDayPicker } from "./day.js";
+import { createDatePicker } from "./day.js";
 import {
-  createActionItem,
-  createActionList,
-  createBottomBar,
   createButton,
   createCard,
+  createCards,
   createCheckbox,
+  createChooseWeekday,
+  createCyclableSelection,
   createDateField,
   createDateInput,
-  createEntry,
   createFavoriteMark,
   createField,
   createFieldGroup,
   createGoalBar,
-  createGroupHeading,
-  createHeading,
   createIconButton,
-  createInputList,
   createLongTextInput,
   createMeasure,
-  createMultipleChoice,
   createNameInput,
   createNumberInput,
   createPageMessage,
   createProblemMessage,
   createSaveButton,
-  createSearch,
-  createSingleChoice,
+  createSearchBar,
+  createSection,
   createTextInput,
-  createTile,
-  createTiles,
+  createTitle,
   createToggleButton,
-  createValueList,
+  createToolBar,
   createWarningMark,
-  createWeekdayChoice,
   element,
   icon,
   openFromPage,
@@ -43,9 +37,9 @@ import {
 } from "./dom.js";
 import { createDropdown } from "./dropdown.js";
 import { number, today } from "./format.js";
-import { createAdminMenu, createTabs, createTitleBar, showCurrent } from "./page.js";
-import { createSortableList } from "./sortable.js";
-import { createSearchTable, createTable, createTableGroup, createTableLine } from "./table.js";
+import { createMainMenu, createSideBar, createTabs, createTitleBar, showCurrentPage } from "./page.js";
+import { createSortableActionList } from "./sortable.js";
+import { createSearchTable, createTable, createTableLine } from "./table.js";
 
 // The texts of the samples are the names of the parts, to use them when describing a page.
 const LONG = "A long text that does not fit in one line, to see where it continues";
@@ -55,7 +49,7 @@ const createOptions = (count, text = "Option") =>
   Array.from({ length: count }, (_, index) => ({ value: index + 1, text: `${text} ${index + 1}` }));
 const OPTIONS = createOptions(3);
 const UNITS = ["kg", "g", "ml"].map((text) => ({ value: text, text }));
-const createLinks = (...texts) => texts.map((text) => ({ name: text.replace(" ", "-"), text }));
+const createTabLinks = (...texts) => texts.map((text) => ({ name: text, text }));
 
 const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
 const nothing = () => {};
@@ -75,26 +69,20 @@ const createSamples = (...children) => element("div", "samples", ...children);
 const createScreen = (...children) => element("div", "screen", ...children);
 const createText = (text) => element("p", "", text);
 
-/** The tabs or the Day picker, with the main button of the page */
-const createPageBar = (node, name = "add") =>
-  element(
-    "div",
-    "page-bar",
-    node,
-    element("div", "page-action", createIconButton(name, "Main button", null, "main")),
-  );
+const createMainButton = () => createIconButton("add", "Main button", null, "main");
+const createNormalButton = () => createIconButton("add", "Normal button");
 
-function createTabsSample(names, current) {
-  const node = createTabs(createLinks(...names));
-  requestAnimationFrame(() => showCurrent(node, current)); // once it has a size
-  return element("div", "page-bar", node);
-}
+const PAGES = [
+  { name: "1", title: "Page 1", note: "Tab 1, Tab 2, Tab 3" },
+  { name: "2", title: "Page 2", note: "A brief description of the page" },
+  { name: "3", title: "Page 3" },
+];
 
-function createAdminMenuSample(current) {
-  const adminMenu = createAdminMenu(createLinks("Page 1", "Page 2", "Page 3"));
-  const isOpen = showCurrent(adminMenu.menu, current);
-  adminMenu.button.setAttribute("aria-current", isOpen ? "page" : "false");
-  return createTitleBar("Title", adminMenu);
+/** A Title bar, where the button opens a Side bar */
+function createSideBarSample(pages, mainTitle = "Main title") {
+  const sideBar = createSideBar(mainTitle, pages);
+  showCurrentPage(sideBar, "2");
+  return createTitleBar(mainTitle, createMainMenu(sideBar));
 }
 
 /** Deleting asks first, and then the line is only hidden until the page loads again. */
@@ -110,7 +98,7 @@ const createRemovableLine = (title) => {
 
 function createSearchSample(search = "") {
   const table = createSearchTable("item", ({ name, note }) => createTableLine({ title: name, note }), {
-    action: createIconButton("add", "Add"),
+    action: createNormalButton(),
   });
   table.show(["Title 1", "Title 2", "Title 3"].map((name) => ({ name, note: "Note" })));
   const input = table.node.querySelector("input");
@@ -119,10 +107,10 @@ function createSearchSample(search = "") {
   return table.node;
 }
 
-function createSortableSample(names, onMove, problem) {
+function createSortableSample(names, onMove, { problem, actions = createIcons } = {}) {
   const items = names.map((name) => ({ name }));
-  const createItem = ({ name }, handle) => createActionItem(name, "Note", createIcons(), handle);
-  return element("div", "", problem, createSortableList(items, createItem, onMove));
+  const createItem = ({ name }, handle) => createActionItem(name, "Note", actions(), handle);
+  return element("div", "", problem, createSortableActionList(items, createItem, onMove));
 }
 
 /** What a browser does with a field that is not valid is only seen after saving. */
@@ -139,14 +127,14 @@ const createRequiredNumber = (value, limits) =>
 
 /** A button that opens a dialog. `save` is what its Save button does, and `load` what it waits for. */
 function createDialogSample({ title, note, content, buttons = () => [], save, load = nothing }) {
-  const build = ({ bottomBar, send }) => {
+  const build = ({ toolBar, send }) => {
     const form = element("form", "form", ...content());
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       send(save);
     });
-    bottomBar.append(...buttons(send));
-    if (save) bottomBar.append(createSaveButton("Save", form));
+    toolBar.append(...buttons(send));
+    if (save) toolBar.append(createSaveButton("Save", form));
     return [form];
   };
   const open = async () => {
@@ -168,9 +156,11 @@ const createColorLine = ([name, use]) => {
   return createTableLine({ title: name, value: color, note: use });
 };
 
+const createIconName = (name) => element("span", "icon-name", icon(name), name);
+
 const COLORS = [
   ["--bg", "The page and dialogs"],
-  ["--surface", "Cards and tables"],
+  ["--surface", "Cards, tables and the items of a list"],
   ["--raised", "Inputs, dropdowns and menus"],
   ["--border", "Lines of a table"],
   ["--text", "Normal text"],
@@ -181,26 +171,28 @@ const COLORS = [
   ["--accent-soft", "Normal buttons"],
   ["--accent-text", "Links"],
   ["--planned", "What is only planned, in a Goal bar"],
-  ["--problem", "Errors"],
+  ["--problem", "Errors, and the button to delete"],
+  ["--warning", "Warning mark"],
+  ["--favorite", "Favorite mark"],
   ["--shadow", "Around a menu that is open"],
   ["--backdrop", "Over the page, behind a dialog"],
 ];
 
 const ICONS = [
   "add",
-  "arrow_drop_down",
+  "arrow_down",
   "check",
   "check_box",
   "check_box_filled",
   "check_box_outline_blank",
   "close",
   "delete",
-  "dns",
   "drag_handle",
   "edit",
   "favorite",
   "favorite_filled",
   "home",
+  "menu",
   "priority_high",
 ];
 
@@ -213,96 +205,103 @@ export const SECTIONS = [
   {
     name: "page",
     text: "The page",
+    note: "The bars, the titles and the messages",
     components: [
       {
         name: "Title bar",
         code: "createTitleBar",
-        use: "The title opens the main page, and the home icon goes to the home page of the server.",
+        use: "The Main title opens the main page, and the home icon goes to the home page of the server.",
         scenarios: {
-          Normal: () => createTitleBar("Title"),
-          "With an Admin menu": () =>
-            createTitleBar("Title", createAdminMenu(createLinks("Page 1", "Page 2"))),
-          "Long title": () => createTitleBar(LONG, createAdminMenu(createLinks("Page 1"))),
+          Normal: () => createTitleBar("Main title"),
+          "With a Main menu": () => createSideBarSample(PAGES),
+          "Long title": () => createSideBarSample(PAGES, LONG),
+        },
+      },
+      {
+        name: "Main menu",
+        code: "createMainMenu",
+        use: "The button that opens the Side bar, to go to another page.",
+        scenarios: {
+          "Tap to open it": () => createSamples(createMainMenu(createSideBar("Main title", PAGES))),
+        },
+      },
+      {
+        name: "Side bar",
+        code: "createSideBar",
+        use: "The Main title and every page, with maybe a note below each one. A tap outside closes it.",
+        scenarios: {
+          "Tap the menu to open it": () => createSideBarSample(PAGES),
+          "Many pages": () =>
+            createSideBarSample(
+              createOptions(20, "Page").map(({ value, text }) => ({
+                name: String(value),
+                title: text,
+                note: "Note",
+              })),
+            ),
+          "Long text": () => createSideBarSample([{ name: "1", title: LONG, note: LONG }], LONG),
+        },
+      },
+      {
+        name: "Title",
+        code: "createTitle",
+        use: "The name of the page. It can have the main button of the page at its right.",
+        scenarios: {
+          Normal: () => createTitle("Title"),
+          "With a main button": () => createTitle("Title", createMainButton()),
+          "Long text": () => createTitle(LONG, createMainButton()),
         },
       },
       {
         name: "Tabs",
         code: "createTabs",
-        use: "The pages that are used often. At their right is the main button of the page.",
+        use: "The parts of a page, always below its Title. They can have a main button at their right.",
         scenarios: {
-          "Several, with a main button": () =>
-            createPageBar(createTabsSample(["Tab 1", "Tab 2", "Tab 3"], "Tab-2").firstChild),
-          One: () => createTabsSample(["Tab 1"], "Tab-1"),
-          "None is open": () => createTabsSample(["Tab 1", "Tab 2"], ""),
+          "Below a Title": () => [
+            createTitle("Title"),
+            createTabs(createTabLinks("Tab 1", "Tab 2", "Tab 3"), "Tab 1"),
+          ],
+          "With a main button": () =>
+            createTabs(createTabLinks("Tab 1", "Tab 2", "Tab 3"), "Tab 2", createMainButton()),
           "More than fit": () =>
-            createTabsSample(["First tab", "Second tab", "Third tab", "Fourth tab", "Fifth tab"], "Third-tab"),
+            createTabs(
+              createTabLinks("First tab", "Second tab", "Third tab", "Fourth tab", "Fifth tab"),
+              "Third tab",
+            ),
         },
       },
       {
-        name: "Admin menu",
-        code: "createAdminMenu",
-        use: "The admin button opens a menu with the pages that are used less.",
-        scenarios: {
-          "Tap to open it": () => createAdminMenuSample(),
-          "On one of its pages": () => createAdminMenuSample("Page-2"),
-        },
-      },
-      {
-        name: "Day picker",
-        code: "createDayPicker",
+        name: "Date picker",
+        code: "createDatePicker",
         use: "For a page that shows a day: the previous one, the date and the next one.",
         scenarios: {
-          Normal: () => createDayPicker(nothing, nothing).node,
-          "With a main button": () => createPageBar(createDayPicker(nothing, nothing).node),
+          Normal: () => createDatePicker(nothing, nothing).node,
           "Another day": () => {
-            const { node, setDay } = createDayPicker(nothing, nothing);
+            const { node, setDay } = createDatePicker(nothing, nothing);
             setDay("2026-12-05");
             return node;
           },
         },
       },
       {
-        name: "Heading",
-        code: "createHeading",
-        use: "The name of a section. It can have a button at its right.",
+        name: "Section",
+        code: "createSection",
+        use: "The name of a part of a page or of a tab. It can have a normal button at its right.",
         scenarios: {
-          "In a page": () => createHeading("h2", "Heading"),
-          "In a page, with a button": () =>
-            createHeading("h2", "Heading", createIconButton("add", "Add")),
-          "In a dialog, or on an admin page": () => createHeading("h3", "Heading"),
-          "The same, with a button": () =>
-            createHeading("h3", "Heading", createIconButton("add", "Add")),
-          "Long text": () => createHeading("h2", LONG, createIconButton("add", "Add")),
+          Normal: () => createSection("Section"),
+          "With a button": () => createSection("Section", createNormalButton()),
+          "Long text": () => createSection(LONG, createNormalButton()),
         },
       },
       {
-        name: "Group heading",
-        code: "createGroupHeading",
-        use: "A smaller heading, such as the group or the date of the table below it.",
-        scenarios: {
-          "Above a table": () =>
-            createTableGroup("Group heading", [createTableLine({ title: "Title" })]),
-          "Long text": () => createGroupHeading(LONG),
-        },
-      },
-      {
-        name: "Card",
-        code: "createCard",
-        use: "A surface for what belongs together and is not a list.",
-        scenarios: {
-          "With text": () => createCard(createText("Text"), element("p", "note", "Note")),
-          "With inputs": () => createCard(createForm(createField("Label", createTextInput("Text")))),
-        },
-      },
-      {
-        name: "Bottom bar",
-        code: "createBottomBar",
+        name: "Tool bar",
+        code: "createToolBar",
         use: "Buttons that stay at the bottom of a page or a dialog, always in the same order.",
         scenarios: {
           "On a page": () =>
             createScreen(
               ...createOptions(8, "Content").map(({ text }) => createText(text)),
-              createBottomBar(
+              createToolBar(
                 createIconButton("delete", "Delete"),
                 createToggleButton("favorite", "Toggle button", true),
                 createIconButton("add", "Add"),
@@ -310,11 +309,9 @@ export const SECTIONS = [
                 createIconButton("check", "Save", null, "main"),
               ),
             ),
-          "Only one button": () =>
-            createBottomBar(createIconButton("check", "Save", null, "main")),
           "While it saves": () =>
             Object.assign(
-              createBottomBar(
+              createToolBar(
                 createIconButton("delete", "Delete"),
                 createIconButton("check", "Save", null, "main"),
               ),
@@ -330,7 +327,7 @@ export const SECTIONS = [
           Loading: () => createPageMessage("loading", "Loading…"),
           Empty: () => createPageMessage("empty", "There are no items yet."),
           "Empty, with a button": () =>
-            createPageMessage("empty", "There are no items yet.", createButton("Add", null, "main")),
+            createPageMessage("empty", "There are no items yet.", createMainButton()),
           Error: () =>
             createPageMessage("error", "The server did not answer.", createButton("Try again")),
         },
@@ -349,30 +346,26 @@ export const SECTIONS = [
   {
     name: "lists",
     text: "Lists and values",
+    note: "What a page shows",
     components: [
       {
-        name: "Tiles",
-        code: "createTiles, createTile",
-        use: "A few important values, side by side.",
+        name: "Cards",
+        code: "createCards, createCard",
+        use: "One or two important values. A Card has always the same width.",
         scenarios: {
+          "One, at the left": () => createCards([createCard("Label", "12.5", "Note")]),
+          "One, in the center": () => createCards([createCard("Label", "12.5", "Note")], "center"),
           Two: () =>
-            createTiles(createTile("Label", "12.5", "Note"), createTile("Label", "12.5", "Note")),
-          One: () => createTiles(createTile("Label", "12.5", "Note")),
-          "Three, without a note": () =>
-            createTiles(...createOptions(3, "Label").map(({ text }) => createTile(text, "12.5"))),
-          "Large number": () =>
-            createTiles(createTile("Label", number(LARGE)), createTile("Label", `${number(LARGE)} kg`)),
-          "Unknown value": () =>
-            createTiles(createTile("Label", number(null), "Note"), createTile("Label", "0", "Note")),
-          "Long text": () => createTiles(createTile(LONG, "12.5", LONG), createTile("Label", "12.5")),
+            createCards([createCard("Label", "12.5", "Note"), createCard("Label", "12.5", "Note")]),
+          "Unknown value": () => createCards([createCard("Label", number(null), "Note")]),
         },
       },
       {
         name: "Action list",
         code: "createActionList, createActionItem",
-        use: "Items with all of their buttons in sight. A Table is better when a tap opens the item.",
+        use: "Items with a menu of actions. A Table is better when a tap opens the item.",
         scenarios: {
-          "With buttons": () =>
+          "With actions": () =>
             createActionList(
               createActionItem("Title", "Note", createIcons()),
               createActionItem("Title", "", createIcons()),
@@ -383,30 +376,33 @@ export const SECTIONS = [
               createActionItem("Title", "", createIcons(), createCheckbox("Checkbox", false, nothing)),
             ),
           "Long text": () => createActionList(createActionItem(LONG, LONG, createIcons())),
-          "Disabled buttons": () =>
+          "Disabled actions": () =>
             createActionList(createActionItem("Title", "Note", createIcons(true))),
           Empty: () => createPageMessage("empty", "There are no items yet."),
         },
       },
       {
-        name: "Sortable list",
-        code: "createSortableList, createActionItem",
+        name: "Sortable action list",
+        code: "createSortableActionList, createActionItem",
         use: "An Action list where the items move, by dragging their handle or with the keyboard.",
         scenarios: {
-          Normal: () => createSortableSample(["Title 1", "Title 2", LONG], nothing),
-          "One item": () => createSortableSample(["Title 1"], nothing),
+          "With actions": () => createSortableSample(["Title 1", "Title 2", LONG], nothing),
+          "Without actions": () =>
+            createSortableSample(["Title 1", "Title 2"], nothing, { actions: () => [] }),
           "The order is not saved": () => {
             const problem = createProblemMessage();
             const save = () => sendFromPage(fail, problem, "Items");
-            return createSortableSample(["Title 1", "Title 2", "Title 3"], save, problem);
+            return createSortableSample(["Title 1", "Title 2", "Title 3"], save, { problem });
           },
         },
       },
       {
         name: "Table",
-        code: "createTable, createTableLine, createTableGroup",
-        use: "A card with a line for each item, for many items or when each one has a value.",
+        code: "createTable, createTableLine",
+        use: "A line for each item, for many items or when each one has a value.",
         scenarios: {
+          "Read-only, with one item": () =>
+            createTable([createTableLine({ title: "Title", note: "Note" })]),
           "Read-only": () =>
             createTable([
               createTableLine({ title: "Title", value: "Value", note: "Note", noteValue: "Note value" }),
@@ -438,80 +434,24 @@ export const SECTIONS = [
               createTableLine({ title: "Title", value: LONG }),
             ]),
           "Unknown value": () => createTable([createTableLine({ title: "Title", value: number(null) })]),
-          "In groups": () => [
-            ...createTableGroup("Group 1", [createTableLine({ title: "Title", value: "Value" })]),
-            ...createTableGroup("Group 2", [createTableLine({ title: "Title", value: "Value" })]),
-          ],
           Empty: () => createTable([], "There are no items yet."),
         },
       },
       {
-        name: "Search",
-        code: "createSearch, createSearchTable",
-        use: "Finds the items of a list while its text is typed. It can have an add button.",
+        name: "Search bar",
+        code: "createSearchBar, createSearchTable",
+        use: "Finds the items of a list while its text is typed. It can have a normal button at its right.",
         scenarios: {
-          "With a table and an add button": () => createSearchSample(),
+          "With a table and a button": () => createSearchSample(),
           "No results": () => createSearchSample("Other"),
-          Alone: () => createSearch("Search", nothing),
-          "With text": () => createSearch("Search", nothing, LONG),
-        },
-      },
-      {
-        name: "Value list",
-        code: "createValueList, createEntry",
-        use: "Values to read, one for each line, with no card and no lines between them.",
-        scenarios: {
-          "With a heading": () =>
-            createValueList("Heading", [
-              createEntry("Label", "12", "kg"),
-              createEntry("Label", "1,234", "ml"),
-              createEntry("Label", "Value"),
-            ]),
-          "With a button": () =>
-            createValueList(
-              "Heading",
-              [createEntry("Label", "12", "kg")],
-              createIconButton("edit", "Edit"),
-            ),
-          "Without a heading": () => createValueList("", [createEntry("Label", "12", "kg")]),
-          "Long text and large number": () =>
-            createValueList("Heading", [
-              createEntry(LONG, number(LARGE), "kg"),
-              createEntry("Label", "12", "kg"),
-            ]),
-          "Unknown value": () => createValueList("Heading", [createEntry("Label", number(null), "kg")]),
-        },
-      },
-      {
-        name: "Input list",
-        code: "createInputList, createEntry",
-        use: "A Value list to change the values: numbers and short options, one for each line.",
-        scenarios: {
-          Normal: () =>
-            createInputList("Heading", [
-              createEntry("Number", createNumberInput(12), "kg"),
-              createEntry("Empty", createNumberInput(), "ml"),
-              createEntry("Dropdown as unit", createNumberInput(12), createDropdown("Unit", UNITS, "g")),
-              createEntry("Dropdown", createDropdown("Dropdown", OPTIONS, 1)),
-              createEntry(LONG, createNumberInput(12345), "kg"),
-            ]),
-          Disabled: () =>
-            createInputList("Heading", [
-              createEntry("Number", disable(createNumberInput(12)), "kg"),
-              createEntry("Dropdown", disable(createDropdown("Dropdown", OPTIONS, 1))),
-            ]),
-          "Not valid: tap Save": () =>
-            createFormSample(
-              createInputList("", [
-                createEntry("From 1 to 10", createRequiredNumber(12, { min: 1, max: 10 }), "kg"),
-              ]),
-            ),
+          Alone: () => createSearchBar("Search", nothing),
+          "With text": () => createSearchBar("Search", nothing, LONG),
         },
       },
       {
         name: "Goal bar",
         code: "createGoalBar",
-        use: "How much of a goal is done. The two marks are where it starts and ends to be on track.",
+        use: "A line of a Table with how much of a goal is done. Between the two marks, it is on track.",
         scenarios: {
           "With something planned": () => createGoalSample({ value: 50, planned: 20 }),
           "On track": () => createGoalSample({ value: 80 }),
@@ -520,12 +460,12 @@ export const SECTIONS = [
           "More than fits": () => createGoalSample({ value: 200, planned: 20 }),
           "Without a goal": () => createGoalSample({ value: 50, goal: null }),
           "Unknown value": () => createGoalSample({ value: null }),
-          "Several in a Card": () =>
-            createCard(
+          Several: () =>
+            createTable([
               createGoalBar({ label: "Label 1", value: 50, goal: 80, unit: "kg" }),
               createGoalBar({ label: LONG, value: 12345, goal: 20000, unit: "kg" }),
               createGoalBar({ label: "Label 3", value: 7.5, goal: 8, unit: "h", digits: 1 }),
-            ),
+            ]),
         },
       },
       {
@@ -540,10 +480,6 @@ export const SECTIONS = [
                 title: element("span", "", "Title ", createWarningMark()),
                 value: "Value",
               }),
-            ]),
-          "In a Value list": () =>
-            createValueList("", [
-              createEntry(element("span", "", "Label ", createWarningMark()), "12", "kg"),
             ]),
         },
       },
@@ -565,6 +501,7 @@ export const SECTIONS = [
   {
     name: "forms",
     text: "Forms and dialog",
+    note: "What changes something",
     components: [
       {
         name: "Button",
@@ -598,6 +535,10 @@ export const SECTIONS = [
               createField("Long text", createLongTextInput(LONG)),
               createField("Number", createNumberInput(12)),
               createField("Number with a unit", createMeasure(createNumberInput(12), "kg")),
+              createField(
+                "Number with a unit that changes",
+                createMeasure(createNumberInput(12), createCyclableSelection("Unit", UNITS, "g")),
+              ),
             ),
           "Side by side": () =>
             element(
@@ -645,35 +586,32 @@ export const SECTIONS = [
         },
       },
       {
-        name: "Single choice",
-        code: "createSingleChoice",
-        use: "A few options that are always in sight, where only one can be on.",
+        name: "Cyclable selection",
+        code: "createCyclableSelection",
+        use: "One option of a few. Each tap changes it to the next one.",
         scenarios: {
-          "Two options": () => createField("Label", createSingleChoice("Label", createOptions(2), 1)),
-          "Four options": () => createField("Label", createSingleChoice("Label", createOptions(4), 2)),
-          "None is on": () => createField("Label", createSingleChoice("Label", OPTIONS)),
-          "Long text": () =>
+          Normal: () => createField("Label", createCyclableSelection("Label", OPTIONS, 1)),
+          "As a unit": () =>
             createField(
               "Label",
-              createSingleChoice("Label", [{ value: 0, text: LONG }, { value: 1, text: "Option" }], 0),
+              createMeasure(createNumberInput(12), createCyclableSelection("Unit", UNITS, "g")),
             ),
+          "Long option": () =>
+            createField(
+              "Label",
+              createCyclableSelection("Label", [{ value: 0, text: LONG }, ...OPTIONS], 1),
+            ),
+          Disabled: () =>
+            createField("Label", disable(createCyclableSelection("Label", OPTIONS, 1))),
         },
       },
       {
-        name: "Multiple choice",
-        code: "createMultipleChoice, createWeekdayChoice",
-        use: "Options that are always in sight, where any number of them can be on.",
+        name: "Choose weekday",
+        code: "createChooseWeekday",
+        use: "The days of the week, to choose one or any number of them.",
         scenarios: {
-          Normal: () =>
-            createField("Label", createMultipleChoice("Label", createOptions(5), [1, 3])),
-          "None is on": () => createField("Label", createMultipleChoice("Label", OPTIONS, [])),
-          "All are on": () => createField("Label", createMultipleChoice("Label", OPTIONS, [1, 2, 3])),
-          "Long text": () =>
-            createField(
-              "Label",
-              createMultipleChoice("Label", [{ value: 0, text: LONG }, ...OPTIONS], [0]),
-            ),
-          "Days of the week": () => createField("Label", createWeekdayChoice("Label", [1, 3])),
+          Single: () => createField("Label", createChooseWeekday("Label", 1)),
+          Multiple: () => createField("Label", createChooseWeekday("Label", [1, 3], nothing, true)),
         },
       },
       {
@@ -714,10 +652,10 @@ export const SECTIONS = [
         code: "createFieldGroup",
         use: "Fields that are used less, in a group that opens.",
         scenarios: {
-          Closed: () => createFieldGroup("Optional fields", createField("Label", createTextInput())),
+          Closed: () => createFieldGroup("Hidden fields", createField("Label", createTextInput())),
           Open: () =>
             Object.assign(
-              createFieldGroup("Optional fields", createField("Label", createTextInput())),
+              createFieldGroup("Hidden fields", createField("Label", createTextInput())),
               { open: true },
             ),
         },
@@ -725,7 +663,7 @@ export const SECTIONS = [
       {
         name: "Dialog",
         code: "showDialog",
-        use: "To add, change or see one item. Its Bottom bar and its title stay in place.",
+        use: "To add, change or see one item. Its title, which it always has, and its Tool bar stay in place.",
         scenarios: {
           "To add an item": () =>
             createDialogSample({
@@ -739,8 +677,8 @@ export const SECTIONS = [
               note: "Note",
               content: () => [
                 createField("Name", createNameInput("Title")),
-                createInputList("Heading", [createEntry("Label", createNumberInput(12), "kg")]),
-                createFieldGroup("Optional fields", createField("Label", createTextInput())),
+                createField("Label", createMeasure(createNumberInput(12), "kg")),
+                createFieldGroup("Hidden fields", createField("Label", createTextInput())),
               ],
               buttons: (send) => [
                 createDeleteButton(send),
@@ -753,9 +691,9 @@ export const SECTIONS = [
               title: "Title",
               note: "Note",
               content: () => [
-                createValueList("", [
-                  createEntry("Label", "12", "kg"),
-                  createEntry("Label", "1,234", "ml"),
+                createTable([
+                  createTableLine({ title: "Title", value: "12 kg" }),
+                  createTableLine({ title: "Title", value: "1,234 ml" }),
                 ]),
               ],
               buttons: () => [createIconButton("edit", "Edit")],
@@ -787,6 +725,7 @@ export const SECTIONS = [
   {
     name: "styles",
     text: "Colors and icons",
+    note: "What all of the components use",
     components: [
       {
         name: "Colors",
@@ -795,12 +734,12 @@ export const SECTIONS = [
       },
       {
         name: "Text",
-        use: "The only sizes that a text has, apart from the value of the Tiles, which has 24 px.",
+        use: "The only sizes that a text has, apart from the value of a Card, which has 24 px.",
         scenarios: {
           "All of them": () => [
-            element("p", "text-22", "Title of the page, 22 px"),
-            element("p", "text-20", "Heading, 20 px"),
-            element("p", "text-18", "Title of a dialog, 18 px"),
+            element("p", "text-22", "Main title, 22 px"),
+            element("p", "text-20", "Title, 20 px"),
+            element("p", "text-18", "Section, or Title of a dialog, 18 px"),
             createText("Text, 16 px"),
             element("p", "note", "Note or label, 14 px"),
             element("p", "", Object.assign(element("a", "", "Link"), { href: "#" })),
@@ -812,7 +751,7 @@ export const SECTIONS = [
         use: "The ones of the template. A project can have more, which its owner provides.",
         scenarios: {
           "All of them": () =>
-            createTable(ICONS.map((name) => createTableLine({ title: name, value: icon(name) }))),
+            createTable(ICONS.map((name) => createTableLine({ title: createIconName(name) }))),
         },
       },
     ],
@@ -821,5 +760,5 @@ export const SECTIONS = [
 
 /** The unit is always the same, and the goal is 80 if there is no other one. */
 function createGoalSample(values) {
-  return createCard(createGoalBar({ label: "Label", goal: 80, unit: "kg", ...values }));
+  return createTable([createGoalBar({ label: "Label", goal: 80, unit: "kg", ...values })]);
 }

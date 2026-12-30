@@ -1,6 +1,6 @@
+import { createActionItem } from "./shared/actions.js";
 import { api, loadForDialog } from "./shared/api.js";
 import {
-  createActionItem,
   createField,
   createIconButton,
   createNameInput,
@@ -13,7 +13,7 @@ import {
   sendFromPage,
   showDialog,
 } from "./shared/dom.js";
-import { createSortableList } from "./shared/sortable.js";
+import { createSortableActionList } from "./shared/sortable.js";
 
 /** EXAMPLE: a page with a list in the order that the user chooses. */
 export async function showItems(reload) {
@@ -28,11 +28,11 @@ export async function showItems(reload) {
       const change = () => api(`items/${id}`, { method: "DELETE" });
       if (await sendFromPage(change, problem, name)) reload();
     };
-    const buttons = [
+    const actions = [
       createIconButton("edit", `Edit ${name}`, edit),
       createIconButton("delete", `Delete ${name}`, remove),
     ];
-    return createActionItem(name, "", buttons, handle);
+    return createActionItem(name, "", actions, handle);
   }
 
   function saveOrder(ordered) {
@@ -40,7 +40,7 @@ export async function showItems(reload) {
     return sendFromPage(() => api("items/order", { method: "PUT", body }), problem, "Items");
   }
 
-  return element("section", "", problem, createSortableList(items, createItem, saveOrder));
+  return element("section", "", problem, createSortableActionList(items, createItem, saveOrder));
 }
 
 /** The "+" of that page. */
@@ -55,7 +55,7 @@ async function openItem(existingId) {
   if (!items) return;
   const item = items.find(({ id }) => id === existingId);
   if (existingId && !item) throw new Error("This does not exist any more.");
-  return showDialog(item ? "Edit item" : "New item", ({ bottomBar, send }) => {
+  return showDialog(item ? "Edit item" : "New item", ({ toolBar, send }) => {
     const id = existingId ?? newId(); // now, and not on each attempt to save it
     const name = createNameInput(item?.name);
     name.autocomplete = "off";
@@ -67,7 +67,7 @@ async function openItem(existingId) {
       send(() => api(`items/${id}`, { method: "PUT", body: { name: name.value } }));
     });
 
-    bottomBar.append(createSaveButton("Save item", form));
+    toolBar.append(createSaveButton("Save item", form));
     return [form];
   });
 }

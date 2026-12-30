@@ -54,30 +54,36 @@ They are a recommendation. One project at a time, in a branch, and the smallest 
 
 #### The names that changed
 
-On Dec 29, 2026. The older projects have the first ones.
+On Dec 29, 2026. The older projects have the first ones. The catalog shows how each new one looks and works.
 
 | Before | Now |
 | ------ | --- |
 | `button()`, `iconButton()`, `saveButton()` | `createButton()`, `createIconButton()`, `createSaveButton()` |
 | `field()`, `numberInput()`, `nameInput()`, `measure()` | `createField()`, `createNumberInput()`, `createNameInput()`, `createMeasure()` |
 | `dateField()`, `dateInput()` | `createDateField()`, `createDateInput()` |
-| `createChoices()`, `createToggles()` | `createSingleChoice()`, `createMultipleChoice()` |
+| `createChoices()`, `createToggles()` | `createChooseWeekday()` for the days of the week. For the rest, `createDropdown()` or `createCyclableSelection()` to choose one, and a Table with a Checkbox in each line to choose several |
 | `createGroup()` | `createFieldGroup()` |
-| `createEntries()` | `createValueList()` to read, and `createInputList()` with inputs |
-| `createRow()`, and `element("ol", "list", …)` | `createActionItem()`, and `createActionList()` |
-| `createLine()`, `createSection()` | `createTableLine()`, `createTableGroup()` |
-| `createDayRow()` | `createDayPicker()` |
-| `createBar()`, with its numbers as a text next to it | `createGoalBar()`, which has the numbers, with other parameters |
+| `createEntries()` | A read-only `createTable()` to read, and a `createField()` for each input |
+| `createRow()`, and `element("ol", "list", …)` | `createActionItem()`, and `createActionList()`, which are in `actions.js`. The buttons are now in a menu |
+| `createSortableList()` | `createSortableActionList()` |
+| `createLine()` | `createTableLine()` |
+| `createSection()`, for a group with its Table | `createSection()`, which is only the name of the group, and `createTable()` after it |
+| `createHeading()`, or an `h2` or `h3` | `createTitle()` for the name of the page, which `startPages()` makes, and `createSection()` |
+| `createSearch()` | `createSearchBar()` |
+| `createDayRow()` | `createDatePicker()` |
+| `createBar()`, with its numbers as a text next to it | `createGoalBar()`, which has the numbers, with other parameters. It is a line of a Table |
 | `createWarning()`, `nameWithHeart()`, `problemText()` | `createWarningMark()`, `createFavoriteMark()`, `createProblemMessage()` |
-| A `tile()` in each page | `createTiles()` and `createTile()` |
+| A `tile()` in each page | `createCards()`, with two at most, and `createCard()` |
+| `element("div", "card", …)` | A read-only `createTable()` with one line |
 | A text for a page without data | `createPageMessage()`, or the second parameter of `createTable()` |
-| `icons` in the `build` of `showDialog()` | `bottomBar` |
+| `icons` in the `build` of `showDialog()` | `toolBar`. The title is now required |
 | The class `primary` | `main` |
-| The classes `list`, `row`, `lines`, `line`, `entries` | `action-list` or `sortable-list`, `action-item`, `table`, `table-line`, `value-list` or `input-list` |
-| The classes `date`, `day`, `check`, `toggles`, `toggle`, `choices` | `date-field`, `day-picker`, `checkbox`, `multiple-choice`, `toggle-button`, `single-choice` |
+| The classes `list`, `row`, `lines`, `line`, `entries` | `action-list` or `sortable-action-list`, `action-item`, `table`, `table-line`. `entries` has none |
+| The classes `date`, `day`, `check`, `toggles`, `toggle`, `choices` | `date-field`, `date-picker`, `checkbox`, `toggle-button`. `toggles` and `choices` have none, except `choose-weekday` |
 | The classes `heart`, `warning`, `problem` | `favorite-mark`, `warning-mark`, `problem-message` |
-| `icons` for the buttons at the bottom of a page | `createBottomBar()` |
-| `#bar`, `#tabs`, `#page-title`, `#action`, `#admin`, `#admin-menu`, `#message` | The classes `page-bar`, `tabs`, `page-name`, `page-action`, `admin-button`, `admin-menu`, `page-message` |
+| `icons` for the buttons at the bottom of a page | `createToolBar()` |
+| `#bar`, `#tabs`, `#page-title`, `#action`, `#admin`, `#admin-menu`, `#message` | `startPages()` makes all of it: a Title for each page, and a Main menu with a Side bar to go from one to another. The Tabs are now only for the parts of a page |
+| The icons `arrow_drop_down` and `dns` | `arrow_down`, and `menu` |
 
 #### To decide
 

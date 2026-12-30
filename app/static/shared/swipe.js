@@ -10,23 +10,27 @@ document.addEventListener("pointerdown", ({ target }) => {
 
 /**
  * Swipe a row to the left to uncover its delete button, or further to ask at once. The row has two
- * children: what moves, and the button behind it, which the keyboard can also reach. `onRemove` is
- * called after a yes. If it returns false, the row goes back to its place.
+ * children: its content, and the button, which is next to it, out of sight, and moves with it. The
+ * keyboard can also reach it. `onRemove` is called after a yes. If it returns false, the row goes back
+ * to its place.
+ *
+ * To be smooth on a phone, a move only changes `translate`, which needs no layout and no painting. So
+ * nothing is measured while it moves, and no size changes.
  */
 export function makeSwipeable(row, question, onRemove) {
   const [front, button] = row.children;
   let start = null; // where the pointer went down, and where the row was
   let isSwiping = false;
   let position = 0;
+  let width = Infinity; // of the row, from when the swipe starts
   let ignoresClick = false;
   row.classList.add("swipe");
 
-  const isFar = () => -position > row.offsetWidth * FAR;
+  const isFar = () => -position > width * FAR;
 
   function move(x) {
     position = Math.min(x, 0);
-    front.style.translate = `${position}px`;
-    row.style.setProperty("--uncovered", `${-position}px`);
+    for (const part of [front, button]) part.style.translate = `${position}px`;
     row.classList.toggle("far", isFar());
   }
 
@@ -71,10 +75,12 @@ export function makeSwipeable(row, question, onRemove) {
       if (Math.abs(y) > Math.abs(x)) return stop();
       isSwiping = true;
       ignoresClick = true;
+      width = row.offsetWidth;
+      start.x += Math.sign(x) * START; // or else the row jumps when it starts
       row.classList.add("swiping");
       front.setPointerCapture(event.pointerId);
     }
-    move(start.position + x);
+    move(start.position + event.clientX - start.x);
   });
 
   front.addEventListener("pointerup", () => {

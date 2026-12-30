@@ -15,7 +15,7 @@ export const addressDay = (value) => (isDay(value) ? value : today());
  * each digit that leaves a valid date, so all of them have to be a single step of the back button. It
  * also returns the `input`, and `setDay` to change the day from outside.
  */
-export function createDayPicker(onMove, onType) {
+export function createDatePicker(onMove, onType) {
   let day = today();
   const text = (value) => (value === today() ? `Today, ${fullDate(value)}` : fullDate(value));
   const changeDay = (value) => {
@@ -36,10 +36,10 @@ export function createDayPicker(onMove, onType) {
 
   const node = element(
     "div",
-    "day-picker",
-    createIconButton("arrow_drop_down", "Previous day", () => move(-1), "previous"),
+    "date-picker",
+    createIconButton("arrow_down", "Previous day", () => move(-1), "previous"),
     date.node,
-    createIconButton("arrow_drop_down", "Next day", () => move(1), "next"),
+    createIconButton("arrow_down", "Next day", () => move(1), "next"),
   );
   return { node, input: date.input, setDay };
 }

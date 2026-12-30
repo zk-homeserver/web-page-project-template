@@ -32,11 +32,12 @@ uv run .claude/skills/test-database/database.py stop
 
 - has a color or a size that is not in [`docs/styles/`](../styles/components.md),
 - makes by hand what a component makes, such as a button, an input, a `<select>` or a dialog, or uses the class of one,
+- opens a Dialog without a title,
 - changes how a component looks,
 - uses a class without a style, such as one that an update of the template renamed,
 - adds text as HTML, with `innerHTML`.
 
-**When a rule cannot be followed**, `project/spec.md` says why, with the size as `30 px`, or with the class of the component as `` `.tile` ``. The test then accepts it. The test itself is not changed.
+**When a rule cannot be followed**, `project/spec.md` says why, with the size as `30 px`, or with the class of the component as `` `.card` ``. The test then accepts it. The test itself is not changed.
 
 It also checks that the catalog, the documents and the code have the same names, colors and icons, so a new component cannot be left out of one of them.
 

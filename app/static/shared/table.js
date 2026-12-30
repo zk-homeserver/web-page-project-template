@@ -1,22 +1,16 @@
-import {
-  createGroupHeading,
-  createIconButton,
-  createPageMessage,
-  createSearch,
-  element,
-} from "./dom.js";
+import { createIconButton, createPageMessage, createSearchBar, element } from "./dom.js";
 import { matches } from "./format.js";
 import { makeSwipeable } from "./swipe.js";
 
-/** A card with a line for each item, which `createTableLine()` makes, or `empty` if there is none. */
-export const createTable = (lines, empty = "There is nothing yet.") =>
-  lines.length
-    ? element("div", "card table", ...lines)
-    : createPageMessage("empty", empty);
+// Safari only knows that a line is being tapped, for its color, if something listens to the touches.
+document.addEventListener("touchstart", () => {}, { passive: true });
 
-/** A table with a Group heading above it, or nothing when it is empty */
-export const createTableGroup = (title, lines) =>
-  lines.length ? [createGroupHeading(title), createTable(lines)] : [];
+/**
+ * A line for each item, which `createTableLine()` makes, or `empty` if there is none. A Goal bar is
+ * also a line.
+ */
+export const createTable = (lines, empty = "There is nothing yet.") =>
+  lines.length ? element("div", "table", ...lines) : createPageMessage("empty", empty);
 
 /**
  * A line of a table: its title and its value, with a note below. All but the title is optional:
@@ -59,7 +53,7 @@ export function createTableLine({
 }
 
 /**
- * A table with a search above it, by the `name` of the items and their `note`, if they have one.
+ * A table with a Search bar above it, by the `name` of the items and their `note`, if they have one.
  * `kind` is what it has, such as "item", and `toLine` makes the line of one. Its `show` receives all
  * the items, once they are loaded. `action` is a button at the right of the search, such as a "+".
  *
@@ -84,6 +78,6 @@ export function createSearchTable(kind, toLine, { isPage = false, action } = {})
     if (isPage) history.replaceState({ ...history.state, search }, "");
   }
 
-  const filters = element("div", "filters", createSearch("Search", onSearch, search), action);
+  const filters = element("div", "filters", createSearchBar("Search", onSearch, search), action);
   return { node: element("div", "", filters, result), show };
 }

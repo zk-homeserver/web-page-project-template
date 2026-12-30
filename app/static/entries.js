@@ -1,11 +1,9 @@
+import { createActionItem, createActionList } from "./shared/actions.js";
 import { api, loadForDialog } from "./shared/api.js";
 import {
-  createActionItem,
-  createActionList,
   createDateField,
-  createEntry,
+  createField,
   createIconButton,
-  createInputList,
   createNumberInput,
   createPageMessage,
   createSaveButton,
@@ -21,8 +19,8 @@ export async function showEntries(reload) {
   if (!entries.length) return createPageMessage("empty", "There are no entries yet.");
   const rows = entries.map(({ day, value }) => {
     const edit = () => openFromPage(() => openEntry(day), reload);
-    const buttons = [createIconButton("edit", `Edit ${fullDate(day)}`, edit)];
-    return createActionItem(number(value, 1), fullDate(day), buttons);
+    const actions = [createIconButton("edit", `Edit ${fullDate(day)}`, edit)];
+    return createActionItem(number(value, 1), fullDate(day), actions);
   });
   return createActionList(...rows);
 }
@@ -41,7 +39,7 @@ async function openEntry(existingDay) {
   if (existingDay && !entry) throw new Error("This does not exist any more.");
   return showDialog(
     entry ? "Edit entry" : "New entry",
-    ({ bottomBar, send }) => {
+    ({ toolBar, send }) => {
       let day = existingDay ?? today();
       const value = createNumberInput(entry?.value);
       value.required = true;
@@ -50,7 +48,7 @@ async function openEntry(existingDay) {
         "form",
         "form",
         entry ? null : createDateField("Date", day, (newDay) => (day = newDay)),
-        createInputList("", [createEntry("Value", value)]),
+        createField("Value", value),
       );
 
       form.addEventListener("submit", (event) => {
@@ -64,8 +62,8 @@ async function openEntry(existingDay) {
         send(() => api(`entries/${day}`, { method: "DELETE" }));
       }
 
-      if (entry) bottomBar.append(createIconButton("delete", "Delete entry", remove));
-      bottomBar.append(createSaveButton("Save entry", form));
+      if (entry) toolBar.append(createIconButton("delete", "Delete entry", remove));
+      toolBar.append(createSaveButton("Save entry", form));
       return [form];
     },
     entry && fullDate(entry.day),

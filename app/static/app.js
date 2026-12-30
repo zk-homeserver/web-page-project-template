@@ -10,17 +10,22 @@ const createAdd = (label, add) => (reload) =>
 
 // EXAMPLE: replace with the title and the pages of this project. shared/pages.js explains them.
 startPages({
-  title: "Project Name",
-  main: { show: showOverview },
-  tabs: [
+  mainTitle: "Project Name",
+  main: { title: "Overview", show: showOverview },
+  pages: [
     {
       name: "entries",
-      text: "Entries",
+      title: "Entries",
+      note: "A value for each day",
       show: showEntries,
       action: createAdd("New entry", addEntry),
     },
-  ],
-  admin: [
-    { name: "items", text: "Items", show: showItems, action: createAdd("New item", addItem) },
+    {
+      name: "items",
+      title: "Items",
+      note: "What the overview shows, and its order",
+      show: showItems,
+      action: createAdd("New item", addItem),
+    },
   ],
 });

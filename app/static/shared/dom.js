@@ -118,14 +118,15 @@ export function createFavoriteMark(name, isFavorite) {
 }
 
 /**
- * The heading of a section, with its button at the right, such as a "+", if it has one. `tag` is
- * "h2" in a page, and "h3" in a dialog or below the name of an admin page.
+ * The Title of a page, with its main button at the right, if it has one. pages.js makes the one of each
+ * page. Only a page whose name is in the data, such as the one of an item, makes its own.
  */
-export const createHeading = (tag, text, action) =>
-  element("div", "heading", element(tag, "", text), action);
+export const createTitle = (text, action) =>
+  element("div", "title", element("h2", "", text), action);
 
-/** A smaller heading, such as the group or the date of what is below it */
-export const createGroupHeading = (text) => element("h3", "group-heading", text);
+/** The name of a Section, with a normal button at the right, such as a "+", if it has one */
+export const createSection = (text, action) =>
+  element("div", "section", element("h3", "", text), action);
 
 /**
  * What a page or a section shows instead of its content. `kind` is "loading", "empty" or "error", and
@@ -137,17 +138,22 @@ export function createPageMessage(kind, text, action) {
   return node;
 }
 
-/** A surface for what belongs together and is not a list, such as some Goal bars */
-export const createCard = (...children) => element("div", "card", ...children);
-
-/** A few important values, side by side. Each one is made by `createTile()`. */
-export const createTiles = (...tiles) => element("div", "tiles", ...tiles);
+/**
+ * One or two important values, which `createCard()` makes. With more, use this several times. A Card
+ * has always the same width, so one alone can be at the "left", in the "center" or at the "right".
+ */
+export function createCards(cards, align = "left") {
+  if (cards.length > 2) throw new Error("There can be two Cards together at most.");
+  const node = element("div", "cards", ...cards);
+  node.dataset.align = align;
+  return node;
+}
 
 /** The value is a text, such as `number(72.5, 1)`, which gives "–" when it is not known. */
-export const createTile = (label, value, note) =>
+export const createCard = (label, value, note) =>
   element(
     "div",
-    "tile",
+    "card",
     element("div", "label", label),
     element("div", "value", value),
     note && element("div", "note", note),
@@ -158,15 +164,15 @@ export const createTile = (label, value, note) =>
  * stay on, which go to the left, and then add, edit and save. In a page, it is the last thing in what
  * the page returns.
  */
-export const createBottomBar = (...buttons) => element("div", "bottom-bar", ...buttons);
+export const createToolBar = (...buttons) => element("div", "tool-bar", ...buttons);
 
 /**
- * A control with its label above. A dropdown and the buttons to choose have a label of their own, so
- * a tap on this one does nothing.
+ * A control with its label above. The ones to choose something have a label of their own, so a tap on
+ * this one does nothing.
  */
 export const createField = (label, control) =>
   element(
-    control.matches(".dropdown, .multiple-choice, .single-choice") ? "div" : "label",
+    control.matches(".dropdown, .cyclable-selection, .choose-weekday") ? "div" : "label",
     "field",
     element("span", "", label),
     control,
@@ -220,7 +226,7 @@ export function createNameInput(value) {
   return node;
 }
 
-/** A number with its unit, which is a text or a dropdown. */
+/** A number with its unit, which is a text, or a Cyclable selection if it can change. */
 export const createMeasure = (control, unit) =>
   element(
     "span",
@@ -229,52 +235,8 @@ export const createMeasure = (control, unit) =>
     typeof unit === "string" ? element("span", "note", unit) : unit,
   );
 
-let entries = 0;
-
-/**
- * A line of a Value list or an Input list: its text at the left, and at the right its value and its
- * unit. In a Value list, the value is a text. In an Input list, it is a control to change it, such as
- * `createNumberInput()` or a dropdown. The text can also be an element, with a checkbox or a button.
- */
-export function createEntry(label, value, unit) {
-  const content = createMeasure(
-    typeof value === "string" ? element("span", "number", value) : value,
-    unit,
-  );
-  const isInput = value instanceof HTMLInputElement;
-  // With a dropdown as its unit, only the text is the label.
-  const isLabel = isInput && !(unit instanceof Node);
-  const text = element(isInput && !isLabel ? "label" : "span", "", label);
-  const entry = element(isLabel ? "label" : "div", "entry", text, content);
-  if (isInput) {
-    value.id = `entry-${++entries}`;
-    // Or else a tap acts on the first control, which can be the one in the text.
-    (isLabel ? entry : text).htmlFor = value.id;
-  }
-  return entry;
-}
-
-const createEntries = (className, title, entries, action) =>
-  element(
-    "section",
-    "",
-    title && createHeading("h3", title, action),
-    element("div", className, ...entries),
-  );
-
-/**
- * Values to read, one for each line, which `createEntry()` makes. `title` is their heading, or "", and
- * `action` is the button of that heading.
- */
-export const createValueList = (title, entries, action) =>
-  createEntries("value-list", title, entries, action);
-
-/** The same, with a control in each line, to change the values */
-export const createInputList = (title, entries, action) =>
-  createEntries("input-list", title, entries, action);
-
-/** A search, with an "x" to delete its text. `onInput` receives the text each time it changes. */
-export function createSearch(label, onInput, value = "") {
+/** A Search bar, with an "x" to delete its text. `onInput` receives the text each time it changes. */
+export function createSearchBar(label, onInput, value = "") {
   const input = element("input");
   Object.assign(input, { type: "search", placeholder: label, autocomplete: "off", value });
   input.setAttribute("aria-label", label);
@@ -289,70 +251,77 @@ export function createSearch(label, onInput, value = "") {
     },
     "clear",
   );
-  return element("span", "search", input, clear);
+  return element("span", "search-bar", input, clear);
 }
 
 /**
- * Several buttons, where any number of them can be on. Each option is { value, text }. `onChange`
- * receives the values that are on.
+ * One option of a few, which changes to the next one with each tap, such as the unit of a number. Each
+ * option is { value, text }. The chosen value is in `value` of the button that it returns, and
+ * `onChange` receives it when it changes.
  */
-export function createMultipleChoice(label, options, values, onChange) {
-  const chosen = new Set(values);
-  const buttons = options.map(({ value, text }) => {
-    const node = createButton(text, () => {
-      if (!chosen.delete(value)) chosen.add(value);
-      node.setAttribute("aria-pressed", chosen.has(value));
-      onChange?.([...chosen]);
-    });
-    node.setAttribute("aria-pressed", chosen.has(value));
-    return node;
-  });
-  const group = element("div", "multiple-choice", ...buttons);
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", label);
-  return group;
-}
+export function createCyclableSelection(label, options, value, onChange) {
+  // All the texts are in the same place, so the button is always as wide as the widest one.
+  const texts = options.map(({ text }) => element("span", "", text));
+  const node = createButton("", next, "cyclable-selection");
+  node.append(...texts);
+  let chosen = Math.max(options.findIndex((option) => option.value === value), 0);
+  show();
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((text, index) => ({
-  value: index + 1,
-  text,
-}));
+  function show() {
+    node.value = options[chosen].value;
+    node.setAttribute("aria-label", `${label}: ${options[chosen].text}`);
+    texts.forEach((text, index) => text.classList.toggle("chosen", index === chosen));
+  }
 
-/**
- * A Multiple choice of the days of the week, in one line. The values go from 1, which is Monday, to 7,
- * like the `isodow` of PostgreSQL.
- */
-export function createWeekdayChoice(label, values, onChange) {
-  const node = createMultipleChoice(label, WEEKDAYS, values, onChange);
-  node.classList.add("week");
+  function next() {
+    chosen = (chosen + 1) % options.length;
+    show();
+    onChange?.(options[chosen].value);
+  }
+
   return node;
 }
 
-let choices = 0;
+const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+let weekdayChoices = 0;
 
 /**
- * A few options where only one can be on, as radio buttons that look like the ones that stay on.
- * Each option is { value, text }. `onChange` receives the value of the one that is on. Without a
- * `value`, none is on, and the form is not sent until the user chooses one.
+ * The days of the week, in one line, to choose one. They go from 1, which is Monday, to 7, like the
+ * `isodow` of PostgreSQL. `onChange` receives the chosen one. Without a `value`, none is on, and the
+ * form is not sent until the user chooses one.
+ *
+ * With `isMultiple`, any number of them can be on, also none, and both `value` and what `onChange`
+ * receives are a list, such as [1, 3].
  */
-export function createSingleChoice(label, options, value, onChange) {
-  const name = `choices-${++choices}`;
-  const labels = options.map((option) => {
+export function createChooseWeekday(label, value, onChange, isMultiple = false) {
+  const chosen = new Set(isMultiple ? value : [value]);
+  const name = `weekday-${++weekdayChoices}`;
+  const days = WEEKDAYS.map((text, index) => {
+    const day = index + 1;
     const input = element("input");
-    const checked = option.value === value;
-    Object.assign(input, { type: "radio", name, required: true, checked });
-    input.addEventListener("change", () => onChange?.(option.value));
-    return element("label", "", input, option.text);
+    const type = isMultiple ? "checkbox" : "radio";
+    Object.assign(input, { type, name, required: !isMultiple, checked: chosen.has(day) });
+    input.addEventListener("change", () => {
+      if (!isMultiple) return onChange?.(day);
+      if (!chosen.delete(day)) chosen.add(day);
+      onChange?.([...chosen].sort());
+    });
+    return element("label", "", input, text);
   });
-  const group = element("div", "single-choice", ...labels);
-  group.setAttribute("role", "radiogroup");
+  const group = element("div", "choose-weekday", ...days);
+  group.setAttribute("role", isMultiple ? "group" : "radiogroup");
   group.setAttribute("aria-label", label);
   return group;
 }
 
 /** Fields that are used less, in a group that opens. It starts open with `open = true`. */
 export function createFieldGroup(title, ...children) {
-  const node = element("details", "field-group", element("summary", "", title), ...children);
+  const node = element(
+    "details",
+    "field-group",
+    element("summary", "", icon("arrow_down"), title),
+    ...children,
+  );
   // While it is closed, the browser could not show what is wrong in one of its fields.
   node.addEventListener("invalid", () => (node.open = true), true);
   return node;
@@ -384,7 +353,7 @@ function createBar(done, planned) {
 /**
  * How much of a goal is done, with its text: "50 of 80 km", and below the bar what is only planned.
  * Above 110% of the goal, the label has a Warning mark. Without a `goal`, there is no bar. `digits` are
- * the decimals of the numbers. It goes in a Card, alone or with others.
+ * the decimals of the numbers. It goes in a Table, as a line, alone or with others.
  */
 export function createGoalBar({ label, value, goal, planned = 0, unit = "", digits = 0 }) {
   const isHigh = Boolean(goal) && value > goal * HIGH;
@@ -406,22 +375,6 @@ export function createGoalBar({ label, value, goal, planned = 0, unit = "", digi
     element("div", "note", notes.filter(Boolean).join(" · ")),
   );
 }
-
-/**
- * Items with all of their buttons in the same row. Each one is made by `createActionItem()`. For a list
- * to put in order, see `createSortableList()`.
- */
-export const createActionList = (...items) => element("ol", "action-list", ...items);
-
-/** An item, with its buttons at the right. `start` is the handle or the checkbox at the left. */
-export const createActionItem = (title, note, buttons, start) =>
-  element(
-    "li",
-    "card action-item",
-    start,
-    element("div", "names", element("strong", "", title), note && element("span", "note", note)),
-    element("div", "icons", ...buttons),
-  );
 
 /**
  * A date to change. A browser writes the date of an input in its own format, so the input is
@@ -509,9 +462,20 @@ export async function sendFromPage(change, problem, name) {
 }
 
 /**
- * Show a dialog, and wait until it closes. `build` returns what is inside. It receives `close`, and
- * `bottomBar`, to append its buttons, as `createBottomBar()` says. `note` goes below the title, such as
- * the date of an entry.
+ * Open a dialog. The browser gives the focus to its first button, such as the "X", and a phone then
+ * highlights it as if it was chosen. So the dialog has it, unless it has a field with `autofocus`.
+ */
+export function openDialog(dialog) {
+  document.body.append(dialog);
+  dialog.tabIndex = -1;
+  dialog.showModal();
+  if (!dialog.querySelector("[autofocus]")) dialog.focus();
+}
+
+/**
+ * Show a dialog, and wait until it closes. It always has a `title`. `build` returns what is inside. It
+ * receives `close`, and `toolBar`, to append its buttons, as `createToolBar()` says. `note` goes below
+ * the title, such as the date of an entry.
  *
  * `build` also receives `send`, for every change of the dialog, such as `send(() => api(...))`. It
  * closes the dialog with true, or shows the problem. Until then, it ignores a second tap or Enter.
@@ -525,9 +489,10 @@ export async function sendFromPage(change, problem, name) {
  * - undefined when nothing changed.
  */
 export function showDialog(title, build, note) {
+  if (!title) throw new Error("A dialog needs a title.");
   return new Promise((resolve) => {
     const dialog = element("dialog");
-    const bottomBar = createBottomBar();
+    const toolBar = createToolBar();
     const problem = createProblemMessage();
     let result;
     let isUnsure = false;
@@ -536,19 +501,19 @@ export function showDialog(title, build, note) {
       dialog.close();
     };
     async function send(change) {
-      if (bottomBar.inert) return;
-      bottomBar.inert = true;
+      if (toolBar.inert) return;
+      toolBar.inert = true;
       try {
         await change();
         close(true);
       } catch (error) {
         if (!(error.status >= 400 && error.status < 500)) isUnsure = true;
         problem.textContent = error.message;
-        bottomBar.inert = false;
+        toolBar.inert = false;
         if (!dialog.open) alert(`A change in "${title}" may not be saved. ${error.message}`);
       }
     }
-    const content = build({ close, bottomBar, send, problem });
+    const content = build({ close, toolBar, send, problem });
     const dismiss = createIconButton("close", "Close", () => close());
     // The problem is with the title, which does not scroll.
     const top = element(
@@ -559,13 +524,12 @@ export function showDialog(title, build, note) {
       problem,
     );
     dialog.append(element("div", "dialog-header", top, dismiss), ...content);
-    if (bottomBar.children.length) dialog.append(bottomBar);
+    if (toolBar.children.length) dialog.append(toolBar);
     dialog.addEventListener("close", () => {
       dialog.remove();
-      resolve(result ?? (bottomBar.inert || isUnsure ? "unsure" : undefined));
+      resolve(result ?? (toolBar.inert || isUnsure ? "unsure" : undefined));
     });
-    document.body.append(dialog);
-    dialog.showModal();
+    openDialog(dialog);
   });
 }
 

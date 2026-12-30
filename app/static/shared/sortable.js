@@ -4,14 +4,15 @@ import { element, createIconButton } from "./dom.js";
 const SCROLL_EDGE = 90;
 
 /**
- * A list to move its items, with the handle at the left of each one, or with the keyboard.
+ * An Action list to move its items, with the handle at the left of each one, or with the keyboard.
  *
- * `createItem` receives an item, which has a `name`, and its handle, and returns its `<li>`.
+ * `createItem` receives an item, which has a `name`, and its handle, and returns its `<li>`, from
+ * `createActionItem()`.
  * `onMove` receives the items in their new order, and saves it. If it returns false or fails, they go
  * back to the last order that was saved. What is moved in the meantime is sent after it.
  */
-export function createSortableList(items, createItem, onMove) {
-  const list = element("ol", "sortable-list");
+export function createSortableActionList(items, createItem, onMove) {
+  const list = element("ol", "sortable-action-list");
   const itemOf = new Map(); // by <li>
   let saved = []; // each <li>, in the last order that was saved
   let wanted; // the same, in the order that the user chose
