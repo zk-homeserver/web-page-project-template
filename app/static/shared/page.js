@@ -1,10 +1,9 @@
 import { createIconButton, element, icon, openDialog } from "./dom.js";
+import { placeNextTo } from "./popover.js";
 
 /** A link to a page, by its name in the address. The one of the main page is "". */
 const createLink = (name, ...children) =>
   Object.assign(element("a", "", ...children), { href: `#${name}` });
-
-const createMainTitle = (text) => element("h1", "", createLink("", text));
 
 /** The home icon, which goes to the home page of the server, one level above. */
 function createHomeLink() {
@@ -16,53 +15,69 @@ function createHomeLink() {
 }
 
 /**
- * The Main title, which opens the main page, and the Main menu, which `createMainMenu()` returns.
- * Without one, there is no Side bar, so the home icon is here.
+ * The Main title, which opens the main page, and the button of the Main menu. Without one, the home icon
+ * is here.
  */
-export const createTitleBar = (mainTitle, mainMenu = createHomeLink()) =>
-  element("header", "title-bar", createMainTitle(mainTitle), mainMenu);
-
-/** The button that opens the Side bar, which `createSideBar()` makes. */
-export function createMainMenu(sideBar) {
-  const open = () => {
-    openDialog(sideBar);
-    button.setAttribute("aria-expanded", "true");
-  };
-  const button = createIconButton("menu", "Menu", open, "main-menu");
-  button.setAttribute("aria-expanded", "false");
-  sideBar.addEventListener("close", () => {
-    sideBar.remove();
-    button.setAttribute("aria-expanded", "false");
-  });
-  return button;
-}
+export const createTitleBar = (mainTitle, menuButton = createHomeLink()) =>
+  element("header", "title-bar", element("h1", "", createLink("", mainTitle)), menuButton);
 
 /**
- * The Main title with the home icon, and below it a link to each page, to go from one to another. Each
- * page is { name, title, note }, and `note` is a less important text, such as what the page has.
+ * To go from one page to another: a button that opens a dialog below it, with the Main title, the home
+ * icon, and a link to each page. Each page is { name, title, note }, and `note` is a less important text,
+ * such as what the page has. It is as large as its texts need.
  *
- * It is a dialog that covers the screen, and what is seen as the bar is inside of it.
+ * It returns the `button`, and `setCurrent`, which receives the name of the page that is open.
  */
-export function createSideBar(mainTitle, pages) {
+export function createMainMenu(mainTitle, pages) {
+  const button = createIconButton("menu", "Menu", open, "menu-button");
   const links = pages.map(({ name, title, note }) =>
     createLink(name, element("span", "", title), note && element("span", "note", note)),
   );
-  const top = element("header", "", createMainTitle(mainTitle), createHomeLink());
-  const bar = element("div", "", top, element("nav", "", ...links));
-  const sideBar = element("dialog", "side-bar", bar);
-  sideBar.setAttribute("aria-label", "Menu");
-  sideBar.addEventListener("click", ({ target }) => {
-    if (target === sideBar || target.closest("a")) sideBar.close();
-  });
-  return sideBar;
-}
+  const title = element("h2", "", createLink("", mainTitle));
+  const menu = element(
+    "dialog",
+    "main-menu",
+    element("header", "dialog-header", title, createHomeLink()),
+    element("nav", "", ...links),
+  );
+  menu.setAttribute("aria-label", "Menu");
+  button.setAttribute("aria-expanded", "false");
 
-/** Mark the page that is open in the Side bar. */
-export function showCurrentPage(sideBar, name) {
-  for (const link of sideBar.querySelectorAll("nav > a")) {
-    const isOpen = link.getAttribute("href") === `#${name}`;
-    link.setAttribute("aria-current", isOpen ? "page" : "false");
+  /** It ends where the icon does, and not the space around it. */
+  function place() {
+    const { top, bottom } = button.getBoundingClientRect();
+    const { left, right } = button.firstElementChild.getBoundingClientRect();
+    placeNextTo(menu, { left, right, top, bottom }, true);
   }
+
+  function open() {
+    openDialog(menu);
+    place();
+    addEventListener("resize", place);
+    addEventListener("transitionend", place); // the Title bar can still be coming back
+    button.setAttribute("aria-expanded", "true");
+  }
+
+  menu.addEventListener("close", () => {
+    if (menu.open) return; // it was opened again before this event
+    removeEventListener("resize", place);
+    removeEventListener("transitionend", place);
+    menu.remove();
+    button.setAttribute("aria-expanded", "false");
+  });
+  menu.addEventListener("click", ({ target, clientX: x, clientY: y }) => {
+    const { left, right, top, bottom } = menu.getBoundingClientRect();
+    const isOutside = target === menu && (x < left || x > right || y < top || y > bottom);
+    if (isOutside || target.closest("a")) menu.close();
+  });
+
+  function setCurrent(name) {
+    pages.forEach((page, index) => {
+      links[index].setAttribute("aria-current", page.name === name ? "page" : "false");
+    });
+  }
+
+  return { button, setCurrent };
 }
 
 const TURN = 8; // pixels until it is a scroll to the other side, and not a finger that shakes

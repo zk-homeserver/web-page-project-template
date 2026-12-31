@@ -96,7 +96,7 @@ body {
 }
 
 /* Its icon ends where the content does. */
-.title-bar > .main-menu {
+.title-bar > .menu-button {
   margin-right: -10px;
 }
 
@@ -130,7 +130,7 @@ h1 {
 }
 
 /* It opens the main page. */
-h1 a {
+:is(h1, .main-menu h2) > a {
   display: block;
   margin: -6px 0;
   padding: 6px 0;
@@ -635,7 +635,7 @@ body::after {
   }
 
   .dropdown-list > :hover,
-  .side-bar nav > a:hover {
+  .main-menu nav > a:hover {
     background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
     color: var(--text);
   }
@@ -662,12 +662,12 @@ body::after {
 /* The same on a phone, while it is tapped, instead of the box that the browser shows around it */
 .texts,
 .checkbox,
-.side-bar nav > a {
+.main-menu nav > a {
   -webkit-tap-highlight-color: transparent;
 }
 
 .item:not(.swiping) > .front:has(> .texts:active:enabled),
-.side-bar nav > a:active {
+.main-menu nav > a:active {
   background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
 }
 
@@ -685,7 +685,7 @@ body::after {
 }
 
 /* Inside of what is cut at its edges */
-:is(.item button, .side-bar a, .tabs a):focus-visible {
+:is(.item button, .main-menu a, .tabs a):focus-visible {
   outline-offset: -2px;
 }
 
@@ -824,7 +824,7 @@ dialog:focus-visible {
   gap: 4px;
 }
 
-.dialog-header > div {
+.dialog-header > :is(div, h2) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1096,78 +1096,50 @@ dialog > .tool-bar {
   font-weight: 600;
 }
 
-/* To go to another page: a dialog that covers the screen, with the bar at its left */
-.side-bar {
-  width: 100%;
-  height: 100dvh;
-  max-height: none;
+/* To go to another page: a dialog below its button, where page.js places it, and as large as its texts */
+.main-menu {
+  inset: auto;
+  width: max-content;
+  min-width: 200px;
+  max-width: min(100vw - 2 * 16px, 320px);
   margin: 0;
-  padding: 0;
-  overflow: hidden;
-  touch-action: none;
-  scroll-padding: 0;
-  border-radius: 0;
-  background: var(--backdrop);
+  padding-bottom: 6px;
+  scroll-padding: 58px 0 6px;
 }
 
-.side-bar::backdrop {
-  background: none;
+.main-menu .home {
+  margin: 0 -8px 0 12px; /* its icon is at 16 px, like the "X" of a dialog */
 }
 
-.side-bar > :first-child {
-  display: flex;
-  flex-direction: column;
-  width: min(320px, 100% - 44px); /* what is left closes it with a tap */
-  height: 100%;
-  background: var(--bg);
-  overflow-wrap: anywhere;
-}
-
-/* It is where the Title bar of the page is, and stays there when the rest scrolls. */
-.side-bar header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 16px;
-  min-height: 76px;
-  margin: 0 24px;
-  padding: 20px 0 12px;
-}
-
-.side-bar h1 {
-  flex: 1;
-  min-width: 0;
-}
-
-.side-bar nav {
+/* Only the space around the text is larger, so it is where the Main title is. */
+.main-menu nav {
   display: grid;
-  flex: 1;
-  align-content: start;
   gap: 4px;
-  min-height: 0;
-  padding: 0 12px 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
+  margin: 0 -10px;
 }
 
-.side-bar nav > a {
+.main-menu nav > a {
   display: grid;
+  align-content: center;
   min-width: 0;
-  padding: 10px 12px 10px 28px; /* 16 px after the Main title */
+  min-height: 44px;
+  padding: 8px 10px;
   border-radius: 12px;
   color: var(--text);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.side-bar nav > [aria-current="page"] {
+.main-menu nav > a > :first-child {
   font-weight: 700;
 }
 
-.side-bar [aria-current="page"] > .note {
+.main-menu [aria-current="page"] {
+  background: var(--accent-soft);
+}
+
+.main-menu [aria-current="page"] > .note {
   color: inherit;
-  font-weight: 400;
 }
 
 /*

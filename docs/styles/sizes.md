@@ -21,11 +21,10 @@ Only use another size when this one is not possible, such as when a text does no
 | ---- | ---- |
 | Page | At most 440 px wide, like the largest iPhone, with 16 px at its sides and 48 px at its end |
 | Title bar | 76 px: 44 px, with 20 px above and 12 px below. 16 px between what is in it. The icon of the Main menu has 24 px, and the home icon 28 px, and both end where the content does. While it is out of the screen, its last 8 px, which are empty, stay above the Title |
-| Side bar | 320 px wide, or what leaves 44 px at its right, and as high as the screen, without round corners. Its Main title takes 76 px and is where the one of the page is, with the home icon, of 28 px, at its right and 16 px between them. Both are 24 px from its sides. The pages are 12 px from its sides, and each one has 10 px above and below, with 4 px between them. Their text starts 16 px after the Main title |
+| Main menu | As large as its texts need, from 200 to 320 px wide, and with 16 px at least at the sides of the screen. 4 px below its button, and it ends where the icon of the button does. Its Main title is like the title of a Dialog, with the home icon, of 28 px, at its right. Each page is at least 44 px high, with 8 px above and below its text, and 4 px to the next one. All the texts are 16 px from its sides, and the fill of a page, and its end, 6 px |
 | Title | 44 px, with 8 px below, and 16 px between the text and the main button. While the rest scrolls, 4 px of the ones below stay with it, so what stays at the top takes 56 px |
 | Tabs | 44 px, with 16 px below. 4 px between the tabs, and 12 px at each side of their text. The line below the open one is 2 px high, and as wide as its box |
 | Section | 44 px, with 16 px above and 4 px below, also in a form, or nothing above if it is the first thing below the Title, the Tabs, a Search bar or the title of a Dialog. Its button is 4 px from the right |
-| Date picker | 44 px, with 16 px below. 8 px between its parts, and 22 px empty at each side, which is half of a button |
 | Page message | 24 px above and below, and 16 px at the sides and between its text and its button |
 | Problem message | 12 px above and below |
 | Controls | 44 px high, with 12 px at each side of their text. An icon has 24 px, in a button of 44 × 44 px |
@@ -44,11 +43,12 @@ Only use another size when this one is not possible, such as when a text does no
 | List of a Dropdown, and the menu of an item | 4 px from the button, at least as wide as it, and 8 px from the edges of the screen. No space around what they have. An option has 10 px above and below, and 12 px at the sides, and an action is a button of 44 × 44 px. Around both, a shadow of 10 px, 2 px lower |
 | "x" of a Search bar | An icon of 20 px, in a button of 44 px inside of the input |
 | Cycle button | As wide as its widest option, or as its Field |
+| Date picker | 44 px, with 16 px below. 8 px between its parts, and 22 px empty at each side, which is half of a button |
 | Week planner | 4 px between the days |
 | Note below a list | 8 px above |
 | Load more | 16 px above, and in the center |
 | [Chart](./components.md#charts) | 240 px high, with the space of a Card around it. A line is 2 px, or 1 px if each value has less than 2 px. A point is 10 px, with 2 px of `--surface` around it, and the one that is touched 12 px. The box with its value has 6 px above and below, and 12 px at the sides |
 | Tool bar | 8 px above and 12 px below, with 4 px more between it and the content, so it takes 68 px. In a Dialog, 16 px below, so 72 px |
 | Dialog | 12 px from the edges of the screen, and always as wide as that leaves, which is 416 px at most. **Everything is 16 px from its four sides**: the title, the fields, the buttons of the Tool bar, and the icon of the "X", whose button ends 6 px from them. Its title has 9 px above and below, to be level with the "X", so both take 58 px |
-| Round corners | 12 px for all: controls, cards, the items of a List, dialogs and menus. Only the Side bar has none |
-| Outline of the focus | 2 px of `--accent`. It touches an input, a Date field and a Dropdown (`outline-offset: -1px`), and is 2 px from the rest. In the items of a List, in its menu, in the Tabs and in the Side bar it is inside (`-2px`), or else it is cut |
+| Round corners | 12 px for all: controls, cards, the items of a List, dialogs and menus |
+| Outline of the focus | 2 px of `--accent`. It touches an input, a Date field and a Dropdown (`outline-offset: -1px`), and is 2 px from the rest. In the items of a List, in its menu, in the Tabs and in the Main menu it is inside (`-2px`), or else it is cut |

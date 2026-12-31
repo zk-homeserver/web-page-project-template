@@ -82,7 +82,7 @@ On Dec 29 and 30, 2026. The older projects have the first ones. The catalog show
 | The classes `date`, `day`, `check`, `toggles`, `toggle`, `choices` | `date-field`, `date-picker`, `checkbox`, `toggle-button`. `toggles` and `choices` have none, except `week-planner` |
 | The classes `heart`, `warning`, `problem` | `problem-message` for the last one. The others have none |
 | `icons` for the buttons at the bottom of a page | `createToolBar()` |
-| `#bar`, `#tabs`, `#page-title`, `#action`, `#admin`, `#admin-menu`, `#message` | `startPages()` makes all of it: a Title for each page, and a Main menu with a Side bar to go from one to another. The Tabs are now only for the parts of a page |
+| `#bar`, `#tabs`, `#page-title`, `#action`, `#admin`, `#admin-menu`, `#message` | `startPages()` makes all of it: a Title for each page, and a Main menu to go from one to another. The Tabs are now only for the parts of a page |
 | The icons `arrow_drop_down` and `dns` | `arrow`, and `menu` |
 | The icons `check_box_filled` and `check_box_outline_blank` | `checkbox_toggled`, and `checkbox` |
 | The icons `check_box`, `favorite_filled` and `priority_high` | Nothing. A project that uses one keeps it in its own `icons/` |
