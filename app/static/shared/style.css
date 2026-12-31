@@ -1116,7 +1116,7 @@ dialog > .tool-bar {
   overflow-wrap: anywhere;
 }
 
-/* It is where the Title bar of the page is, and stays there. Its line is like the one of a tab. */
+/* It is where the Title bar of the page is, and stays there when the rest scrolls. */
 .side-bar header {
   display: flex;
   flex: none;
@@ -1124,8 +1124,7 @@ dialog > .tool-bar {
   gap: 16px;
   min-height: 76px;
   margin: 0 24px;
-  padding: 20px 0 10px;
-  border-bottom: 2px solid var(--text);
+  padding: 20px 0 12px;
 }
 
 .side-bar h1 {
@@ -1139,7 +1138,7 @@ dialog > .tool-bar {
   align-content: start;
   gap: 4px;
   min-height: 0;
-  padding: 8px 12px 12px;
+  padding: 0 12px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
