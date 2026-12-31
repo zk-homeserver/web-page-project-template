@@ -26,13 +26,17 @@
   display: none !important;
 }
 
-/* The page does not scroll behind a dialog. The space of its scrollbar stays, so nothing moves. */
+/*
+ * The page does not scroll behind a dialog. The space of its scrollbar stays, so nothing moves. For
+ * Safari on an iPhone, dom.js also stops the finger.
+ */
 html {
   scrollbar-gutter: stable;
 }
 
 html:has(dialog[open]) {
   overflow: hidden;
+  scroll-padding: 0 !important; /* or else what gets the focus in the Side bar moves the page */
 }
 
 /*
@@ -48,6 +52,35 @@ body {
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/*
+ * The Title stays at the top when the rest scrolls, like the title of a dialog. The Title bar goes out
+ * of the screen, except for its last 8 px, which are empty, and comes back after scrolling up. page.js
+ * gives its height. The margin of 4 px is for the outline of what is below, or else this covers it.
+ */
+.page-top {
+  position: sticky;
+  z-index: 2; /* also above what stays in its place in the content */
+  top: calc(8px - var(--title-bar));
+  display: flow-root;
+  margin-bottom: 4px;
+  background: var(--bg);
+  transition: top 0.2s;
+}
+
+.page-top:not(.whole, :has(> div > .title)) {
+  top: calc(0px - var(--title-bar));
+}
+
+.page-top.whole {
+  top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-top {
+    transition: none;
+  }
+}
+
 .title-bar {
   display: flex;
   align-items: center;
@@ -61,10 +94,15 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Its icon ends where the content does. */
+.title-bar > .main-menu {
+  margin-right: -10px;
+}
+
 /* The padding makes it 44 px, to tap it. */
 .home {
   flex: none;
-  margin-right: -8px; /* the icon ends where the content does */
+  margin-right: -8px; /* the same */
   padding: 8px;
   border-radius: 12px;
   color: inherit;
@@ -113,21 +151,22 @@ h1 a {
 }
 
 .title {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .section {
-  margin: 24px 0 4px;
+  margin: 16px 0 4px;
 }
 
 /* The space between the fields of a form is already there. */
 .form > .section {
-  margin: 10px 0 -10px;
+  margin: 2px 0 -10px;
 }
 
-/* The first one, below the Title, the Tabs or the title of a dialog, which already have their space */
+/* The first one, below the Title, the Tabs, a Search bar or the title of a dialog, which have theirs */
 :is(#content, #content > *, #content > * > :first-child) > .section:first-child,
 .form > .section:first-child,
+.filters + * > .section:first-child,
 .dialog-header + .section {
   margin-top: 0;
 }
@@ -359,10 +398,6 @@ button.main:enabled {
   mask-image: url("icons/home.svg");
 }
 
-[data-icon="info"] {
-  mask-image: url("icons/info.svg");
-}
-
 [data-icon="menu"] {
   mask-image: url("icons/menu.svg");
 }
@@ -379,8 +414,8 @@ body::after {
     url("icons/add.svg"), url("icons/arrow.svg"), url("icons/check.svg"),
     url("icons/checkbox.svg"), url("icons/checkbox_toggled.svg"), url("icons/close.svg"),
     url("icons/delete.svg"), url("icons/drag_handle.svg"), url("icons/edit.svg"),
-    url("icons/favorite.svg"), url("icons/home.svg"), url("icons/info.svg"),
-    url("icons/menu.svg"), url("icons/swap.svg");
+    url("icons/favorite.svg"), url("icons/home.svg"), url("icons/menu.svg"),
+    url("icons/swap.svg");
 }
 
 /* So it is hard to tap the wrong one */
@@ -598,8 +633,7 @@ body::after {
     color: var(--text);
   }
 
-  .dropdown-list > [aria-selected="true"]:hover,
-  .side-bar nav > [aria-current="page"]:hover {
+  .dropdown-list > [aria-selected="true"]:hover {
     background: var(--accent-hover);
     color: var(--on-accent);
   }
@@ -621,12 +655,12 @@ body::after {
 /* The same on a phone, while it is tapped, instead of the box that the browser shows around it */
 .texts,
 .checkbox,
-.side-bar a {
+.side-bar nav > a {
   -webkit-tap-highlight-color: transparent;
 }
 
 .item:not(.swiping) > .front:has(> .texts:active:enabled),
-.side-bar nav > a:not([aria-current="page"]):active {
+.side-bar nav > a:active {
   background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
 }
 
@@ -983,6 +1017,11 @@ dialog > .tool-bar {
   user-select: none;
 }
 
+/* A browser moves the page when something changes above what is seen, and here that is the row. */
+.dragging {
+  overflow-anchor: none;
+}
+
 .dragging .icon-button {
   visibility: hidden;
 }
@@ -1081,12 +1120,6 @@ dialog > .tool-bar {
   min-width: 0;
 }
 
-.side-bar img {
-  flex: none;
-  width: 28px;
-  height: 28px;
-}
-
 /* At its end, the last page is above what is not seen. */
 .side-bar nav {
   display: grid;
@@ -1112,9 +1145,7 @@ dialog > .tool-bar {
 }
 
 .side-bar nav > [aria-current="page"] {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .side-bar [aria-current="page"] > .note {
@@ -1143,31 +1174,18 @@ dialog > .tool-bar {
 }
 
 .card {
-  display: flex;
-  align-items: center;
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--surface);
   overflow-wrap: anywhere;
 }
 
-.card > div {
-  flex: 1;
-  min-width: 0;
-}
-
-/* It is where the handle of an item is, and the text too. */
-.card > .icon {
-  margin: 0 14px 0 -2px;
-  color: var(--muted);
-}
-
-.card .label {
+.card > .label {
   color: var(--muted);
   font-size: 14px;
 }
 
-.card .value {
+.card > .value {
   font-size: 24px;
   font-weight: 600;
   line-height: 1.3;

@@ -25,9 +25,9 @@ The example, which a project replaces:
 
 The catalog, at `http://homeserver/catalog/`, which is the only thing of the template on the server:
 
-- **Main page:** the name of every component and what it is for, with a search. A tap opens it.
+- **Main page:** the name of every component and what it is for, in a Section for each group, with a search. A tap opens it.
 - **A page for each group of components**, with every variant of each one. Everything can be tried, and nothing is saved.
-- **Light, dark or like the device**, chosen at the top. On a computer, also both side by side, which move together.
+- **Light and dark:** on a computer, always both side by side, which move together. On a phone, a Cycle button next to the Main menu changes between them, and the first one is the one of the device.
 
 ## Data
 
@@ -43,6 +43,8 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 - **A page on a computer has the size of a phone** (Dec 29, 2026). It is used on a phone, so there is only one look to design and check.
 - **There is no "Load more"** (Dec 29, 2026). No page had it. A long list has a Search bar.
 - **The pages are in a Side bar, and the Tabs are only the parts of a page** (Dec 29, 2026). Before, the Tabs were the pages that are used often, and a menu had the others. Now all the pages are the same, and each one has a Title. The order is always the Title and then the Tabs.
+- **The Title is always at the top, and the Title bar comes back after scrolling up** (Dec 30, 2026). In a long page, its name and its main button are always there, and the Main menu is one swipe away.
+- **The home icon is in the Side bar** (Dec 30, 2026), with everything that goes to another place, so the Title bar has only one button.
 - **A few components do what others did too** (Dec 29, 2026). To choose something there is only the Dropdown, the Cycle button and the Week planner, and what is read is in a List or in Cards. There is no list of values without a surface, no list of inputs, and no surface for anything else.
 - **There is only one List** (Dec 30, 2026). Before, there were three: one with actions, one to put in order, and a table. Now each item says what it can do, and the List if its items are together or apart.
 - **A List that is being edited has no values** (Dec 30, 2026). A menu, a Checkbox or a handle in its items mean that it is being edited, and a value is only to read.

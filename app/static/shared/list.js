@@ -1,4 +1,10 @@
-import { createIconButton, createPageMessage, createSearchBar, element } from "./dom.js";
+import {
+  createIconButton,
+  createPageMessage,
+  createSearchBar,
+  createSection,
+  element,
+} from "./dom.js";
 import { matches } from "./format.js";
 import { closePopover, isPopoverOpen, openPopover } from "./popover.js";
 import { makeSortable } from "./sortable.js";
@@ -109,7 +115,8 @@ function createActionsButton(name, actions) {
 /**
  * A List with a Search bar above it, which only leaves the items with its text in their title or their
  * note. `kind` is what it has, such as "item". Its `show` receives all the items, as `createList()` has
- * them, once they are loaded. `action` is a button at the right of the search, such as a "+".
+ * them, once they are loaded. `action` is a button at the right of the search, such as a "+". Items with
+ * the same `section`, which is a name, are together in a List of their own, below that name.
  *
  * With `isPage`, the browser keeps the search with the address of the page, so it is still there
  * after a change, a reload or the back button.
@@ -123,7 +130,14 @@ export function createSearchList(kind, { isGrouped = false, isPage = false, acti
     items = newItems;
     const found = items.filter((item) => matches(search, `${nameOf(item)} ${item.note ?? ""}`));
     const empty = items.length ? `There is no ${kind} with this name.` : `There are no ${kind}s yet.`;
-    result.replaceChildren(createList(found, { isGrouped, empty }));
+    if (!found.length) return result.replaceChildren(createList(found, { empty }));
+    const sections = Map.groupBy(found, ({ section }) => section);
+    result.replaceChildren(
+      ...[...sections].flatMap(([name, group]) => [
+        name ? createSection(name) : "",
+        createList(group, { isGrouped }),
+      ]),
+    );
   }
 
   function onSearch(text) {

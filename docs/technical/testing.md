@@ -47,7 +47,7 @@ It cannot know if a component was the right one, or how the page looks. That is 
 
 ## The catalog
 
-`http://homeserver/catalog/` has the one of the template, since [the last time that the owner updated it](./deployment.md#the-catalog-of-the-template). This shows the one of a branch, at `http://127.0.0.1:8002/catalog.html`, without a database:
+`http://homeserver/catalog/` has the one of the template, since [the last time that the owner updated it](./deployment.md#the-catalog-of-the-template). This shows the one of a branch, at `http://127.0.0.1:8002/catalog.html`, without a database. In a window as wide as two phones it has light and dark mode side by side, and in a narrower one a button that changes between them:
 
 ```powershell
 uv run --no-project python -m http.server 8002 --bind 127.0.0.1 --directory app/static/shared

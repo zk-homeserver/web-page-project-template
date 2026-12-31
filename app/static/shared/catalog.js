@@ -1,20 +1,16 @@
 import { SECTIONS } from "./catalog-components.js";
-import { createSection, element } from "./dom.js";
-import { createDropdown } from "./dropdown.js";
+import { createCycleButton, createSection, element } from "./dom.js";
 import { createSearchList } from "./list.js";
 import { startPages } from "./pages.js";
 
 const MODES = [
-  { value: "device", text: "Device" },
   { value: "light", text: "Light" },
   { value: "dark", text: "Dark" },
 ];
-const BOTH = { value: "both", text: "Both" };
 const KEY = "catalog-mode"; // every page of the server shares the same storage
 
 const root = document.documentElement;
 const wide = matchMedia("(width >= 960px)"); // room for two phones
-const modes = element("div", "modes");
 const frames = element("div", "frames");
 let isStarted = false;
 let pointed = null; // the frame that the user is moving, which the other one follows
@@ -22,13 +18,12 @@ let pointed = null; // the frame that the user is moving, which the other one fo
 /** The address of a component: "Search bar" is "search-bar", which is also its class. */
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 
-// A frame has its mode in the address. The page has a choice, above its title.
+// A frame has its mode in the address. A computer has a frame for each mode, and a phone a button.
 const frameMode = new URLSearchParams(location.search).get("mode");
 if (frameMode) {
   root.style.colorScheme = frameMode;
   startCatalog();
 } else {
-  document.body.prepend(modes);
   wide.addEventListener("change", showModes);
   addEventListener("hashchange", () => {
     for (const { contentWindow: view } of frames.children) goTo(view, location.hash);
@@ -36,35 +31,33 @@ if (frameMode) {
   showModes();
 }
 
-/** The choice of the mode. Both at the same time are the default when there is room for them. */
 function showModes() {
-  const options = wide.matches ? [...MODES, BOTH] : MODES;
-  const saved = localStorage.getItem(KEY) ?? BOTH.value;
-  const mode = options.some(({ value }) => value === saved) ? saved : "device";
-  modes.replaceChildren(
-    createDropdown("Mode", options, mode, (chosen) => {
-      localStorage.setItem(KEY, chosen);
-      showMode(chosen);
-    }),
-  );
-  showMode(mode);
-}
-
-function showMode(mode) {
-  const isBoth = mode === BOTH.value;
-  root.style.colorScheme = isBoth || mode === "device" ? "" : mode;
-  document.body.classList.toggle("both", isBoth);
-  if (isBoth) {
-    if (frames.isConnected) return;
+  document.body.classList.toggle("both", wide.matches);
+  if (wide.matches) {
+    root.style.colorScheme = "";
     frames.replaceChildren(createFrame("light"), createFrame("dark"));
-    modes.after(frames);
+    document.body.prepend(frames);
     return;
   }
-  const hadFrames = frames.isConnected;
   frames.replaceChildren();
   frames.remove();
-  if (!isStarted) startCatalog();
-  else if (hadFrames) dispatchEvent(new Event("hashchange")); // they can be in another component
+  if (isStarted) dispatchEvent(new Event("hashchange")); // the frames can be in another component
+  else startCatalog();
+  // Next to the Main menu. A project has no button for this, so startPages() does not make it.
+  document.querySelector(".title-bar > .cycle-button")?.remove();
+  document.querySelector(".title-bar > h1").after(createModeButton());
+}
+
+/** The mode is the one of the device until the user chooses one. */
+function createModeButton() {
+  const device = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const saved = localStorage.getItem(KEY);
+  const mode = MODES.some(({ value }) => value === saved) ? saved : device;
+  root.style.colorScheme = mode;
+  return createCycleButton("Mode", MODES, mode, (chosen) => {
+    localStorage.setItem(KEY, chosen);
+    root.style.colorScheme = chosen;
+  });
 }
 
 /** Without a step of its own for the back button. A URL alone would be read from the outer page. */
@@ -89,7 +82,10 @@ function createFrame(mode) {
       if (other().location.hash !== hash) goTo(other(), hash);
     });
     view.addEventListener("scroll", () => {
-      if (pointed === frame) other().scrollTo(0, view.scrollY);
+      if (pointed !== frame) return;
+      // Both stay where they are while one of them has a dialog.
+      if (other().document.querySelector("dialog[open]")) view.scrollTo(0, other().scrollY);
+      else other().scrollTo(0, view.scrollY);
     });
   });
   return frame;
@@ -109,13 +105,13 @@ function startCatalog() {
   });
 }
 
-/** Every name, with a search. A tap opens the component. */
+/** Every name, in the section of its page, with a search. A tap opens the component. */
 function showNames() {
   const items = SECTIONS.flatMap((section) =>
     section.components.map(({ name, use }) => ({
       title: name,
-      value: element("span", "note", section.text),
       note: use,
+      section: section.text,
       onOpen: () => (location.hash = `${section.name}/${slug(name)}`),
     })),
   );
