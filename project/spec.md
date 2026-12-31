@@ -36,6 +36,7 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 ## Decisions
 
 - **Each component has one name** (Dec 29, 2026), the same in the catalog, the documents, the function and the class. The owner describes a page with it, and an agent knows which part it is.
+- **The catalog is followed when it is possible, and a project can add what it cannot do** (Dec 31, 2026). A component that exists comes first, also if another way would look better. A new one is approved by the owner, and follows the same sizes, colors and behavior as the rest.
 - **The texts of the catalog are the names of the parts** (Dec 29, 2026), such as "Label" or "Note", and not made-up data about a topic, so that the owner learns them.
 - **The catalog is on the server, in a container of its own** (Dec 29, 2026). The owner wanted commands to open it from the development PC, but on the server it can be opened at any moment, also on the phone. The application of the template is not deployed, because it needs a database. The nginx of the server does not have the files, because it only has what is in its own repository.
 - **The owner updates the catalog by hand** (Dec 29, 2026). The repository of the template stays public, so the runner of the server does not run its workflows.

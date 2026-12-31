@@ -1,6 +1,8 @@
 # Colors
 
-The Ash palette: warm, muted grays, with no pure white or black. The colors are defined at the top of `app/static/shared/style.css`, and no other ones are used, which the tests check. A new one is defined there for both modes, with `light-dark()`, and is added here and in the catalog, which shows all of them.
+The Ash palette: warm, muted grays, with no pure white or black. The colors are defined at the top of `app/static/shared/style.css`, and a page uses no other ones, which the tests check. A new one is defined there for both modes, with `light-dark()`, and is added here and in the catalog, which shows all of them.
+
+There is one exception: [a new component](./components.md#a-new-component) of a project can have a color that is not here, if these cannot show what it has to, such as the lines of a chart. It is defined in the `app/static/style.css` of the project, also with `light-dark()` and with a name of its own, and the decisions of its `project/spec.md` have that name and the reason.
 
 | Color | Use for |
 | ----- | ------- |

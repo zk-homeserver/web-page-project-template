@@ -10,7 +10,7 @@ You build what you were asked, usually one step of `project/plan.md`, and nothin
 
 1. Read the step, the sections of `project/spec.md` and `project/plan.md` that it needs, the documents that `CLAUDE.md` lists for that task, and the code around it. What is committed in the branch is from earlier steps. Do not undo it.
 2. For the database and the API, write the test first, and see it fail. For a problem that you are asked to fix, reproduce it first and find its cause.
-3. Build it like the code around it: the same names, helpers and comments. Reuse the components in `docs/styles/components.md`, and what is in `app/static/shared/`, before writing something new. `catalog-components.js`, in that folder, has an example of each one.
+3. Build it like the code around it: the same names, helpers and comments. Reuse the components in `docs/styles/components.md`, and what is in `app/static/shared/`, before writing something new. `catalog-components.js`, in that folder, has an example of each one. If the step needs a component that neither `components.md` nor `spec.md` has, stop and ask.
 4. Run all the tests with the temporary PostgreSQL. If `test_main.py` was skipped, it proves nothing.
 5. If the page changed, use the part that you built in the browser, at 375 px wide, in light and dark mode.
 6. Check each point of "Done when".

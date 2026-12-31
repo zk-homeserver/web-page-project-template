@@ -37,7 +37,16 @@ uv run .claude/skills/test-database/database.py stop
 - uses a class without a style, such as one that an update of the template renamed,
 - adds text as HTML, with `innerHTML`.
 
-**When a rule cannot be followed**, `project/spec.md` says why, with the size as `30 px`, or with the class of the component as `` `.card` ``. The test then accepts it. The test itself is not changed.
+**When a rule cannot be followed**, which is usually for [a new component](../styles/components.md#a-new-component), `project/spec.md` says why, and has what the test then accepts, written like this:
+
+| What | Written as |
+| ---- | ---------- |
+| A size | `<number> px` |
+| The class of a component | `` `.card` `` |
+| An element that a component makes | `` `<input>` `` |
+| A color of the project, defined with `light-dark()` in its `style.css` | `` `--series-1` `` |
+
+The test itself is not changed.
 
 It also checks that the catalog, the documents and the code have the same names, colors and icons, so a new component cannot be left out of one of them.
 

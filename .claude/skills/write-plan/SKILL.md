@@ -20,7 +20,7 @@ A list with a checkbox for each step. The project manager marks them, and notes 
 - What is **not** included in this change, and the mockup that the owner chose, with its file in `project/design/` and its letter.
 - What to read, and what this plan does in another way than `CLAUDE.md` or the documents in `docs/`, with the reason.
 - The rules that can never be broken, such as "an entry can never be added twice", and what would happen.
-- Finished projects with parts to copy, and exactly which file or function.
+- Finished projects with parts to copy, and exactly which file or function. Only how they work: the look is the one of the components.
 
 ## 2. Database
 
@@ -36,7 +36,7 @@ A list with a checkbox for each step. The project manager marks them, and notes 
 
 ## 4. Page
 
-Only what `spec.md` does not say: which module has each part, what is reused, what is loaded when, and what a browser or an iPhone does differently.
+Only what `spec.md` does not say: which module has each part, the component that each one uses, by its name, any new one, what is loaded when, and what a browser or an iPhone does differently.
 
 ## 5. Steps
 

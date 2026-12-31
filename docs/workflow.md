@@ -61,12 +61,12 @@ What somebody needs to know before changing the project, and cannot see in the c
 | Words | The ones with a meaning of their own in this project |
 | Pages | Each page, and what can be done in it |
 | Data | Where it comes from, how it gets to the database, and the rules that can never be broken |
-| Decisions | What was decided, with its date and its reason. Also what was left out on purpose |
+| Decisions | What was decided, with its date and its reason. Also what was left out on purpose, and each [component of its own](./styles/components.md#a-new-component) |
 | Changes to the template | Only if there are any: the files of the template that the project changed, and why |
 
 - **It always describes the present**, as if it had always been like that. It has no versions, and nothing about what will come. A sentence that stops being true is corrected or deleted, and Git keeps the old one.
 - **On `main` it says what the project does today.** In the branch of a change, it says what the project does once that branch is merged. So a change starts here, and what the owner approves is the difference: `git diff main -- project/spec.md`.
-- It says what the project does, and not how it is built, which is in the code and in [`docs/technical/`](./technical/).
+- It says what the project does, and not how it is built, which is in the code and in [`docs/technical/`](./technical/). The exception is what [the tests accept](./technical/testing.md#what-is-checked-about-the-styles) for a component of its own, which is added as soon as it is known.
 
 ### `pending.md`
 

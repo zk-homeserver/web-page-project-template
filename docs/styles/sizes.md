@@ -2,7 +2,7 @@
 
 The sizes and spacings of the [components](./components.md). They are the same in every project, so all the pages look like one. **Use them for everything, also for what is new.** Do not choose another value because it looks better in one page: change it in the template, which changes it in all of the projects, or nowhere. For something that is not here, use the values of what is most similar.
 
-Only use another size when this one is not possible, such as when a text does not fit at 375 px. Then change only that value, in the `app/static/style.css` of the project, and write it in the decisions of its `project/spec.md`, with the reason. **The tests refuse a size that is in neither**, so write it there as `30 px`. They also refuse a change in a component, unless its class is there, as `` `.card` ``.
+Only use another size when this one is not possible, such as when a text does not fit at 375 px. Then change only that value, in the `app/static/style.css` of the project, and write it in the decisions of its `project/spec.md`, with the reason. **The tests refuse a size that is in neither**, so write it there as the number and "px", with a space between them. They also refuse a change in a component, unless its class is there, as `` `.card` ``.
 
 ## Text
 

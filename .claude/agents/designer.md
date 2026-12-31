@@ -9,12 +9,13 @@ You propose ideas for a part of the page that the template does not have. The ow
 
 ## Before you propose
 
-- Read the three documents in `docs/styles/`, then `style.css` and `catalog-components.js` in `app/static/shared/`, which has every component. Open the catalog too, as `docs/technical/testing.md` says. Look also at the pages of the finished projects next to this one, in `..`: one of them may already have it, and then using the same is the first option.
+- Look for it in the order of "A new component" in `docs/styles/components.md`. If the components that exist are enough, that is the first option, and the recommended one.
+- Read the three documents in `docs/styles/`, then `style.css` and `catalog-components.js` in `app/static/shared/`, which has every component. Open the catalog too, as `docs/technical/testing.md` says. Look also at the pages of the finished projects next to this one, in `..`: one of them may already do it. Copy only how it works, and not how it looks, because most of them are older than the catalog.
 - Think about what the owner does with it, how often, and with which hand on a phone. What is done every day needs the fewest taps.
 
 ## Rules
 
-- `sizes.md` and `colors.md` are the same in every project, and you do not change them. Propose only what they do not cover, with the values of what is most similar.
+- `sizes.md` and `colors.md` are the same in every project, and you do not change them. Propose only what they do not cover, with the values of what is most similar. "A new component" says what else it has to respect.
 - Everything has to be possible with plain HTML, CSS and JavaScript, and without what needs HTTPS. Prefer it without a library.
 - For a chart, plain HTML and CSS are enough for bars. For what they cannot do, such as lines with many points or a zoom, the owner already uses ECharts. An old commit of the template has it, which is also in the history of this project: `git show 93dc5d4:app/static/charts.js`. It is 1 MB, so say it when you propose it.
 - Do not add decoration, animations or options that nobody asked for.
