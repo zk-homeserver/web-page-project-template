@@ -21,6 +21,7 @@ export function createTitleBar(mainTitle, mainMenu) {
 /** The button that opens the Side bar, which `createSideBar()` makes. */
 export function createMainMenu(sideBar) {
   const open = () => {
+    sideBar.style.top = `${scrollY}px`; // it is part of the page, which does not scroll while it is open
     openDialog(sideBar);
     button.setAttribute("aria-expanded", "true");
   };
@@ -34,19 +35,23 @@ export function createMainMenu(sideBar) {
 }
 
 /**
- * The Main title, and below it a link to each page, to go from one to another. Each page is
- * { name, title, note }, and `note` is a less important text, such as what the page has.
+ * The Main title with the icon of the page, and below it a link to each page, to go from one to another.
+ * Each page is { name, title, note }, and `note` is a less important text, such as what the page has.
+ *
+ * It is a dialog that covers the screen, and what is seen as the bar is inside of it.
  */
 export function createSideBar(mainTitle, pages) {
   const links = pages.map(({ name, title, note }) =>
     createLink(name, element("span", "", title), note && element("span", "note", note)),
   );
-  const list = element("nav", "", ...links);
-  const sideBar = element("dialog", "side-bar", createMainTitle(mainTitle), list);
+  const { href } = document.querySelector('link[rel="icon"]');
+  const favicon = Object.assign(element("img"), { src: href, alt: "" });
+  const top = element("header", "", createMainTitle(mainTitle), favicon);
+  const bar = element("div", "", top, element("nav", "", ...links));
+  const sideBar = element("dialog", "side-bar", bar);
   sideBar.setAttribute("aria-label", "Menu");
-  sideBar.addEventListener("click", ({ target, clientX }) => {
-    const isOutside = target === sideBar && clientX > sideBar.getBoundingClientRect().right;
-    if (isOutside || target.closest("a")) sideBar.close();
+  sideBar.addEventListener("click", ({ target }) => {
+    if (target === sideBar || target.closest("a")) sideBar.close();
   });
   return sideBar;
 }
@@ -61,17 +66,17 @@ export function showCurrentPage(sideBar, name) {
 
 /**
  * The parts of a page, below its Title, where only one is open. Each one is { name, text }, where
- * `name` is its address, such as "entries/week", and `current` is the one that is open. `action` is a
- * main button at their right. The ones that do not fit are reached with a swipe.
+ * `name` is its address, such as "entries/week", and `current` is the one that is open. The ones that do
+ * not fit are reached with a swipe.
  */
-export function createTabs(tabs, current, action) {
+export function createTabs(tabs, current) {
   const links = tabs.map(({ name, text }) => createLink(name, text));
-  const list = element("nav", "", ...links);
+  const list = element("nav", "tabs", ...links);
   const open = links[tabs.findIndex(({ name }) => name === current)];
   open?.setAttribute("aria-current", "page");
   // With more than fit, the open one has to be in sight. Its place is not known until it is shown.
   requestAnimationFrame(() => {
     if (open) list.scrollLeft = open.offsetLeft - (list.clientWidth - open.offsetWidth) / 2;
   });
-  return element("div", "tabs", list, action);
+  return list;
 }

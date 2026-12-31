@@ -1,10 +1,8 @@
-import { createActionItem } from "./shared/actions.js";
 import { api, loadForDialog } from "./shared/api.js";
 import {
   createField,
   createIconButton,
   createNameInput,
-  createPageMessage,
   createProblemMessage,
   createSaveButton,
   element,
@@ -13,15 +11,14 @@ import {
   sendFromPage,
   showDialog,
 } from "./shared/dom.js";
-import { createSortableActionList } from "./shared/sortable.js";
+import { createList } from "./shared/list.js";
 
-/** EXAMPLE: a page with a list in the order that the user chooses. */
+/** EXAMPLE: a page with a List to edit, in the order that the user chooses. */
 export async function showItems(reload) {
   const items = await api("items");
-  if (!items.length) return createPageMessage("empty", "There are no items yet.");
   const problem = createProblemMessage();
 
-  function createItem({ id, name }, handle) {
+  const rows = items.map(({ id, name }) => {
     const edit = () => openFromPage(() => openItem(id), reload);
     const remove = async () => {
       if (!confirm(`Delete ${name}?`)) return;
@@ -32,15 +29,16 @@ export async function showItems(reload) {
       createIconButton("edit", `Edit ${name}`, edit),
       createIconButton("delete", `Delete ${name}`, remove),
     ];
-    return createActionItem(name, "", actions, handle);
-  }
+    return { id, title: name, actions };
+  });
 
   function saveOrder(ordered) {
     const body = { ids: ordered.map(({ id }) => id) };
     return sendFromPage(() => api("items/order", { method: "PUT", body }), problem, "Items");
   }
 
-  return element("section", "", problem, createSortableActionList(items, createItem, saveOrder));
+  const list = createList(rows, { onMove: saveOrder, empty: "There are no items yet." });
+  return element("section", "", problem, list);
 }
 
 /** The "+" of that page. */

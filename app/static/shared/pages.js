@@ -32,9 +32,8 @@ let latestDay; // when the page was loaded
  *   a change, and what the address has after the name, such as the id in "#entries/12", or "".
  * - `action` returns the main button of the page, at the right of its Title. It receives the same as
  *   `show`. It can be left out.
- * - `tabs` are the parts of the page, each one as { name, text, show, action }, and then the page has
- *   no `show`. The first one opens with the page, and the address of another one is "#entries/week".
- *   The `action` of a tab is at the right of the Tabs.
+ * - `tabs` are the parts of the page, each one as { name, text, show }, and then the page has no
+ *   `show`. The first one opens with the page, and the address of another one is "#entries/week".
  * - `hasDay` is true in a page that loads again for each day. The Date picker is then below its Title,
  *   and `show` receives the day, which is today if the address has none.
  */
@@ -126,7 +125,7 @@ function showTop({ page, tab, value }) {
     const addressOfTab = (other) =>
       hasDay ? dayAddress(addressOf(page, other), value).slice(1) : addressOf(page, other);
     const links = tabs.map((other) => ({ name: addressOfTab(other), text: other.text }));
-    return createTabs(links, addressOfTab(tab), tab.action?.(openPage, value));
+    return createTabs(links, addressOfTab(tab));
   }
 }
 

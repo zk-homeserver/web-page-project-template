@@ -37,9 +37,9 @@ export function createDatePicker(onMove, onType) {
   const node = element(
     "div",
     "date-picker",
-    createIconButton("arrow_down", "Previous day", () => move(-1), "previous"),
+    createIconButton("arrow", "Previous day", () => move(-1), "previous"),
     date.node,
-    createIconButton("arrow_down", "Next day", () => move(1), "next"),
+    createIconButton("arrow", "Next day", () => move(1), "next"),
   );
   return { node, input: date.input, setDay };
 }

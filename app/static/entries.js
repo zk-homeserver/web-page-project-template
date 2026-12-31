@@ -1,28 +1,26 @@
-import { createActionItem, createActionList } from "./shared/actions.js";
 import { api, loadForDialog } from "./shared/api.js";
 import {
   createDateField,
   createField,
   createIconButton,
   createNumberInput,
-  createPageMessage,
   createSaveButton,
   element,
   openFromPage,
   showDialog,
 } from "./shared/dom.js";
 import { fullDate, number, today } from "./shared/format.js";
+import { createList } from "./shared/list.js";
 
-/** EXAMPLE: a page with a list to edit. */
+/** EXAMPLE: a page with a List where a tap opens an item. */
 export async function showEntries(reload) {
   const entries = await api("entries");
-  if (!entries.length) return createPageMessage("empty", "There are no entries yet.");
-  const rows = entries.map(({ day, value }) => {
-    const edit = () => openFromPage(() => openEntry(day), reload);
-    const actions = [createIconButton("edit", `Edit ${fullDate(day)}`, edit)];
-    return createActionItem(number(value, 1), fullDate(day), actions);
-  });
-  return createActionList(...rows);
+  const rows = entries.map(({ day, value }) => ({
+    title: fullDate(day),
+    value: number(value, 1),
+    onOpen: () => openFromPage(() => openEntry(day), reload),
+  }));
+  return createList(rows, { isGrouped: true, empty: "There are no entries yet." });
 }
 
 /** The "+" of that page. */

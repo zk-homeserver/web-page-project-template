@@ -1,27 +1,21 @@
-import { element, createIconButton } from "./dom.js";
-
 // Pixels from the top or bottom where dragging scrolls the page or the dialog
 const SCROLL_EDGE = 90;
 
 /**
- * An Action list to move its items, with the handle at the left of each one, or with the keyboard.
+ * Move the rows of a list with the handle that each one has, by dragging it or with the keyboard.
+ * `items` has what each row is, in the same order.
  *
- * `createItem` receives an item, which has a `name`, and its handle, and returns its `<li>`, from
- * `createActionItem()`.
- * `onMove` receives the items in their new order, and saves it. If it returns false or fails, they go
- * back to the last order that was saved. What is moved in the meantime is sent after it.
+ * `onMove` receives the items in their new order, and saves it. If it returns false or fails, the rows
+ * go back to the last order that was saved. What is moved in the meantime is sent after it.
  */
-export function createSortableActionList(items, createItem, onMove) {
-  const list = element("ol", "sortable-action-list");
-  const itemOf = new Map(); // by <li>
-  let saved = []; // each <li>, in the last order that was saved
+export function makeSortable(list, items, onMove) {
+  let saved = [...list.children]; // in the last order that was saved
   let wanted; // the same, in the order that the user chose
   let busy = false;
+  const itemOf = new Map(saved.map((row, index) => [row, items[index]]));
 
-  for (const item of items) {
-    const label = `Move ${item.name}. Drag it, or use the up and down keys.`;
-    const handle = createIconButton("drag_handle", label, null, "handle");
-    const row = createItem(item, handle);
+  for (const row of saved) {
+    const handle = row.querySelector(".handle");
     handle.addEventListener("pointerdown", (event) => drag(event, row));
     handle.addEventListener("keydown", (event) => {
       if (event.key === "ArrowUp") row.previousElementSibling?.before(row);
@@ -31,10 +25,7 @@ export function createSortableActionList(items, createItem, onMove) {
       handle.focus();
       save();
     });
-    itemOf.set(row, item);
-    saved.push(row);
   }
-  list.append(...saved);
 
   async function save() {
     wanted = [...list.children];
@@ -99,6 +90,4 @@ export function createSortableActionList(items, createItem, onMove) {
     list.addEventListener("pointerup", stop);
     list.addEventListener("pointercancel", stop);
   }
-
-  return list;
 }

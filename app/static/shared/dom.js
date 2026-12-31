@@ -49,7 +49,7 @@ export function createSaveButton(label, form) {
  * not lost: its value is sent after the previous one.
  */
 export function createCheckbox(label, checked, onChange) {
-  const node = createIconButton("check_box_outline_blank", label, toggle, "checkbox");
+  const node = createIconButton("checkbox", label, toggle, "checkbox");
   node.setAttribute("role", "checkbox");
   let saved = checked;
   let busy = false;
@@ -58,7 +58,7 @@ export function createCheckbox(label, checked, onChange) {
   function show(value) {
     checked = value;
     node.setAttribute("aria-checked", checked);
-    node.firstElementChild.dataset.icon = checked ? "check_box_filled" : "check_box_outline_blank";
+    node.firstElementChild.dataset.icon = checked ? "checkbox_toggled" : "checkbox";
   }
 
   async function save() {
@@ -105,18 +105,6 @@ export function createToggleButton(name, label, isOn, onChange) {
   return node;
 }
 
-/** A name, with its Favorite mark if it is one. The heart is never alone in the next line. */
-export function createFavoriteMark(name, isFavorite) {
-  if (!isFavorite) return name;
-  const heart = icon("favorite_filled");
-  heart.classList.add("favorite-mark");
-  heart.setAttribute("role", "img");
-  heart.setAttribute("aria-label", "Favorite");
-  const start = name.lastIndexOf(" ") + 1;
-  const end = element("span", "keep", `${name.slice(start)} `, heart);
-  return element("span", "", name.slice(0, start), end);
-}
-
 /**
  * The Title of a page, with its main button at the right, if it has one. pages.js makes the one of each
  * page. Only a page whose name is in the data, such as the one of an item, makes its own.
@@ -149,14 +137,22 @@ export function createCards(cards, align = "left") {
   return node;
 }
 
-/** The value is a text, such as `number(72.5, 1)`, which gives "–" when it is not known. */
-export const createCard = (label, value, note) =>
+/**
+ * The value is a text, such as `number(72.5, 1)`, which gives "–" when it is not known. `start` is what
+ * goes at the left of all of it, such as `icon("info")`.
+ */
+export const createCard = (label, value, note, start) =>
   element(
     "div",
     "card",
-    element("div", "label", label),
-    element("div", "value", value),
-    note && element("div", "note", note),
+    start,
+    element(
+      "div",
+      "",
+      element("div", "label", label),
+      element("div", "value", value),
+      note && element("div", "note", note),
+    ),
   );
 
 /**
@@ -172,7 +168,7 @@ export const createToolBar = (...buttons) => element("div", "tool-bar", ...butto
  */
 export const createField = (label, control) =>
   element(
-    control.matches(".dropdown, .cyclable-selection, .choose-weekday") ? "div" : "label",
+    control.matches(".dropdown, .cycle-button, .week-planner") ? "div" : "label",
     "field",
     element("span", "", label),
     control,
@@ -226,7 +222,7 @@ export function createNameInput(value) {
   return node;
 }
 
-/** A number with its unit, which is a text, or a Cyclable selection if it can change. */
+/** A number with its unit, which is a text, or a Cycle button if it can change. */
 export const createMeasure = (control, unit) =>
   element(
     "span",
@@ -259,10 +255,10 @@ export function createSearchBar(label, onInput, value = "") {
  * option is { value, text }. The chosen value is in `value` of the button that it returns, and
  * `onChange` receives it when it changes.
  */
-export function createCyclableSelection(label, options, value, onChange) {
+export function createCycleButton(label, options, value, onChange) {
   // All the texts are in the same place, so the button is always as wide as the widest one.
   const texts = options.map(({ text }) => element("span", "", text));
-  const node = createButton("", next, "cyclable-selection");
+  const node = createButton("", next, "cycle-button");
   node.append(...texts);
   let chosen = Math.max(options.findIndex((option) => option.value === value), 0);
   show();
@@ -283,7 +279,7 @@ export function createCyclableSelection(label, options, value, onChange) {
 }
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-let weekdayChoices = 0;
+let weekPlanners = 0;
 
 /**
  * The days of the week, in one line, to choose one. They go from 1, which is Monday, to 7, like the
@@ -293,9 +289,9 @@ let weekdayChoices = 0;
  * With `isMultiple`, any number of them can be on, also none, and both `value` and what `onChange`
  * receives are a list, such as [1, 3].
  */
-export function createChooseWeekday(label, value, onChange, isMultiple = false) {
+export function createWeekPlanner(label, value, onChange, isMultiple = false) {
   const chosen = new Set(isMultiple ? value : [value]);
-  const name = `weekday-${++weekdayChoices}`;
+  const name = `week-planner-${++weekPlanners}`;
   const days = WEEKDAYS.map((text, index) => {
     const day = index + 1;
     const input = element("input");
@@ -308,7 +304,7 @@ export function createChooseWeekday(label, value, onChange, isMultiple = false) 
     });
     return element("label", "", input, text);
   });
-  const group = element("div", "choose-weekday", ...days);
+  const group = element("div", "week-planner", ...days);
   group.setAttribute("role", isMultiple ? "group" : "radiogroup");
   group.setAttribute("aria-label", label);
   return group;
@@ -319,61 +315,12 @@ export function createFieldGroup(title, ...children) {
   const node = element(
     "details",
     "field-group",
-    element("summary", "", icon("arrow_down"), title),
+    element("summary", "", icon("arrow"), title),
     ...children,
   );
   // While it is closed, the browser could not show what is wrong in one of its fields.
   node.addEventListener("invalid", () => (node.open = true), true);
   return node;
-}
-
-/** The exclamation of a value that is outside of its limits, after its name */
-export const createWarningMark = () => element("span", "warning-mark", icon("priority_high"));
-
-// A bar goes from 0 to 130% of the goal, with two marks at 90% and 110%, where it is on track.
-const BAR = 1.3;
-const LOW = 0.9;
-const HIGH = 1.1;
-
-/** What is done, and after it what is only planned. Both are parts of the goal, such as 0.5. */
-function createBar(done, planned) {
-  const first = Math.min(done / BAR, 1);
-  const widths = { done: first, planned: Math.min(planned / BAR, 1 - first) };
-  const parts = Object.entries(widths).map(([name, width]) => {
-    const part = element("span", name);
-    part.style.width = `${width * 100}%`;
-    return part;
-  });
-  const marks = element("span", "marks");
-  marks.style.left = `${(LOW / BAR) * 100}%`;
-  marks.style.width = `${((HIGH - LOW) / BAR) * 100}%`;
-  return element("div", "bar", element("span", "fill", ...parts), marks);
-}
-
-/**
- * How much of a goal is done, with its text: "50 of 80 km", and below the bar what is only planned.
- * Above 110% of the goal, the label has a Warning mark. Without a `goal`, there is no bar. `digits` are
- * the decimals of the numbers. It goes in a Table, as a line, alone or with others.
- */
-export function createGoalBar({ label, value, goal, planned = 0, unit = "", digits = 0 }) {
-  const isHigh = Boolean(goal) && value > goal * HIGH;
-  const rest = goal ? `of ${number(goal, digits)} ${unit}` : unit;
-  const notes = [
-    isHigh && "Above the goal",
-    planned > 0 && `${number(planned, digits)} ${unit} planned`,
-  ];
-  return element(
-    "div",
-    "goal-bar",
-    element(
-      "div",
-      "amounts",
-      element("span", "", label, isHigh ? " " : null, isHigh ? createWarningMark() : null),
-      element("span", "", `${number(value, digits)} `, element("span", "note", rest)),
-    ),
-    goal ? createBar(value / goal, planned / goal) : null,
-    element("div", "note", notes.filter(Boolean).join(" · ")),
-  );
 }
 
 /**

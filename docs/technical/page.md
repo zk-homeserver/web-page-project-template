@@ -8,11 +8,10 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
-| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title, the Date picker that stays, the Tabs and the main button |
-| `table.js`, `swipe.js`  | Table, Search bar with a Table, and the swipe to delete |
-| `actions.js`, `sortable.js` | Action list, and Sortable action list |
+| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title with its main button, the Date picker that stays, and the Tabs |
+| `list.js`               | List, and a List with a Search bar. It uses `sortable.js` to move the items, and `swipe.js` to delete one |
 | `dropdown.js`           | Dropdown |
-| `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an Action list |
+| `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an item |
 | `day.js`                | Date picker, and the address of a page with a day |
 | `api.js`                | Requests. One that reads waits until the changes that are being sent have ended |
 | `dom.js`                | All the other components, and how a change is sent |
@@ -36,6 +35,8 @@ The ones of the project are in `app/static/`, next to that folder:
 - **Add text with `element()`**, never with `innerHTML`.
 - **Safari on an iPhone ignores the `min-height` of a date input**, and nothing on the development PC shows it. It needs `appearance: none`.
 - **What follows the finger only changes `translate`**, on something with `will-change`. Measuring the page or changing a size on each move is fast on the development PC, and slow on a phone.
+- **The Side bar is part of the page, and higher than the screen**, instead of `fixed`. At the bottom of an iPhone, Safari has a translucent bar with the page behind it. What is `fixed` is cut there, or its color fills all of that space. Nothing on the development PC shows it.
+- **What opens as a popover is not a grid, and has `height: auto`.** Or else Safari makes it as high as the screen ([bug 260461](https://bugs.webkit.org/show_bug.cgi?id=260461)).
 - **A dialog is opened with `openDialog()`**, which `showDialog()` already does. With only `showModal()`, the browser gives the focus to its first button, and an iPhone highlights it.
 
 ## Addresses
