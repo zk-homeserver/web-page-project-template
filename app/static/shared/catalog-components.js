@@ -32,9 +32,9 @@ import {
   showDialog,
 } from "./dom.js";
 import { createDropdown } from "./dropdown.js";
-import { number, today } from "./format.js";
+import { fullDate, number, today } from "./format.js";
 import { createList, createLoadMore, createSearchList } from "./list.js";
-import { createMainMenu, createSideBar, createTabs, createTitleBar, showCurrentPage } from "./page.js";
+import { createMainMenu, createTabs, createTitleBar } from "./page.js";
 
 // The texts of the samples are the names of the parts, to use them when describing a page.
 const LONG = "A long text that does not fit in one line, to see where it continues";
@@ -79,12 +79,15 @@ const PAGES = [
   { name: "3", title: "Page 3" },
 ];
 
-/** The button that opens a Side bar, where the links go nowhere */
-function createMenuSample(pages = PAGES, mainTitle = "Main title") {
-  const sideBar = createSideBar(mainTitle, pages);
-  showCurrentPage(sideBar, "2");
-  sideBar.addEventListener("click", (event) => event.preventDefault());
-  return createMainMenu(sideBar);
+/** The button of a Main menu, where the links go nowhere */
+function createMenuSample(pages, mainTitle) {
+  const { button, setCurrent } = createMainMenu(mainTitle, pages);
+  setCurrent("2");
+  button.addEventListener("click", () => {
+    const menu = [...document.querySelectorAll("dialog[open]")].at(-1);
+    menu.addEventListener("click", (event) => event.preventDefault());
+  });
+  return button;
 }
 
 const createBarSample = (pages, mainTitle = "Main title") =>
@@ -159,6 +162,15 @@ function createSearchSample(search = "") {
   input.value = search;
   input.dispatchEvent(new Event("input"));
   return list.node;
+}
+
+/** A Section that shows a day. Only the List changes, so the Date picker keeps what is typed in it. */
+function createDaySample() {
+  const list = element("div");
+  const show = (day) =>
+    list.replaceChildren(createList([{ title: "Title", value: fullDate(day) }], { isGrouped: true }));
+  show(today());
+  return [createSection("Section"), createDatePicker(show, show).node, list];
 }
 
 /** A long List, which here has 3 more with each tap */
@@ -276,17 +288,11 @@ export const SECTIONS = [
       {
         name: "Main menu",
         code: "createMainMenu",
-        use: "The button that opens the Side bar, to go to another page.",
+        use: "To go to another page. It opens below its button, with every page, and maybe a note below each one. Its home icon goes to the home page of the server.",
         scenarios: {
-          "Tap to open it": () => createSamples(createMenuSample()),
-        },
-      },
-      {
-        name: "Side bar",
-        code: "createSideBar",
-        use: "Every page, with maybe a note below each one. Its home icon goes to the home page of the server.",
-        scenarios: {
-          "Tap the menu to open it": () => createBarSample(PAGES),
+          "Tap the button to open it": () => createBarSample(PAGES),
+          "Two pages without a note": () =>
+            createBarSample(PAGES.slice(1).map(({ name, title }) => ({ name, title }))),
           "Many pages": () =>
             createBarSample(
               createOptions(20, "Page").map(({ value, text }) => ({
@@ -322,19 +328,6 @@ export const SECTIONS = [
               createTabLinks("First tab", "Second tab", "Third tab", "Fourth tab", "Fifth tab"),
               "Third tab",
             ),
-        },
-      },
-      {
-        name: "Date picker",
-        code: "createDatePicker",
-        use: "For a page that shows a day: the previous one, the date and the next one.",
-        scenarios: {
-          Normal: () => createDatePicker(nothing, nothing).node,
-          "Another day": () => {
-            const { node, setDay } = createDatePicker(nothing, nothing);
-            setDay("2026-12-05");
-            return node;
-          },
         },
       },
       {
@@ -554,6 +547,20 @@ export const SECTIONS = [
             disable(input);
             return createField("Label", node);
           },
+        },
+      },
+      {
+        name: "Date picker",
+        code: "createDatePicker",
+        use: "For a page or a Section that shows a day: the previous one, the date and the next one.",
+        scenarios: {
+          Normal: () => createDatePicker(nothing, nothing).node,
+          "Another day": () => {
+            const { node, setDay } = createDatePicker(nothing, nothing);
+            setDay("2026-12-05");
+            return node;
+          },
+          "In a section": createDaySample,
         },
       },
       {

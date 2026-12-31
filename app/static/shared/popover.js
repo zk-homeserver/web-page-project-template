@@ -19,19 +19,27 @@ document.addEventListener(
 );
 addEventListener("resize", () => opened && place());
 
-/** Below the button, or above it when there is not enough room. */
+/** The list of a Dropdown, or the menu of an item, next to its button */
 function place() {
   const { button, node } = opened;
-  const { left, right, top, bottom, width } = button.getBoundingClientRect();
+  const box = button.getBoundingClientRect();
+  node.style.minWidth = `${box.width}px`;
+  placeNextTo(node, box);
+}
+
+/**
+ * Below a button, or above it when there is not enough room. `box` is where the button is. It starts where
+ * the button does, or ends where it does if it does not fit, or always with `isAtEnd`.
+ */
+export function placeNextTo(node, { left, right, top, bottom }, isAtEnd = false) {
   const { offsetTop, height } = visualViewport; // without the keyboard of a phone
   const below = offsetTop + height - bottom - 12; // 4 px to the button, and 8 to the edge
   const above = top - offsetTop - 12;
-  node.style.minWidth = `${width}px`;
   node.style.maxHeight = "";
   const opensUp = node.offsetHeight > below && above > below;
   node.style.maxHeight = `${opensUp ? above : below}px`;
   node.style.top = `${opensUp ? top - 4 - node.offsetHeight : bottom + 4}px`;
-  const fits = left + node.offsetWidth <= document.documentElement.clientWidth - 8;
+  const fits = !isAtEnd && left + node.offsetWidth <= document.documentElement.clientWidth - 8;
   node.style.left = `${Math.max(fits ? left : right - node.offsetWidth, 8)}px`;
 }
 

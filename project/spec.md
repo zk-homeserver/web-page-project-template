@@ -45,9 +45,11 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 - **A long List to read has "Load more"** (Dec 31, 2026). It was left out two days before, because no page of the template had it, but three projects did. A List to look for something has a Search bar.
 - **A period is chosen with a Dropdown, or with two Date fields for any other one** (Dec 31, 2026). Four projects had it, made in three ways.
 - **There are guidelines for charts, and no component** (Dec 31, 2026). Each chart shows something different, so what they share is how they look and work. They come from the chart that the owner likes, which has no library.
-- **The pages are in a Side bar, and the Tabs are only the parts of a page** (Dec 29, 2026). Before, the Tabs were the pages that are used often, and a menu had the others. Now all the pages are the same, and each one has a Title. The order is always the Title and then the Tabs.
+- **The pages are in the Main menu, and the Tabs are only the parts of a page** (Dec 29, 2026). Before, the Tabs were the pages that are used often, and a menu had the others. Now all the pages are the same, and each one has a Title. The order is always the Title and then the Tabs.
 - **The Title is always at the top, and the Title bar comes back after scrolling up** (Dec 30, 2026). In a long page, its name and its main button are always there, and the Main menu is one swipe away.
-- **The home icon is in the Side bar** (Dec 30, 2026), with everything that goes to another place, so the Title bar has only one button.
+- **The Main menu opens below its button, and is as large as its texts need** (Dec 31, 2026). It was a bar at the left, as high as the screen, for only a few pages. The names are bold, because they looked too much like their notes, so the open page is known by its fill.
+- **The home icon is in the Main menu** (Dec 30, 2026), with everything that goes to another place, so the Title bar has only one button.
+- **The Date picker is with the Date field** (Dec 31, 2026), because it can also be of a Section, and not only of a page.
 - **A few components do what others did too** (Dec 29, 2026). To choose something there is only the Dropdown, the Cycle button and the Week planner, and what is read is in a List or in Cards. There is no list of values without a surface, no list of inputs, and no surface for anything else.
 - **There is only one List** (Dec 30, 2026). Before, there were three: one with actions, one to put in order, and a table. Now each item says what it can do, and the List if its items are together or apart.
 - **A List that is being edited has no values** (Dec 30, 2026). A menu, a Checkbox or a handle in its items mean that it is being edited, and a value is only to read.

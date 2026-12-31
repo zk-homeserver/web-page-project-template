@@ -8,10 +8,10 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
-| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title with its main button, the Date picker that stays, and the Tabs. The Title bar and the Title are together in what stays at the top, which is what `keepAtTop()` does |
+| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Main menu, the Title with its main button, the Date picker that stays, and the Tabs. The Title bar and the Title are together in what stays at the top, which is what `keepAtTop()` does |
 | `list.js`               | List, a List with a Search bar, and Load more. It uses `sortable.js` to move the items, and `swipe.js` to delete one |
 | `dropdown.js`           | Dropdown |
-| `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an item |
+| `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an item. The Main menu is a dialog, and uses only its place |
 | `day.js`                | Date picker, and the address of a page with a day |
 | `api.js`                | Requests. One that reads waits until the changes that are being sent have ended |
 | `dom.js`                | All the other components, and how a change is sent |
@@ -35,7 +35,7 @@ The ones of the project are in `app/static/`, next to that folder:
 - **Add text with `element()`**, never with `innerHTML`.
 - **Safari on an iPhone ignores the `min-height` of a date input**, and nothing on the development PC shows it. It needs `appearance: none`.
 - **What follows the finger only changes `translate`**, on something with `will-change`. Measuring the page or changing a size on each move is fast on the development PC, and slow on a phone.
-- **Safari paints one color behind the clock of an iPhone, and one behind its own bar.** Nothing of the page can be there while something `fixed` is at that edge, and nothing on the development PC shows it. Safari reads the color from the background of what is `fixed` or `sticky` there, which is the Title in a page. For a dialog it would keep the one of the page, so `openDialog()` adds a `screen-edge` at the top and at the bottom, with `--dimmed`. The Side bar has the same, so it does not continue behind them. These rules are not documented: they come from [`fixedContainerEdges()`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/LocalFrameView.cpp), in the code of WebKit.
+- **Safari paints one color behind the clock of an iPhone, and one behind its own bar.** Nothing of the page can be there while something `fixed` is at that edge, and nothing on the development PC shows it. Safari reads the color from the background of what is `fixed` or `sticky` there, which is the Title in a page. For a dialog it would keep the one of the page, so `openDialog()` adds a `screen-edge` at the top and at the bottom, with `--dimmed`. These rules are not documented: they come from [`fixedContainerEdges()`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/LocalFrameView.cpp), in the code of WebKit.
 - **The page behind a dialog is held by stopping the finger**, which `openDialog()` does. Since Safari 26, `overflow: hidden` is not enough on an iPhone ([bug 299084](https://bugs.webkit.org/show_bug.cgi?id=299084)), and nothing on the development PC shows it. While the keyboard is open the finger is not stopped, or else the end of a dialog could not be reached.
 - **What opens as a popover is not a grid, and has `height: auto`.** Or else Safari makes it as high as the screen ([bug 260461](https://bugs.webkit.org/show_bug.cgi?id=260461)).
 - **A dialog is opened with `openDialog()`**, which `showDialog()` already does. With only `showModal()`, the browser gives the focus to its first button, and an iPhone highlights it.
@@ -48,7 +48,7 @@ The ones of the project are in `app/static/`, next to that folder:
 - **A period that is chosen in a Dropdown** goes there too, such as `#entries/90`. Its `onChange` changes `location.hash`, and the page receives it. Two dates go there as `#entries/2026-12-05..2026-12-31`, with `history.replaceState()`, which does not load the page again while one of them is being typed.
 - **How many items a page with Load more shows** is in the state of the browser for that address, like the text of a Search bar. The page asks the API for one more than `loadedCount()`, and that one only says if there are more.
 - **A page that loads again for each day has `hasDay` in `app.js`.** The Date picker is then between the Title and the Tabs, where it stays, and the page receives the day. In the content, a date that is being typed would be lost.
-- The link of the home icon, in the Side bar, is `../`, so on the development PC it only reloads the page.
+- The link of the home icon, in the Main menu, is `../`, so on the development PC it only reloads the page.
 
 ## Changes
 

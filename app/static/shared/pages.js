@@ -4,11 +4,9 @@ import { createButton, createPageMessage, createTitle, element } from "./dom.js"
 import { today } from "./format.js";
 import {
   createMainMenu,
-  createSideBar,
   createTabs,
   createTitleBar,
   keepAtTop,
-  showCurrentPage,
 } from "./page.js";
 
 const content = document.getElementById("content");
@@ -17,7 +15,7 @@ const allPages = new Map(); // by their name in the address, which is "" for the
 const datePicker = createDatePicker(moveToDay, typeDay);
 const titlePlace = element("div");
 const tabsPlace = element("div");
-let sideBar; // from startPages()
+let mainMenu; // from startPages(), if there is more than one page
 let isDayTyped = false; // whether the field of the day changed the address since the page was opened
 let latestPage = 0;
 let latestChange = 0;
@@ -25,16 +23,16 @@ let latestDay; // when the page was loaded
 
 /**
  * Show the pages of a project. `mainTitle` is its name, which opens the page `main`. `pages` are the
- * ones in the Side bar, and `others` the ones that only open from another page, such as the one of an
+ * ones in the Main menu, and `others` the ones that only open from another page, such as the one of an
  * item. Without `pages`, there is no Main menu.
  *
  * Each page is { name, title, note, show, action, tabs, hasDay }:
  *
  * - `name` is in the address after "#", such as "#entries", so the page survives a reload. The main
  *   page has none.
- * - `title` is its Title, and its text in the Side bar. The ones of `pages` always have it. The main
- *   page is only in the Side bar if it has one.
- * - `note` is a less important text below it, only in the Side bar. It can say what the page has.
+ * - `title` is its Title, and its text in the Main menu. The ones of `pages` always have it. The main
+ *   page is only in the Main menu if it has one.
+ * - `note` is a less important text below it, only in the Main menu. It can say what the page has.
  *   Without it, a page with tabs has their names there.
  * - `show` returns what the page shows. It receives a function that loads the page again, for after
  *   a change, and what the address has after the name, such as the id in "#entries/12", or "".
@@ -55,16 +53,18 @@ export function startPages({ mainTitle, main, pages = [], others = [] }) {
     }
     allPages.set(page.name, page);
   }
-  const inSideBar = main.title ? [mainPage, ...pages] : pages;
-  sideBar = createSideBar(
-    mainTitle,
-    inSideBar.map(({ name, title, note, tabs = [] }) => ({
-      name,
-      title,
-      note: note ?? tabs.map(({ text }) => text).join(", "),
-    })),
-  );
-  const titleBar = createTitleBar(mainTitle, pages.length ? createMainMenu(sideBar) : undefined);
+  if (pages.length) {
+    const inMenu = main.title ? [mainPage, ...pages] : pages;
+    mainMenu = createMainMenu(
+      mainTitle,
+      inMenu.map(({ name, title, note, tabs = [] }) => ({
+        name,
+        title,
+        note: note ?? tabs.map(({ text }) => text).join(", "),
+      })),
+    );
+  }
+  const titleBar = createTitleBar(mainTitle, mainMenu?.button);
   content.before(keepAtTop(titleBar, titlePlace), datePicker.node, tabsPlace);
   addEventListener("hashchange", changePage);
   document.addEventListener("visibilitychange", openPageOfToday);
@@ -117,7 +117,7 @@ function typeDay(day) {
 /** What is above the content: the Title, the Date picker and the Tabs, always in this order. */
 function showTop({ page, tab, value }) {
   const { title, action, tabs, hasDay } = page;
-  showCurrentPage(sideBar, page.name);
+  mainMenu?.setCurrent(page.name);
   if (title) titlePlace.replaceChildren(createTitle(title, action?.(openPage, value)));
   titlePlace.inert = !title; // until the page is loaded, it is the one of the page before
   datePicker.node.hidden = !hasDay;

@@ -24,38 +24,31 @@ The parts that a page is made of: their names, what each one is for, how it beha
 
 The Main title, which is the name of the project and opens the main page, with the Main menu at its right. It goes out of the screen when the page scrolls down, and comes back as soon as it scrolls up, also far from its start. `startPages()` makes it, with `createTitleBar()`.
 
-A project with only one page has no Main menu, and has the home icon of the Side bar in its place.
+A project with only one page has no Main menu, and has its home icon in its place.
 
 ### Main menu
 
-The button that opens the Side bar. It looks the same while it is open. `startPages()` makes it, with `createMainMenu()`.
+To go from one page to another. Its button opens a dialog with the Main title, the home icon, which goes back to the home page of the server, and below them all the pages, one below the other. `startPages()` makes it, with `createMainMenu()`.
 
-### Side bar
-
-To go from one page to another. It has the Main title with the home icon at its right, which goes back to the home page of the server, and below them all the pages, one below the other, more to the right than the Main title. `startPages()` makes it, with `createSideBar()`.
-
-- It is at the left, from the top of the screen to the bottom, and works like a Dialog: it has its colors, and the page behind is dark and cannot be used. A tap outside closes it.
+- It opens below its button and ends where its icon does, like the list of a Dropdown, and it is only as large as its texts need. Without room below, it opens above.
+- It works like a Dialog: it has its colors, and the page behind is dark and cannot be used. A tap outside closes it. The button looks the same while it is open.
 - Each page can have a note below its name, such as a short description. A page with Tabs has their names there, unless it has a note of its own.
 - The Main title and the home icon stay in place when there are many pages and they scroll.
-- The page that is open has its name in bold, and its note in the color of the text. The main page is there only if it has a Title.
+- The names are bold, so they are not like their notes. The page that is open has the fill of a button. The main page is there only if it has a Title.
 
-A page that only opens from another one, such as the details of an item, is not in the Side bar.
+A page that only opens from another one, such as the details of an item, is not in the Main menu.
 
 ### Title
 
 The name of the page, below the Title bar. It can have the main button of the page at its right, such as the "+" to add something. **It stays at the top of the screen when the rest scrolls**, like a Tool bar at the bottom. `startPages()` makes it, with `createTitle()`.
 
-**Every page of the Side bar has one**, or `startPages()` fails. The main page can be without it, but then it has no main button and no Tabs. A page that opens from another one makes its own if its name is in the data, such as the one of an item. It is the first thing in what the page returns, and `startPages()` puts it in the same place.
+**Every page of the Main menu has one**, or `startPages()` fails. The main page can be without it, but then it has no main button and no Tabs. A page that opens from another one makes its own if its name is in the data, such as the one of an item. It is the first thing in what the page returns, and `startPages()` puts it in the same place.
 
 ### Tabs
 
 The parts of a page, when it has too much for one. **They are always below its Title**, never above it, and never go to another page. The first one opens with the page. The ones that do not fit are reached with a swipe. `startPages()` makes them, with `createTabs()`.
 
 They have no button. The main button of the page goes in its Title.
-
-### Date picker
-
-For a page that shows a day. It has the previous day, the date and the next day, and goes below the Title. `createDatePicker()` makes it. If the page loads again for each day, `startPages()` makes it.
 
 ### Section
 
@@ -161,6 +154,13 @@ The browser shows at the field what is not valid, and the API also has to refuse
 A date, with its label above. `createDateField()` makes it, and `createDateInput()` makes one without a label. A browser writes the date of an input in its own format, so these show it as text.
 
 **To choose any period**, a page has two of them side by side, in a `pair`, above what they change: "From" and "To". Only what is below them loads again, or else a date that is being typed would be lost. They also go in the [address](../technical/page.md#addresses).
+
+### Date picker
+
+To go from one day to another, in a page or in a Section that shows a day. It has the previous day, the date and the next day. `createDatePicker()` makes it.
+
+- **If all of the page is about that day**, it goes below the Title, and `startPages()` makes it, with [`hasDay`](../technical/page.md#addresses).
+- **If only a Section is**, it goes below its name. Only what is below it loads again, or else a date that is being typed would be lost.
 
 ### Dropdown
 
