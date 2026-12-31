@@ -187,7 +187,7 @@ function createDialogSample({ title, note, content, buttons = () => [], save, lo
     });
     if (loaded) return showDialog(title, build, note);
   };
-  return createButton("Open", () => openFromPage(open, nothing), "open");
+  return createButton("Open", () => openFromPage(open, nothing));
 }
 
 const createDeleteButton = (send) =>
@@ -216,6 +216,7 @@ const COLORS = [
   ["--problem", "Errors"],
   ["--shadow", "Around a menu that is open"],
   ["--backdrop", "Over the page, behind a dialog"],
+  ["--dimmed", "The page behind a dialog, for the bars of Safari"],
 ];
 
 const ICONS = [

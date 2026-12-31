@@ -16,6 +16,7 @@
   --problem: light-dark(#b3261e, #ff8a80);
   --shadow: rgb(53 51 50 / 0.3);
   --backdrop: rgb(0 0 0 / 0.6);
+  --dimmed: light-dark(#5d5b58, #151414); /* --bg behind --backdrop */
 }
 
 * {
@@ -36,7 +37,7 @@ html {
 
 html:has(dialog[open]) {
   overflow: hidden;
-  scroll-padding: 0 !important; /* or else what gets the focus in the Side bar moves the page */
+  scroll-padding: 0 !important; /* or else what gets the focus could move the page */
 }
 
 /*
@@ -285,8 +286,7 @@ button.main:enabled {
   background: none;
 }
 
-/* The button that opened the Side bar or a menu, while it is open */
-.main-menu[aria-expanded="true"],
+/* The button that opened a menu, while it is open */
 .front > [aria-expanded="true"] {
   background: var(--accent-soft);
 }
@@ -770,6 +770,26 @@ dialog::backdrop {
   background: var(--backdrop);
 }
 
+/*
+ * Safari paints a single color behind the clock of an iPhone, and another one behind its own bar. It
+ * reads them from what is `fixed` at the top and at the bottom, and for a dialog it keeps the ones of
+ * the page, which are not dark. So openDialog() adds these two, which only have the color: they paint
+ * nothing, because they have no text. With 10 px or less, Safari ignores them.
+ */
+.screen-edge {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 12px;
+  background: var(--dimmed);
+  background-clip: text;
+  pointer-events: none;
+}
+
+.screen-edge:last-child {
+  inset: auto 0 0;
+}
+
 /* It has the focus when it opens, and that is not something to show. */
 dialog:focus-visible {
   outline: none;
@@ -1069,19 +1089,10 @@ dialog > .tool-bar {
   font-weight: 600;
 }
 
-/*
- * To go to another page: a dialog that covers the screen, with the bar at its left. It is part of the
- * page, from where the screen starts, because Safari paints the page behind its own bar, at the bottom
- * of a phone. Something `fixed` is cut there, or its color fills all of that space. So it is higher
- * than the screen, with 100 px for what is behind that bar.
- */
+/* To go to another page: a dialog that covers the screen, with the bar at its left */
 .side-bar {
-  --unseen: calc(100lvh - 100dvh + 100px);
-
-  position: absolute;
-  inset: 0 auto auto 0;
   width: 100%;
-  height: calc(100dvh + var(--unseen));
+  height: 100dvh;
   max-height: none;
   margin: 0;
   padding: 0;
@@ -1096,23 +1107,25 @@ dialog > .tool-bar {
   background: none;
 }
 
-.side-bar > div {
+.side-bar > :first-child {
   display: flex;
   flex-direction: column;
-  width: 280px;
+  width: min(320px, 100% - 44px); /* what is left closes it with a tap */
   height: 100%;
   background: var(--bg);
   overflow-wrap: anywhere;
 }
 
-/* It is where the Title bar of the page is, and stays there when the rest scrolls. */
+/* It is where the Title bar of the page is, and stays there. Its line is like the one of a tab. */
 .side-bar header {
   display: flex;
   flex: none;
   align-items: center;
   gap: 16px;
   min-height: 76px;
-  padding: 20px 24px 12px;
+  margin: 0 24px;
+  padding: 20px 0 10px;
+  border-bottom: 2px solid var(--text);
 }
 
 .side-bar h1 {
@@ -1120,24 +1133,22 @@ dialog > .tool-bar {
   min-width: 0;
 }
 
-/* At its end, the last page is above what is not seen. */
 .side-bar nav {
   display: grid;
   flex: 1;
   align-content: start;
   gap: 4px;
   min-height: 0;
-  padding: 0 12px calc(var(--unseen) + 12px);
+  padding: 8px 12px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  scroll-padding-bottom: calc(var(--unseen) + 12px);
 }
 
 .side-bar nav > a {
   display: grid;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 28px; /* 16 px after the Main title */
   border-radius: 12px;
   color: var(--text);
   text-decoration: none;

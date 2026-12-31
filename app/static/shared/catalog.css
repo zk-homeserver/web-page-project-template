@@ -61,12 +61,6 @@ body.both > :not(.frames) {
   gap: 16px;
 }
 
-/* The button of a dialog */
-.open {
-  display: block;
-  margin: 0 auto;
-}
-
 .icon-name {
   display: flex;
   align-items: center;

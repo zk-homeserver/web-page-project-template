@@ -25,7 +25,6 @@ export const createTitleBar = (mainTitle, mainMenu = createHomeLink()) =>
 /** The button that opens the Side bar, which `createSideBar()` makes. */
 export function createMainMenu(sideBar) {
   const open = () => {
-    sideBar.style.top = `${scrollY}px`; // it is part of the page, which does not scroll while it is open
     openDialog(sideBar);
     button.setAttribute("aria-expanded", "true");
   };
