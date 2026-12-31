@@ -32,7 +32,7 @@ The button that opens the Side bar. It looks the same while it is open. `startPa
 
 ### Side bar
 
-To go from one page to another. It has the Main title with the home icon at its right, which goes back to the home page of the server, and a line below them. Then it has all the pages, one below the other, more to the right than the Main title. `startPages()` makes it, with `createSideBar()`.
+To go from one page to another. It has the Main title with the home icon at its right, which goes back to the home page of the server, and below them all the pages, one below the other, more to the right than the Main title. `startPages()` makes it, with `createSideBar()`.
 
 - It is at the left, from the top of the screen to the bottom, and works like a Dialog: it has its colors, and the page behind is dark and cannot be used. A tap outside closes it.
 - Each page can have a note below its name, such as a short description. A page with Tabs has their names there, unless it has a note of its own.
@@ -179,7 +179,7 @@ They are in `app/static/shared/icons/`, and the ones that only one project has i
 
 **The owner of the project provides them**, so ask for one that is missing. The only one that was made here is `checkbox_toggled`, from the outline of `checkbox`. [`page.md`](../technical/page.md#icons) says how to add one.
 
-The icon of the page is `app/static/favicon.svg`, in a single color and with a transparent background.
+The icon of the page is `app/static/favicon.svg`, in a single color and with a transparent background. Unlike the others, it is shown with its own color, in the tab of the browser, so its `fill` is `#857b72`, which is seen in a light tab and in a dark one. A dark color such as `#313131` is not seen in a dark tab.
 
 ## Without a function
 
