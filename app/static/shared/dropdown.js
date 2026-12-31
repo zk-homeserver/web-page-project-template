@@ -8,7 +8,7 @@ let dropdowns = 0;
  * `short`, which the button shows instead of `text`: "bar", and "bar (45 g)" in the list. The chosen
  * value is in `value` of the button that it returns, and `onChange` receives it when it changes.
  *
- * The focus stays in the button.
+ * The focus stays in the button. Without options, it is disabled.
  */
 export function createDropdown(label, options, value, onChange) {
   const text = element("span");
@@ -18,6 +18,7 @@ export function createDropdown(label, options, value, onChange) {
   let active = null; // the option where the keyboard is
 
   button.type = "button";
+  button.disabled = !options.length;
   button.value = value;
   list.id = `dropdown-${++dropdowns}`;
   list.append(...items);

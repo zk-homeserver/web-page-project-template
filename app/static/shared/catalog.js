@@ -123,8 +123,10 @@ function showNames() {
 /** The components of a section. `value` is the one of the address, if it has one. */
 function showComponents(components, value) {
   const nodes = components.map(createComponent);
-  // After the page is shown, which goes to its top
-  setTimeout(() => nodes.find(({ id }) => id === value)?.scrollIntoView());
+  // After the page is shown, which goes to its top, and page.js knows how much the Title takes
+  requestAnimationFrame(() =>
+    setTimeout(() => nodes.find(({ id }) => id === value)?.scrollIntoView()),
+  );
   return element("div", "", ...nodes);
 }
 

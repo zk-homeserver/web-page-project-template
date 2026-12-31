@@ -13,7 +13,7 @@ The parts that a page is made of: their names, what each one is for, how it beha
 - **A phone comes first.** Everything has to work at 375 px wide, with buttons of about 44 px, and text of at least 16 px in the inputs, because an iPhone zooms in otherwise.
 - **A computer shows the same page**, as wide as a large phone, and in the middle of the window.
 - **Light and dark mode** follow the device or browser. There is no button to change it, except in the catalog.
-- **Every date** is shown like `Dec 5, 2026`, without the day of the week.
+- **Every date** is shown like `Dec 5, 2026`, without the day of the week. Only the scale of a [chart](#charts) has shorter ones.
 - **An unknown value is never zero.** It is "–" in a text, and blank in a field.
 - **Deleting always asks first**, with the `confirm()` of the browser.
 - **A long text continues in the next line**, and is not cut. Only the chosen option of a Dropdown is.
@@ -81,6 +81,7 @@ One or two important values, side by side, each with a label above and maybe a n
 
 - **A Card has always the same width**, so one alone does not take the whole row. It can be at the left, in the center or at the right.
 - **There are two together at most.** For three or more, use it several times, one below the other, with one or two in each.
+- A value fits in one line up to about `$1,234,567`. A longer one goes in a List.
 
 ### List
 
@@ -97,11 +98,45 @@ Items one below the other, for what a page has several of, and also for only one
 
 For a List with groups that have a name, use a Section for each group, with its own List.
 
+### Load more
+
+The button below a long List to read, such as a history, which starts with its 50 newest items. Each tap shows 50 more, and they are still there after a change, a reload or the back button. It is there only while there are more. `createLoadMore()` makes it, and `loadedCount()` says how many items to ask for.
+
+A List with a Search bar does not have it, because it has to load all of its items to find one.
+
 ### Search bar
 
 A filter for the items of a List: only the ones with its text stay, while it is typed. At its right it has an "x" of its own, only while it has text, which deletes the text and keeps the focus. `createSearchBar()` makes it. It goes in a `filters` row above the List. It can have a normal button at its right, such as a "+", which is in the same place as the one of a Section.
 
-A List with a Search bar is made by `createSearchList()`. The text is still there after a change, a reload or the back button. Its items can be in several groups with a name, and then each group is a Section with its own List. One without results is not shown.
+A List with a Search bar is made by `createSearchList()`. In a page, it needs `isPage`, so that the text is still there after a change, a reload or the back button. In a Dialog, it starts empty each time. Its items can be in several groups with a name, and then each group is a Section with its own List. One without results is not shown.
+
+## Charts
+
+There is no component for them, because each one shows something different. A project makes its own, as [a new component](#a-new-component), and all of them look and work like this. [`sizes.md`](./sizes.md#parts) has their sizes.
+
+**What it shows**
+
+- One thing, in one chart. A line is for what changes with time, and bars are to compare amounts. The most important values are also in Cards, above it.
+- **An unknown value is a gap**, and never zero. The line does not cross a long one.
+- **A small change does not look large:** the scale has a smallest range, such as 3 kg, and the one of bars always starts at zero. It has round numbers, and six lines at most.
+- The dates of its scale are like "Dec 5" in a short period, and like "Dec 2026" in a long one, with only the ones that fit.
+- To change the period, it has what a [Dropdown](#dropdown) or two [Date fields](#date-field) say, above the Cards.
+- Without data, there is a Page message in its place.
+
+**How it looks**
+
+- It is in a surface like the one of a Card, and as wide as the page.
+- The line, its points and the bars are `--accent`, and a range around a line is the same color with 25% of its opacity. The lines of the scale are `--border`, and its texts are `--muted`.
+- It has no title inside, no legend and no animation. If it needs a name, it is a Section.
+- With several lines that have to be told apart, each one needs [a color of the project](./colors.md). Before that, consider a Dropdown to choose which one is shown.
+
+**How it is used**
+
+- A touch at any height shows the nearest value: a thin vertical line in `--muted`, a larger point in `--text`, and above the chart a small box like a menu, with the date in `--muted` and the value in bold. It stays after lifting the finger, until a tap out of the chart. On a computer, it follows the pointer.
+- A finger that moves to the side reads the values, and up or down it scrolls the page.
+- It has a label for a screen reader, and its values can also be read in a List, below it or in another of the Tabs.
+
+It is made with SVG, or only with HTML and CSS for bars, and without a library. It is drawn again when its width changes.
 
 ## Forms and dialog
 
@@ -125,9 +160,13 @@ The browser shows at the field what is not valid, and the API also has to refuse
 
 A date, with its label above. `createDateField()` makes it, and `createDateInput()` makes one without a label. A browser writes the date of an input in its own format, so these show it as text.
 
+**To choose any period**, a page has two of them side by side, in a `pair`, above what they change: "From" and "To". Only what is below them loads again, or else a date that is being typed would be lost. They also go in the [address](../technical/page.md#addresses).
+
 ### Dropdown
 
-One option of many, or of a few when there is little room. `createDropdown()` makes it, and never a `<select>`, which each browser shows in its own way.
+One option of many, or of a few when there is little room. `createDropdown()` makes it, and never a `<select>`, which each browser shows in its own way. Without options, it is disabled.
+
+**To choose one of a few periods**, such as "Last 30 days", a page has one in a `filters` row, above what it changes. The period goes in the [address](../technical/page.md#addresses), so it is still there after a reload.
 
 ### Cycle button
 

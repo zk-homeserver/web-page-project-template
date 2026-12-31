@@ -15,6 +15,7 @@ What the server needs only in one project, such as what to do with an error of t
 
 - Endpoints are under `/api/`, with one per page or section. Every value from a request is a query parameter (`%(name)s`), never text inside the SQL.
 - The message of an `HTTPException` is shown in the page, so write it for the user.
+- What grows without end, such as a history, has a `limit` that the page sends, with the newest first. [Load more](../styles/components.md#load-more) asks for more.
 - What a form does not accept, such as a number outside of its limits or an empty name, the API also has to refuse.
 
 ## Database

@@ -20,6 +20,7 @@ const tabsPlace = element("div");
 let sideBar; // from startPages()
 let isDayTyped = false; // whether the field of the day changed the address since the page was opened
 let latestPage = 0;
+let latestChange = 0;
 let latestDay; // when the page was loaded
 
 /**
@@ -118,6 +119,7 @@ function showTop({ page, tab, value }) {
   const { title, action, tabs, hasDay } = page;
   showCurrentPage(sideBar, page.name);
   if (title) titlePlace.replaceChildren(createTitle(title, action?.(openPage, value)));
+  titlePlace.inert = !title; // until the page is loaded, it is the one of the page before
   datePicker.node.hidden = !hasDay;
   const hadFocus = tabsPlace.contains(document.activeElement);
   tabsPlace.replaceChildren(tab ? createPageTabs() : "");
@@ -161,7 +163,7 @@ async function loadPage() {
     const retry = createButton("Try again", openPage);
     content.replaceChildren(createPageMessage("error", error.message, retry));
   } finally {
-    if (load === latestPage) content.inert = false;
+    if (load === latestPage) content.inert = titlePlace.inert = false;
   }
 }
 
@@ -169,8 +171,9 @@ async function loadPage() {
 async function changePage() {
   forgetDialog();
   document.querySelectorAll("dialog").forEach((dialog) => dialog.close());
+  const change = ++latestChange;
   await openPage();
-  scrollTo(0, 0);
+  if (change === latestChange) scrollTo(0, 0); // a slow page can end after another one was opened
 }
 
 /** The page can stay open until the next day. */

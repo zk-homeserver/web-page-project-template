@@ -11,7 +11,7 @@ Only use another size when this one is not possible, such as when a text does no
 | Main title | 22 px, bold |
 | Title | 20 px, bold |
 | Section, and the title of a Dialog | 18 px, bold |
-| Text, also in a control | 16 px |
+| Text, also in a control | 16 px. The title of an item of a List is bold when the items are apart |
 | Note, label, unit, and the name of a Field group | 14 px |
 | Value of a Card | 24 px, with a weight of 600. It is the only one |
 
@@ -34,6 +34,7 @@ Only use another size when this one is not possible, such as when a text does no
 | Form | 14 px between the fields, also side by side, and 4 px between a label and its field |
 | Long text to type | 10 px above and below, and 12 px at the sides |
 | Field group | 10 px above and below its name, and 4 px between its arrow and its text |
+| Between two parts, without a Section | 16 px, such as between Cards and a List. What a page or a Dialog has directly inside gets it by itself, also a component of the project. What has a space of its own in this table keeps it |
 | Card | Always as wide as one of two in a row, with 8 px between them, also with the ones below. The text has 14 px above and below, and 16 px at the sides |
 | Item of a List | At least 56 px high, with 8 px between them. Its text has 7 px above and below, and 16 px at the sides |
 | Item of a grouped List | At least 44 px high. Its text has 8 px above and below, and 16 px at the sides. Between the items, 1 px of `--border`. The surface has no space of its own |
@@ -45,6 +46,8 @@ Only use another size when this one is not possible, such as when a text does no
 | Cycle button | As wide as its widest option, or as its Field |
 | Week planner | 4 px between the days |
 | Note below a list | 8 px above |
+| Load more | 16 px above, and in the center |
+| [Chart](./components.md#charts) | 240 px high, with the space of a Card around it. A line is 2 px, or 1 px if each value has less than 2 px. A point is 10 px, with 2 px of `--surface` around it, and the one that is touched 12 px. The box with its value has 6 px above and below, and 12 px at the sides |
 | Tool bar | 8 px above and 12 px below, with 4 px more between it and the content, so it takes 68 px. In a Dialog, 16 px below, so 72 px |
 | Dialog | 12 px from the edges of the screen, and always as wide as that leaves, which is 416 px at most. **Everything is 16 px from its four sides**: the title, the fields, the buttons of the Tool bar, and the icon of the "X", whose button ends 6 px from them. Its title has 9 px above and below, to be level with the "X", so both take 58 px |
 | Round corners | 12 px for all: controls, cards, the items of a List, dialogs and menus. Only the Side bar has none |

@@ -9,7 +9,7 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
 | `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title with its main button, the Date picker that stays, and the Tabs. The Title bar and the Title are together in what stays at the top, which is what `keepAtTop()` does |
-| `list.js`               | List, and a List with a Search bar. It uses `sortable.js` to move the items, and `swipe.js` to delete one |
+| `list.js`               | List, a List with a Search bar, and Load more. It uses `sortable.js` to move the items, and `swipe.js` to delete one |
 | `dropdown.js`           | Dropdown |
 | `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an item |
 | `day.js`                | Date picker, and the address of a page with a day |
@@ -45,6 +45,8 @@ The ones of the project are in `app/static/`, next to that folder:
 - The Main title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works. An address that does not exist opens the main page.
 - A tab has its name after the one of its page, such as `#entries/week`. Without it, the first one opens.
 - An address can have something more after a "/", such as an id or a day, and the page receives it. `dayAddress()` makes the one of a day, and `addressDay()` reads it.
+- **A period that is chosen in a Dropdown** goes there too, such as `#entries/90`. Its `onChange` changes `location.hash`, and the page receives it. Two dates go there as `#entries/2026-12-05..2026-12-31`, with `history.replaceState()`, which does not load the page again while one of them is being typed.
+- **How many items a page with Load more shows** is in the state of the browser for that address, like the text of a Search bar. The page asks the API for one more than `loadedCount()`, and that one only says if there are more.
 - **A page that loads again for each day has `hasDay` in `app.js`.** The Date picker is then between the Title and the Tabs, where it stays, and the page receives the day. In the content, a date that is being typed would be lost.
 - The link of the home icon, in the Side bar, is `../`, so on the development PC it only reloads the page.
 

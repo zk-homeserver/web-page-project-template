@@ -12,7 +12,7 @@ There is one exception: [a new component](./components.md#a-new-component) of a 
 | `--accent`, `--accent-hover` | The main button, what is checked or on, a swipe that is about to delete, and focus rings |
 | `--on-accent` | All text and icons on a fill of `--accent` or `--accent-hover` |
 | `--accent-soft` | Normal buttons, what is under the pointer, and the button that opened a menu. Text on it is `--text` |
-| `--accent-text` | Links, always underlined, and text-only buttons |
+| `--accent-text` | Links, always underlined |
 | `--problem` | Only errors. A value outside of its limits is not one, and neither is the button to delete, which has the color of any other |
 | `--shadow` | Around a menu that is open |
 | `--backdrop` | Over the page, behind a Dialog or the Side bar |
@@ -31,5 +31,5 @@ There is one exception: [a new component](./components.md#a-new-component) of a 
 - What cannot be used while something loads or is saved has half of its opacity.
 - A disabled input, Date field, Dropdown or Cycle button has no fill, and its text is `--muted`.
 - A Checkbox has no fill. Its icon is `--accent` when it is on, and `--muted` when it is off.
-- A disabled button has no fill, because a gray one would look like the main button.
+- A disabled button has no fill, because a gray one would look like the main button. An icon button, a Checkbox, a Toggle button or a Week planner has half of its opacity, and what is on in it is still seen.
 - The colors under the pointer go inside `@media (hover: hover)`, because on a phone a button would keep them after a tap.

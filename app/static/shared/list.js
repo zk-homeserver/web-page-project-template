@@ -1,4 +1,5 @@
 import {
+  createButton,
   createIconButton,
   createPageMessage,
   createSearchBar,
@@ -15,6 +16,8 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 
 /** The title of an item as a text, because it can be an element */
 const nameOf = ({ title }) => title.textContent ?? title;
+
+const isKnown = (text) => text != null && text !== ""; // a value can be the number 0
 
 /**
  * A List. Each item is an object, where all but its `title` is optional:
@@ -39,7 +42,7 @@ const nameOf = ({ title }) => title.textContent ?? title;
 export function createList(items, { isGrouped = false, onMove, empty = "There is nothing yet." } = {}) {
   if (!items.length) return createPageMessage("empty", empty);
   const isEdited = onMove || items.some(({ check, actions }) => check || actions?.length);
-  if (isEdited && items.some(({ value, valueNote }) => value || valueNote)) {
+  if (isEdited && items.some(({ value, valueNote }) => isKnown(value) || valueNote)) {
     throw new Error("The items of a List that is being edited have no value.");
   }
   const rows = items.map((item) => createItem(item, Boolean(onMove)));
@@ -55,7 +58,7 @@ function createItem(item, isSortable) {
     onOpen ? "button" : "div",
     "texts",
     element("span", "", title),
-    value && element("span", "value", value),
+    isKnown(value) ? element("span", "value", value) : null,
     note && element("span", "note", note),
     valueNote && element("span", "note value", valueNote),
   );
@@ -116,12 +119,16 @@ function createActionsButton(name, actions) {
  * A List with a Search bar above it, which only leaves the items with its text in their title or their
  * note. `kind` is what it has, such as "item". Its `show` receives all the items, as `createList()` has
  * them, once they are loaded. `action` is a button at the right of the search, such as a "+". Items with
- * the same `section`, which is a name, are together in a List of their own, below that name.
+ * the same `section`, which is a name, are together in a List of their own, below that name. `empty` is
+ * the text when there are no items.
  *
- * With `isPage`, the browser keeps the search with the address of the page, so it is still there
- * after a change, a reload or the back button.
+ * With `isPage`, which is for a page and not for a dialog, the browser keeps the search with the address
+ * of the page. So it is still there after a change, a reload or the back button.
  */
-export function createSearchList(kind, { isGrouped = false, isPage = false, action } = {}) {
+export function createSearchList(
+  kind,
+  { isGrouped = false, isPage = false, action, empty = `There are no ${kind}s yet.` } = {},
+) {
   const result = element("div");
   let search = (isPage && history.state?.search) || "";
   let items = null; // until they are loaded
@@ -129,8 +136,8 @@ export function createSearchList(kind, { isGrouped = false, isPage = false, acti
   function show(newItems) {
     items = newItems;
     const found = items.filter((item) => matches(search, `${nameOf(item)} ${item.note ?? ""}`));
-    const empty = items.length ? `There is no ${kind} with this name.` : `There are no ${kind}s yet.`;
-    if (!found.length) return result.replaceChildren(createList(found, { empty }));
+    const noneText = items.length ? `There is no ${kind} with this name.` : empty;
+    if (!found.length) return result.replaceChildren(createList(found, { empty: noneText }));
     const sections = Map.groupBy(found, ({ section }) => section);
     result.replaceChildren(
       ...[...sections].flatMap(([name, group]) => [
@@ -148,4 +155,27 @@ export function createSearchList(kind, { isGrouped = false, isPage = false, acti
 
   const filters = element("div", "filters", createSearchBar("Search", onSearch, search), action);
   return { node: element("div", "", filters, result), show };
+}
+
+const PAGE_SIZE = 50;
+
+/**
+ * How many items a page with a long List has to show, such as a history. It starts with 50, and "Load
+ * more" adds 50 each time. The browser keeps it with the address of the page, so they are still there
+ * after a change, a reload or the back button.
+ */
+export const loadedCount = () => history.state?.count ?? PAGE_SIZE;
+
+/**
+ * The button below a long List, which loads the page again with more items. Use it only when there are
+ * more, so ask the API for one more than `loadedCount()`, and do not show that one.
+ */
+export function createLoadMore(reload) {
+  const load = () => {
+    button.disabled = true; // a second tap would add more
+    history.replaceState({ ...history.state, count: loadedCount() + PAGE_SIZE }, "");
+    reload();
+  };
+  const button = createButton("Load more", load, "load-more");
+  return button;
 }
