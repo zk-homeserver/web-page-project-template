@@ -438,6 +438,9 @@ function stopScroll(event) {
 export function openDialog(dialog) {
   dialog.addEventListener("touchstart", holdPage, { passive: true });
   dialog.addEventListener("touchmove", stopScroll, { passive: false });
+  if (!dialog.querySelector(".screen-edge")) {
+    dialog.append(element("div", "screen-edge"), element("div", "screen-edge"));
+  }
   document.body.append(dialog);
   dialog.tabIndex = -1;
   dialog.showModal();

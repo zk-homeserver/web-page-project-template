@@ -28,11 +28,11 @@ A project with only one page has no Main menu, and has the home icon of the Side
 
 ### Main menu
 
-The button that opens the Side bar. While it is open, the button looks like it does under the pointer. `startPages()` makes it, with `createMainMenu()`.
+The button that opens the Side bar. It looks the same while it is open. `startPages()` makes it, with `createMainMenu()`.
 
 ### Side bar
 
-To go from one page to another. It has the Main title with the home icon at its right, which goes back to the home page of the server, and below them all the pages, one below the other. `startPages()` makes it, with `createSideBar()`.
+To go from one page to another. It has the Main title with the home icon at its right, which goes back to the home page of the server, and a line below them. Then it has all the pages, one below the other, more to the right than the Main title. `startPages()` makes it, with `createSideBar()`.
 
 - It is at the left, from the top of the screen to the bottom, and works like a Dialog: it has its colors, and the page behind is dark and cannot be used. A tap outside closes it.
 - Each page can have a note below its name, such as a short description. A page with Tabs has their names there, unless it has a note of its own.
