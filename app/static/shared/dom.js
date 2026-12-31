@@ -107,7 +107,8 @@ export function createToggleButton(name, label, isOn, onChange) {
 
 /**
  * The Title of a page, with its main button at the right, if it has one. pages.js makes the one of each
- * page. Only a page whose name is in the data, such as the one of an item, makes its own.
+ * page. Only a page whose name is in the data, such as the one of an item, makes its own, as the first
+ * thing in what it returns.
  */
 export const createTitle = (text, action) =>
   element("div", "title", element("h2", "", text), action);
@@ -137,22 +138,14 @@ export function createCards(cards, align = "left") {
   return node;
 }
 
-/**
- * The value is a text, such as `number(72.5, 1)`, which gives "–" when it is not known. `start` is what
- * goes at the left of all of it, such as `icon("info")`.
- */
-export const createCard = (label, value, note, start) =>
+/** The value is a text, such as `number(72.5, 1)`, which gives "–" when it is not known. */
+export const createCard = (label, value, note) =>
   element(
     "div",
     "card",
-    start,
-    element(
-      "div",
-      "",
-      element("div", "label", label),
-      element("div", "value", value),
-      note && element("div", "note", note),
-    ),
+    element("div", "label", label),
+    element("div", "value", value),
+    note && element("div", "note", note),
   );
 
 /**
@@ -408,11 +401,43 @@ export async function sendFromPage(change, problem, name) {
   }
 }
 
+/** Whether a finger on `node` scrolls it, or something around it, up to the dialog */
+function isScrollable(node, dialog) {
+  if (!dialog.contains(node)) return false;
+  const { scrollWidth, clientWidth, scrollHeight, clientHeight } = node;
+  const isLarger = scrollHeight > clientHeight || scrollWidth > clientWidth;
+  if (isLarger && (node.matches("input") || /auto|scroll/.test(getComputedStyle(node).overflow))) {
+    return true;
+  }
+  return node !== dialog && isScrollable(node.parentElement, dialog);
+}
+
+let isPageHeld = false; // while a finger is on something that does not scroll
+
+/**
+ * Keep the page behind a dialog where it is. For a computer, style.css is enough. Safari on an iPhone
+ * ignores it, and scrolls the page if there is nothing to scroll under the finger.
+ */
+function holdPage({ currentTarget: dialog, target, touches: [{ clientX: x, clientY: y }] }) {
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  const isOutside = target === dialog && (x < left || x > right || y < top || y > bottom);
+  // With the keyboard open, or after zooming in, a finger also moves what is seen of the dialog.
+  const { height, scale } = visualViewport;
+  const isPartSeen = scale > 1 || document.documentElement.clientHeight - height > 150;
+  isPageHeld = !isPartSeen && (isOutside || !isScrollable(target, dialog));
+}
+
+function stopScroll(event) {
+  if (isPageHeld && event.touches.length === 1 && event.cancelable) event.preventDefault();
+}
+
 /**
  * Open a dialog. The browser gives the focus to its first button, such as the "X", and a phone then
  * highlights it as if it was chosen. So the dialog has it, unless it has a field with `autofocus`.
  */
 export function openDialog(dialog) {
+  dialog.addEventListener("touchstart", holdPage, { passive: true });
+  dialog.addEventListener("touchmove", stopScroll, { passive: false });
   document.body.append(dialog);
   dialog.tabIndex = -1;
   dialog.showModal();

@@ -74,12 +74,16 @@ const PAGES = [
   { name: "3", title: "Page 3" },
 ];
 
-/** A Title bar, where the button opens a Side bar */
-function createSideBarSample(pages, mainTitle = "Main title") {
+/** The button that opens a Side bar, where the links go nowhere */
+function createMenuSample(pages = PAGES, mainTitle = "Main title") {
   const sideBar = createSideBar(mainTitle, pages);
   showCurrentPage(sideBar, "2");
-  return createTitleBar(mainTitle, createMainMenu(sideBar));
+  sideBar.addEventListener("click", (event) => event.preventDefault());
+  return createMainMenu(sideBar);
 }
+
+const createBarSample = (pages, mainTitle = "Main title") =>
+  createTitleBar(mainTitle, createMenuSample(pages, mainTitle));
 
 /** The same variants for the items that are apart, and for the ones that are together */
 function createListSamples(kind, isGrouped) {
@@ -183,7 +187,7 @@ function createDialogSample({ title, note, content, buttons = () => [], save, lo
     });
     if (loaded) return showDialog(title, build, note);
   };
-  return createButton("Open", () => openFromPage(open, nothing));
+  return createButton("Open", () => openFromPage(open, nothing), "open");
 }
 
 const createDeleteButton = (send) =>
@@ -226,7 +230,6 @@ const ICONS = [
   "edit",
   "favorite",
   "home",
-  "info",
   "menu",
   "swap",
 ];
@@ -245,11 +248,11 @@ export const SECTIONS = [
       {
         name: "Title bar",
         code: "createTitleBar",
-        use: "The Main title opens the main page, and the home icon goes to the home page of the server.",
+        use: "The Main title, which opens the main page, and the Main menu. It comes back after scrolling up.",
         scenarios: {
-          Normal: () => createTitleBar("Main title"),
-          "With a Main menu": () => createSideBarSample(PAGES),
-          "Long title": () => createSideBarSample(PAGES, LONG),
+          Normal: () => createBarSample(PAGES),
+          "Only one page, without a menu": () => createTitleBar("Main title"),
+          "Long title": () => createBarSample(PAGES, LONG),
         },
       },
       {
@@ -257,30 +260,30 @@ export const SECTIONS = [
         code: "createMainMenu",
         use: "The button that opens the Side bar, to go to another page.",
         scenarios: {
-          "Tap to open it": () => createSamples(createMainMenu(createSideBar("Main title", PAGES))),
+          "Tap to open it": () => createSamples(createMenuSample()),
         },
       },
       {
         name: "Side bar",
         code: "createSideBar",
-        use: "The Main title and every page, with maybe a note below each one. A tap outside closes it.",
+        use: "Every page, with maybe a note below each one. Its home icon goes to the home page of the server.",
         scenarios: {
-          "Tap the menu to open it": () => createSideBarSample(PAGES),
+          "Tap the menu to open it": () => createBarSample(PAGES),
           "Many pages": () =>
-            createSideBarSample(
+            createBarSample(
               createOptions(20, "Page").map(({ value, text }) => ({
                 name: String(value),
                 title: text,
                 note: "Note",
               })),
             ),
-          "Long text": () => createSideBarSample([{ name: "1", title: LONG, note: LONG }], LONG),
+          "Long text": () => createBarSample([{ name: "2", title: LONG, note: LONG }], LONG),
         },
       },
       {
         name: "Title",
         code: "createTitle",
-        use: "The name of the page. It can have the main button of the page at its right.",
+        use: "The name of the page, always at the top. It can have the main button of the page at its right.",
         scenarios: {
           Normal: () => createTitle("Title"),
           "With a main button": () => createTitle("Title", createMainButton()),
@@ -389,11 +392,6 @@ export const SECTIONS = [
           One: () => createCards([createCard("Label", "12.5", "Note")]),
           Two: () =>
             createCards([createCard("Label", "12.5", "Note"), createCard("Label", "12.5", "Note")]),
-          "With an icon": () =>
-            createCards([
-              createCard("Label", "12.5", "Note", icon("info")),
-              createCard("Label", "12.5", "Note"),
-            ]),
           "Unknown value": () => createCards([createCard("Label", number(null), "Note")]),
         },
       },
@@ -428,6 +426,12 @@ export const SECTIONS = [
         scenarios: {
           "With a list and a button": () => createSearchSample(),
           "No results": () => createSearchSample("Other"),
+          "With sections": () => {
+            const list = createSearchList("item", { isGrouped: true });
+            const titles = ["Title 1", "Title 2", "Title 3"];
+            list.show(titles.map((title, index) => ({ title, section: `Section ${index < 2 ? 1 : 2}` })));
+            return list.node;
+          },
           Alone: () => createSearchBar("Search", nothing),
           "With text": () => createSearchBar("Search", nothing, LONG),
         },

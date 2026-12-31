@@ -6,17 +6,21 @@ const createLink = (name, ...children) =>
 
 const createMainTitle = (text) => element("h1", "", createLink("", text));
 
-/**
- * The Main title, which opens the main page, and the home icon, which goes to the home page of the
- * server, one level above. `mainMenu` is what `createMainMenu()` returns, if there is one.
- */
-export function createTitleBar(mainTitle, mainMenu) {
+/** The home icon, which goes to the home page of the server, one level above. */
+function createHomeLink() {
   // The catalog has two pages side by side, each one in a frame.
   const home = Object.assign(element("a", "home", icon("home")), { href: "../", target: "_top" });
   home.setAttribute("aria-label", "Home");
   home.title = "Home";
-  return element("header", "title-bar", createMainTitle(mainTitle), mainMenu, home);
+  return home;
 }
+
+/**
+ * The Main title, which opens the main page, and the Main menu, which `createMainMenu()` returns.
+ * Without one, there is no Side bar, so the home icon is here.
+ */
+export const createTitleBar = (mainTitle, mainMenu = createHomeLink()) =>
+  element("header", "title-bar", createMainTitle(mainTitle), mainMenu);
 
 /** The button that opens the Side bar, which `createSideBar()` makes. */
 export function createMainMenu(sideBar) {
@@ -35,8 +39,8 @@ export function createMainMenu(sideBar) {
 }
 
 /**
- * The Main title with the icon of the page, and below it a link to each page, to go from one to another.
- * Each page is { name, title, note }, and `note` is a less important text, such as what the page has.
+ * The Main title with the home icon, and below it a link to each page, to go from one to another. Each
+ * page is { name, title, note }, and `note` is a less important text, such as what the page has.
  *
  * It is a dialog that covers the screen, and what is seen as the bar is inside of it.
  */
@@ -44,9 +48,7 @@ export function createSideBar(mainTitle, pages) {
   const links = pages.map(({ name, title, note }) =>
     createLink(name, element("span", "", title), note && element("span", "note", note)),
   );
-  const { href } = document.querySelector('link[rel="icon"]');
-  const favicon = Object.assign(element("img"), { src: href, alt: "" });
-  const top = element("header", "", createMainTitle(mainTitle), favicon);
+  const top = element("header", "", createMainTitle(mainTitle), createHomeLink());
   const bar = element("div", "", top, element("nav", "", ...links));
   const sideBar = element("dialog", "side-bar", bar);
   sideBar.setAttribute("aria-label", "Menu");
@@ -62,6 +64,38 @@ export function showCurrentPage(sideBar, name) {
     const isOpen = link.getAttribute("href") === `#${name}`;
     link.setAttribute("aria-current", isOpen ? "page" : "false");
   }
+}
+
+const TURN = 8; // pixels until it is a scroll to the other side, and not a finger that shakes
+
+/**
+ * What stays at the top when the rest scrolls: always `title`, which is the place of the Title, and the
+ * Title bar only after scrolling up. style.css has how it moves.
+ */
+export function keepAtTop(titleBar, title) {
+  const top = element("div", "page-top", titleBar, title);
+  let last = 0; // where the page was when it last moved more than that
+  addEventListener(
+    "scroll",
+    () => {
+      // An iPhone goes past both ends, and comes back.
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const place = Math.max(Math.min(scrollY, end), 0);
+      if (Math.abs(place - last) < TURN) return;
+      // While an item is moved to another place, the Title bar would cover it.
+      top.classList.toggle("whole", place < last && !document.querySelector(".dragging"));
+      last = place;
+    },
+    { passive: true },
+  );
+  // A long text takes more lines. What is scrolled into view is below all of it.
+  const measure = new ResizeObserver(() => {
+    top.style.setProperty("--title-bar", `${titleBar.offsetHeight}px`);
+    document.documentElement.style.scrollPaddingTop = `${top.offsetHeight}px`;
+  });
+  measure.observe(titleBar);
+  measure.observe(top);
+  return top;
 }
 
 /**

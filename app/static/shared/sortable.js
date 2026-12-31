@@ -1,5 +1,6 @@
-// Pixels from the top or bottom where dragging scrolls the page or the dialog
-const SCROLL_EDGE = 90;
+// Pixels where dragging scrolls the page or the dialog: from the bottom, and from the title, at the top
+const BOTTOM_EDGE = 90;
+const TOP_EDGE = 40;
 
 /**
  * Move the rows of a list with the handle that each one has, by dragging it or with the keyboard.
@@ -56,6 +57,7 @@ export function makeSortable(list, items, onMove) {
     list.classList.add("dragging");
     row.classList.add("dragged");
     const dialog = list.closest("dialog"); // if it is in one, that scrolls instead of the page
+    const title = (dialog ?? document).querySelector(dialog ? ".dialog-header" : ".page-top");
     let y = event.clientY;
 
     const place = () => {
@@ -71,9 +73,10 @@ export function makeSortable(list, items, onMove) {
       place();
     };
     const scrolling = setInterval(() => {
-      const { top, bottom } = dialog?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
-      if (y < top + SCROLL_EDGE) (dialog ?? window).scrollBy(0, -8);
-      else if (y > bottom - SCROLL_EDGE) (dialog ?? window).scrollBy(0, 8);
+      const top = title?.getBoundingClientRect().bottom ?? 0;
+      const bottom = dialog?.getBoundingClientRect().bottom ?? innerHeight;
+      if (y < top + TOP_EDGE) (dialog ?? window).scrollBy(0, -8);
+      else if (y > bottom - BOTTOM_EDGE) (dialog ?? window).scrollBy(0, 8);
       else return;
       place();
     }, 16);
@@ -82,7 +85,8 @@ export function makeSortable(list, items, onMove) {
       list.removeEventListener("pointermove", move);
       list.removeEventListener("pointerup", stop);
       list.removeEventListener("pointercancel", stop);
-      list.classList.remove("dragging");
+      // After its last scroll was noticed, or else the Title bar comes back and covers the row
+      requestAnimationFrame(() => list.classList.remove("dragging"));
       row.classList.remove("dragged");
       save();
     };

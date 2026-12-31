@@ -20,11 +20,11 @@ Only use another size when this one is not possible, such as when a text does no
 | Part | Size |
 | ---- | ---- |
 | Page | At most 440 px wide, like the largest iPhone, with 16 px at its sides and 48 px at its end |
-| Title bar | 76 px: 44 px, with 20 px above and 12 px below. 16 px between what is in it. The icon of the Main menu has 24 px, and the home icon 28 px |
-| Side bar | 280 px wide, and as high as the screen, without round corners. It has 100 px more below the screen, for what is behind the bar of Safari. Its Main title takes 76 px and is where the one of the page is, with the icon of the page, of 28 px, at its right and 16 px between them. Everything in it is 12 px from its sides, and the text 24 px. Each page has 10 px above and below, and 12 px at the sides, with 4 px between them |
-| Title | 44 px, with 8 px below, and 16 px between the text and the main button |
+| Title bar | 76 px: 44 px, with 20 px above and 12 px below. 16 px between what is in it. The icon of the Main menu has 24 px, and the home icon 28 px, and both end where the content does. While it is out of the screen, its last 8 px, which are empty, stay above the Title |
+| Side bar | 280 px wide, and as high as the screen, without round corners. It has 100 px more below the screen, for what is behind the bar of Safari. Its Main title takes 76 px and is where the one of the page is, with the home icon, of 28 px, at its right and 16 px between them. Everything in it is 12 px from its sides, and the text 24 px. Each page has 10 px above and below, and 12 px at the sides, with 4 px between them |
+| Title | 44 px, with 8 px below, and 16 px between the text and the main button. While the rest scrolls, 4 px of the ones below stay with it, so what stays at the top takes 56 px |
 | Tabs | 44 px, with 16 px below. 4 px between the tabs, and 12 px at each side of their text. The line below the open one is 2 px high, and as wide as its box |
-| Section | 44 px, with 24 px above and 4 px below, also in a form, or nothing above if it is the first thing below the Title, the Tabs or the title of a Dialog. Its button is 4 px from the right |
+| Section | 44 px, with 16 px above and 4 px below, also in a form, or nothing above if it is the first thing below the Title, the Tabs, a Search bar or the title of a Dialog. Its button is 4 px from the right |
 | Date picker | 44 px, with 16 px below. 8 px between its parts, and 22 px empty at each side, which is half of a button |
 | Page message | 24 px above and below, and 16 px at the sides and between its text and its button |
 | Problem message | 12 px above and below |
@@ -34,7 +34,7 @@ Only use another size when this one is not possible, such as when a text does no
 | Form | 14 px between the fields, also side by side, and 4 px between a label and its field |
 | Long text to type | 10 px above and below, and 12 px at the sides |
 | Field group | 10 px above and below its name, and 4 px between its arrow and its text |
-| Card | Always as wide as one of two in a row, with 8 px between them, also with the ones below. The text has 14 px above and below, and 16 px at the sides. An icon is 14 px from the left, with 14 px to the text |
+| Card | Always as wide as one of two in a row, with 8 px between them, also with the ones below. The text has 14 px above and below, and 16 px at the sides |
 | Item of a List | At least 56 px high, with 8 px between them. Its text has 7 px above and below, and 16 px at the sides |
 | Item of a grouped List | At least 44 px high. Its text has 8 px above and below, and 16 px at the sides. Between the items, 1 px of `--border`. The surface has no space of its own |
 | Parts of an item, also of a grouped one | 12 px between the title and the value, which takes at most half. A handle or a Checkbox is 4 px from the left, with 4 px to the text, and nothing between both. The button of its menu is 4 px from the right, like the one of a Section |

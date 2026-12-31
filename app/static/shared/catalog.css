@@ -1,34 +1,20 @@
 /* Only for the catalog. What a component needs is in style.css. */
 
-.modes {
-  max-width: 424px;
-  margin: 16px auto 0;
-}
-
-/* Light and dark side by side, each one in a frame as wide as a phone */
+/* On a computer, light and dark side by side, each one in a frame as wide as a phone */
 body.both {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   max-width: none;
-  height: 100dvh;
   padding: 0;
 }
 
-body.both > .modes {
-  width: 424px;
-}
-
-body.both > :not(.modes, .frames) {
+body.both > :not(.frames) {
   display: none;
 }
 
 .frames {
   display: flex;
-  flex: 1;
   justify-content: center;
   gap: 16px;
-  min-height: 0;
+  height: 100dvh;
 }
 
 .frames > iframe {
@@ -36,8 +22,9 @@ body.both > :not(.modes, .frames) {
   border: 0;
 }
 
+/* 16 px below the Title. The page goes down to it, so the Title bar, of 76 px, is not there. */
 .component {
-  scroll-margin-top: 16px;
+  scroll-margin-top: -56px;
 }
 
 .component + .component {
@@ -72,6 +59,12 @@ body.both > :not(.modes, .frames) {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+/* The button of a dialog */
+.open {
+  display: block;
+  margin: 0 auto;
 }
 
 .icon-name {

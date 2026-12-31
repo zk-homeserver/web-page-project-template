@@ -7,7 +7,7 @@ The Ash palette: warm, muted grays, with no pure white or black. The colors are 
 | `--bg`, `--surface`, `--raised` | Layers, in this order: the page and Dialogs, then Cards and Lists, then inputs, Dropdowns and menus |
 | `--border` | Thin lines that help to follow the values, such as the ones between the items of a grouped List |
 | `--text`, `--muted` | Normal text, and less important text: captions, hints, dates |
-| `--accent`, `--accent-hover` | The main button, what is checked or on, a swipe that is about to delete, the page that is open in the Side bar, and focus rings |
+| `--accent`, `--accent-hover` | The main button, what is checked or on, a swipe that is about to delete, and focus rings |
 | `--on-accent` | All text and icons on a fill of `--accent` or `--accent-hover` |
 | `--accent-soft` | Normal buttons, what is under the pointer, and the button that opened a menu. Text on it is `--text` |
 | `--accent-text` | Links, always underlined, and text-only buttons |
@@ -19,11 +19,12 @@ The Ash palette: warm, muted grays, with no pure white or black. The colors are 
 - One `--accent` button per section. The others have an `--accent-soft` fill, which is how `button` looks by default. Icon buttons have no fill, except the main one, in the Title, and the one to save, which are `--accent`. The "+" of a Section or of a Search bar has no fill.
 - The tabs have no fill. The open one is bold and `--text`, with a line of the same color, and the others are `--muted`.
 - While the Side bar or the menu of an item is open, its button has `--accent-soft`, like under the pointer. The Main menu does not change because of the page that is open.
-- In a Dropdown, the options are `--muted`, and in the Side bar the pages are `--text`, with their note in `--muted`. The chosen one has a fill of `--accent`, with `--on-accent` and bold, and `--accent-hover` under the pointer. What is on in a Week planner or a Toggle button is the same. What is off has `--raised`, or no fill in a Toggle button.
+- In the Side bar, the pages are `--text`, with their note in `--muted`. The open one has no fill: its name is bold, and its note is also `--text`.
+- In a Dropdown, the options are `--muted`. The chosen one has a fill of `--accent`, with `--on-accent` and bold, and `--accent-hover` under the pointer. What is on in a Week planner or a Toggle button is the same. What is off has `--raised`, or no fill in a Toggle button.
 - **Under the pointer**, an item of a List that opens something gets the fill of a button, all of it and not only its text: `--accent-soft` with 10% of `--text`. So do the options of a Dropdown and the pages of the Side bar. An item that opens nothing does not change. An icon button gets `--accent-soft`, but not a handle or a Checkbox, which never change, not even while they are tapped. An input, a Dropdown and a Cycle button do not change either. The "x" of a Search bar only changes to `--text`, from `--muted`.
 - **While it is tapped on a phone**, an item of a List that opens something, or a page of the Side bar, has the same color as under the pointer, and not the box of the browser.
 - What a swipe uncovers has no fill: behind an item that is apart is the page, and behind a grouped one the surface of the List. When releasing the item would ask, it gets `--accent`, and the delete button `--on-accent`.
-- The buttons, the handle and the icon of an item or of a Card are `--muted`.
+- The buttons and the handle of an item are `--muted`.
 - What cannot be used while something loads or is saved has half of its opacity.
 - A disabled input, Date field, Dropdown or Cycle button has no fill, and its text is `--muted`.
 - A Checkbox has no fill. Its icon is `--accent` when it is on, and `--muted` when it is off.

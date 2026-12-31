@@ -2,7 +2,14 @@ import { forgetDialog } from "./api.js";
 import { addressDay, createDatePicker, dayAddress } from "./day.js";
 import { createButton, createPageMessage, createTitle, element } from "./dom.js";
 import { today } from "./format.js";
-import { createMainMenu, createSideBar, createTabs, createTitleBar, showCurrentPage } from "./page.js";
+import {
+  createMainMenu,
+  createSideBar,
+  createTabs,
+  createTitleBar,
+  keepAtTop,
+  showCurrentPage,
+} from "./page.js";
 
 const content = document.getElementById("content");
 
@@ -56,12 +63,8 @@ export function startPages({ mainTitle, main, pages = [], others = [] }) {
       note: note ?? tabs.map(({ text }) => text).join(", "),
     })),
   );
-  content.before(
-    createTitleBar(mainTitle, pages.length ? createMainMenu(sideBar) : null),
-    titlePlace,
-    datePicker.node,
-    tabsPlace,
-  );
+  const titleBar = createTitleBar(mainTitle, pages.length ? createMainMenu(sideBar) : undefined);
+  content.before(keepAtTop(titleBar, titlePlace), datePicker.node, tabsPlace);
   addEventListener("hashchange", changePage);
   document.addEventListener("visibilitychange", openPageOfToday);
   openPage();
@@ -114,7 +117,7 @@ function typeDay(day) {
 function showTop({ page, tab, value }) {
   const { title, action, tabs, hasDay } = page;
   showCurrentPage(sideBar, page.name);
-  titlePlace.replaceChildren(title ? createTitle(title, action?.(openPage, value)) : "");
+  if (title) titlePlace.replaceChildren(createTitle(title, action?.(openPage, value)));
   datePicker.node.hidden = !hasDay;
   const hadFocus = tabsPlace.contains(document.activeElement);
   tabsPlace.replaceChildren(tab ? createPageTabs() : "");
@@ -149,9 +152,12 @@ async function loadPage() {
   try {
     const node = await (address.tab ?? address.page).show(openPage, address.value);
     if (load !== latestPage) return;
+    // A page whose name is in the data makes its own Title, which goes where the others are.
+    if (!address.page.title) titlePlace.replaceChildren(node.querySelector(":scope > .title") ?? "");
     content.replaceChildren(node);
   } catch (error) {
     if (load !== latestPage) return;
+    if (!address.page.title) titlePlace.replaceChildren();
     const retry = createButton("Try again", openPage);
     content.replaceChildren(createPageMessage("error", error.message, retry));
   } finally {

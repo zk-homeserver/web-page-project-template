@@ -12,7 +12,7 @@ Use these parts before making a new one, and always through their function, so t
 
 - **A phone comes first.** Everything has to work at 375 px wide, with buttons of about 44 px, and text of at least 16 px in the inputs, because an iPhone zooms in otherwise.
 - **A computer shows the same page**, as wide as a large phone, and in the middle of the window.
-- **Light and dark mode** follow the device or browser. There is no button to change it.
+- **Light and dark mode** follow the device or browser. There is no button to change it, except in the catalog.
 - **Every date** is shown like `Dec 5, 2026`, without the day of the week.
 - **An unknown value is never zero.** It is "–" in a text, and blank in a field.
 - **Deleting always asks first**, with the `confirm()` of the browser.
@@ -22,7 +22,9 @@ Use these parts before making a new one, and always through their function, so t
 
 ### Title bar
 
-The Main title, which is the name of the project and opens the main page. At the right are the Main menu, if there is more than one page, and the home icon, which goes back to the home page of the server. `startPages()` makes it, with `createTitleBar()`.
+The Main title, which is the name of the project and opens the main page, with the Main menu at its right. It goes out of the screen when the page scrolls down, and comes back as soon as it scrolls up, also far from its start. `startPages()` makes it, with `createTitleBar()`.
+
+A project with only one page has no Main menu, and has the home icon of the Side bar in its place.
 
 ### Main menu
 
@@ -30,20 +32,20 @@ The button that opens the Side bar. While it is open, the button looks like it d
 
 ### Side bar
 
-To go from one page to another. It has the Main title with the icon of the page, `favicon.svg`, at its right, and below them all the pages, one below the other. `startPages()` makes it, with `createSideBar()`.
+To go from one page to another. It has the Main title with the home icon at its right, which goes back to the home page of the server, and below them all the pages, one below the other. `startPages()` makes it, with `createSideBar()`.
 
 - It is at the left, from the top of the screen to the bottom, and works like a Dialog: it has its colors, and the page behind is dark and cannot be used. A tap outside closes it.
 - Each page can have a note below its name, such as a short description. A page with Tabs has their names there, unless it has a note of its own.
-- The Main title stays in place when there are many pages and they scroll.
-- The page that is open is marked. The main page is there only if it has a Title.
+- The Main title and the home icon stay in place when there are many pages and they scroll.
+- The page that is open has its name in bold, and its note in the color of the text. The main page is there only if it has a Title.
 
 A page that only opens from another one, such as the details of an item, is not in the Side bar.
 
 ### Title
 
-The name of the page, below the Title bar. It can have the main button of the page at its right, such as the "+" to add something. `startPages()` makes it, with `createTitle()`.
+The name of the page, below the Title bar. It can have the main button of the page at its right, such as the "+" to add something. **It stays at the top of the screen when the rest scrolls**, like a Tool bar at the bottom. `startPages()` makes it, with `createTitle()`.
 
-**Every page of the Side bar has one**, or `startPages()` fails. The main page can be without it, but then it has no main button and no Tabs. A page that opens from another one makes its own if its name is in the data, such as the one of an item.
+**Every page of the Side bar has one**, or `startPages()` fails. The main page can be without it, but then it has no main button and no Tabs. A page that opens from another one makes its own if its name is in the data, such as the one of an item. It is the first thing in what the page returns, and `startPages()` puts it in the same place.
 
 ### Tabs
 
@@ -79,7 +81,6 @@ One or two important values, side by side, each with a label above and maybe a n
 
 - **A Card has always the same width**, so one alone does not take the whole row. It can be at the left, in the center or at the right.
 - **There are two together at most.** For three or more, use it several times, one below the other, with one or two in each.
-- **It can have an icon** at its left, in the same place as the handle of an item in a List.
 
 ### List
 
@@ -100,7 +101,7 @@ For a List with groups that have a name, use a Section for each group, with its 
 
 A filter for the items of a List: only the ones with its text stay, while it is typed. At its right it has an "x" of its own, only while it has text, which deletes the text and keeps the focus. `createSearchBar()` makes it. It goes in a `filters` row above the List. It can have a normal button at its right, such as a "+", which is in the same place as the one of a Section.
 
-A List with a Search bar is made by `createSearchList()`. The text is still there after a change, a reload or the back button.
+A List with a Search bar is made by `createSearchList()`. The text is still there after a change, a reload or the back button. Its items can be in several groups with a name, and then each group is a Section with its own List. One without results is not shown.
 
 ## Forms and dialog
 
@@ -156,7 +157,7 @@ To add, change or see one item, above the page. `showDialog()` makes it.
 
 - **It always has a title**, or `showDialog()` fails. It is at the top, with the "X" at its right. A note can go below it, such as a date.
 - The other buttons are in its [Tool bar](#tool-bar), and it can have Sections.
-- The title and the Tool bar stay in place when the rest scrolls. The page behind does not scroll.
+- The title and the Tool bar stay in place when the rest scrolls. The page behind never scrolls.
 - Everything is at the same distance from its sides, and its width is always the same.
 - When it opens, nothing in it is highlighted, except a field with `autofocus`.
 - If saving fails, a Problem message is shown next to the title, and the form stays open with what was typed.

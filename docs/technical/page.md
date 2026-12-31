@@ -8,7 +8,7 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
-| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title with its main button, the Date picker that stays, and the Tabs |
+| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Side bar, the Title with its main button, the Date picker that stays, and the Tabs. The Title bar and the Title are together in what stays at the top, which is what `keepAtTop()` does |
 | `list.js`               | List, and a List with a Search bar. It uses `sortable.js` to move the items, and `swipe.js` to delete one |
 | `dropdown.js`           | Dropdown |
 | `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an item |
@@ -36,6 +36,7 @@ The ones of the project are in `app/static/`, next to that folder:
 - **Safari on an iPhone ignores the `min-height` of a date input**, and nothing on the development PC shows it. It needs `appearance: none`.
 - **What follows the finger only changes `translate`**, on something with `will-change`. Measuring the page or changing a size on each move is fast on the development PC, and slow on a phone.
 - **The Side bar is part of the page, and higher than the screen**, instead of `fixed`. At the bottom of an iPhone, Safari has a translucent bar with the page behind it. What is `fixed` is cut there, or its color fills all of that space. Nothing on the development PC shows it.
+- **The page behind a dialog is held by stopping the finger**, which `openDialog()` does. Since Safari 26, `overflow: hidden` is not enough on an iPhone ([bug 299084](https://bugs.webkit.org/show_bug.cgi?id=299084)), and nothing on the development PC shows it. While the keyboard is open the finger is not stopped, or else the end of a dialog could not be reached.
 - **What opens as a popover is not a grid, and has `height: auto`.** Or else Safari makes it as high as the screen ([bug 260461](https://bugs.webkit.org/show_bug.cgi?id=260461)).
 - **A dialog is opened with `openDialog()`**, which `showDialog()` already does. With only `showModal()`, the browser gives the focus to its first button, and an iPhone highlights it.
 
@@ -45,7 +46,7 @@ The ones of the project are in `app/static/`, next to that folder:
 - A tab has its name after the one of its page, such as `#entries/week`. Without it, the first one opens.
 - An address can have something more after a "/", such as an id or a day, and the page receives it. `dayAddress()` makes the one of a day, and `addressDay()` reads it.
 - **A page that loads again for each day has `hasDay` in `app.js`.** The Date picker is then between the Title and the Tabs, where it stays, and the page receives the day. In the content, a date that is being typed would be lost.
-- The link of the home icon is `../`, so on the development PC it only reloads the page.
+- The link of the home icon, in the Side bar, is `../`, so on the development PC it only reloads the page.
 
 ## Changes
 
