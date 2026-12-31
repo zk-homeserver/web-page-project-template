@@ -1,15 +1,8 @@
 import { SECTIONS } from "./catalog-components.js";
-import { createCycleButton, createSection, element } from "./dom.js";
+import { createSection, element } from "./dom.js";
 import { createSearchList } from "./list.js";
 import { startPages } from "./pages.js";
 
-const MODES = [
-  { value: "light", text: "Light" },
-  { value: "dark", text: "Dark" },
-];
-const KEY = "catalog-mode"; // every page of the server shares the same storage
-
-const root = document.documentElement;
 const wide = matchMedia("(width >= 960px)"); // room for two phones
 const frames = element("div", "frames");
 let isStarted = false;
@@ -18,10 +11,10 @@ let pointed = null; // the frame that the user is moving, which the other one fo
 /** The address of a component: "Search bar" is "search-bar", which is also its class. */
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 
-// A frame has its mode in the address. A computer has a frame for each mode, and a phone a button.
+// A computer has a frame for each mode, which is in its address. A phone has the mode of the device.
 const frameMode = new URLSearchParams(location.search).get("mode");
 if (frameMode) {
-  root.style.colorScheme = frameMode;
+  document.documentElement.style.colorScheme = frameMode;
   startCatalog();
 } else {
   wide.addEventListener("change", showModes);
@@ -34,7 +27,6 @@ if (frameMode) {
 function showModes() {
   document.body.classList.toggle("both", wide.matches);
   if (wide.matches) {
-    root.style.colorScheme = "";
     frames.replaceChildren(createFrame("light"), createFrame("dark"));
     document.body.prepend(frames);
     return;
@@ -43,21 +35,6 @@ function showModes() {
   frames.remove();
   if (isStarted) dispatchEvent(new Event("hashchange")); // the frames can be in another component
   else startCatalog();
-  // Next to the Main menu. A project has no button for this, so startPages() does not make it.
-  document.querySelector(".title-bar > .cycle-button")?.remove();
-  document.querySelector(".title-bar > h1").after(createModeButton());
-}
-
-/** The mode is the one of the device until the user chooses one. */
-function createModeButton() {
-  const device = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  const saved = localStorage.getItem(KEY);
-  const mode = MODES.some(({ value }) => value === saved) ? saved : device;
-  root.style.colorScheme = mode;
-  return createCycleButton("Mode", MODES, mode, (chosen) => {
-    localStorage.setItem(KEY, chosen);
-    root.style.colorScheme = chosen;
-  });
 }
 
 /** Without a step of its own for the back button. A URL alone would be read from the outer page. */

@@ -12,7 +12,7 @@ The parts that a page is made of: their names, what each one is for, how it beha
 
 - **A phone comes first.** Everything has to work at 375 px wide, with buttons of about 44 px, and text of at least 16 px in the inputs, because an iPhone zooms in otherwise.
 - **A computer shows the same page**, as wide as a large phone, and in the middle of the window.
-- **Light and dark mode** follow the device or browser. There is no button to change it, except in the catalog.
+- **Light and dark mode** follow the device or browser. There is no button to change it.
 - **Every date** is shown like `Dec 5, 2026`, without the day of the week. Only the scale of a [chart](#charts) has shorter ones.
 - **An unknown value is never zero.** It is "–" in a text, and blank in a field.
 - **Deleting always asks first**, with the `confirm()` of the browser.
@@ -137,7 +137,7 @@ It is made with SVG, or only with HTML and CSS for bars, and without a library. 
 
 - **With an icon:** `createIconButton()`, which is what almost everything uses. Its label says what it does, for a screen reader. The main one of a section has the class `main`, and there is one at most.
 - **With a text:** `createButton()`, only for what no icon says, such as "Try again".
-- **To save a form:** `createSaveButton()`, which goes in the Tool bar of the Dialog. Enter also saves.
+- **To save a form:** `createSaveButton()`, which goes in the Tool bar of the Dialog or of the page, so it is always at the right. Enter also saves.
 
 ### Field
 

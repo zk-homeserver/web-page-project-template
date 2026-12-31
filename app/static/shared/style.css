@@ -1103,19 +1103,25 @@ dialog > .tool-bar {
   min-width: 200px;
   max-width: min(100vw - 2 * 16px, 320px);
   margin: 0;
-  padding-bottom: 6px;
-  scroll-padding: 58px 0 6px;
+  padding: 0 0 12px;
+  scroll-padding: 58px 0 12px;
+}
+
+/* As wide as the menu, so it covers the fill of the pages that go below it */
+.main-menu > .dialog-header {
+  padding-right: 32px;
+  padding-left: 32px;
 }
 
 .main-menu .home {
-  margin: 0 -8px 0 12px; /* its icon is at 16 px, like the "X" of a dialog */
+  margin: 0 -8px 0 12px; /* its icon, and not the space around it, ends where the texts can */
 }
 
-/* Only the space around the text is larger, so it is where the Main title is. */
+/* The text of a page is where the Main title is. */
 .main-menu nav {
   display: grid;
   gap: 4px;
-  margin: 0 -10px;
+  padding: 0 12px;
 }
 
 .main-menu nav > a {
@@ -1123,7 +1129,7 @@ dialog > .tool-bar {
   align-content: center;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px 20px;
   border-radius: 12px;
   color: var(--text);
   text-decoration: none;

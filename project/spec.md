@@ -27,7 +27,7 @@ The catalog, at `http://homeserver/catalog/`, which is the only thing of the tem
 
 - **Main page:** the name of every component and what it is for, in a Section for each group, with a search. A tap opens it.
 - **A page for each group of components**, with every variant of each one. Everything can be tried, and nothing is saved.
-- **Light and dark:** on a computer, always both side by side, which move together. On a phone, a Cycle button next to the Main menu changes between them, and the first one is the one of the device.
+- **Light and dark:** on a computer, always both side by side, which move together. On a phone, the mode of the device, as in every project.
 
 ## Data
 

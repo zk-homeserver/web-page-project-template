@@ -189,9 +189,8 @@ function createLoadMoreSample() {
 /** What a browser does with a field that is not valid is only seen after saving. */
 function createFormSample(...children) {
   const form = element("form", "form", ...children);
-  form.append(createSaveButton("Save", form));
   form.addEventListener("submit", (event) => event.preventDefault());
-  return form;
+  return [form, createToolBar(createSaveButton("Save", form))];
 }
 
 const createRequiredNumber = (value, limits) =>
