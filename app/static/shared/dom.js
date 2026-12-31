@@ -194,11 +194,12 @@ export function createNumberInput(value, limits = {}) {
  */
 export function limitNumber(input, { above, min, below, max }) {
   const value = input.valueAsNumber;
+  const text = (limit) => number(limit, 10); // with its decimals
   let problem = "";
-  if (value <= above) problem = `It has to be more than ${number(above)}.`;
-  else if (value < min) problem = `It cannot be less than ${number(min)}.`;
-  else if (value >= below) problem = `It has to be less than ${number(below)}.`;
-  else if (value > max) problem = `It can be ${number(max)} at most.`;
+  if (value <= above) problem = `It has to be more than ${text(above)}.`;
+  else if (value < min) problem = `It cannot be less than ${text(min)}.`;
+  else if (value >= below) problem = `It has to be less than ${text(below)}.`;
+  else if (value > max) problem = `It can be ${text(max)} at most.`;
   input.setCustomValidity(problem);
 }
 
@@ -467,6 +468,7 @@ export function showDialog(title, build, note) {
   if (!title) throw new Error("A dialog needs a title.");
   return new Promise((resolve) => {
     const dialog = element("dialog");
+    dialog.setAttribute("aria-label", title);
     const toolBar = createToolBar();
     const problem = createProblemMessage();
     let result;

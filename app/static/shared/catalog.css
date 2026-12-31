@@ -22,11 +22,6 @@ body.both > :not(.frames) {
   border: 0;
 }
 
-/* 16 px below the Title. The page goes down to it, so the Title bar, of 76 px, is not there. */
-.component {
-  scroll-margin-top: -56px;
-}
-
 .component + .component {
   margin-top: 48px;
 }
@@ -37,6 +32,11 @@ body.both > :not(.frames) {
   color: var(--muted);
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+
+/* What style.css gives to the parts of a page, which here are in a sample */
+.component > div > :is(.pair, .list) + :is(.cards, .list) {
+  margin-top: 16px;
 }
 
 /* The name of a sample, below a line that separates it from the one above */

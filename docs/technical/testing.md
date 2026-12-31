@@ -30,18 +30,28 @@ uv run .claude/skills/test-database/database.py stop
 
 `test_styles.py` reads the code, and fails when a page of the project:
 
-- has a color or a size that is not in [`docs/styles/`](../styles/components.md),
+- has a color or a size that is not in [`docs/styles/`](../styles/components.md), or a `var()` that does not exist,
 - makes by hand what a component makes, such as a button, an input, a `<select>` or a dialog, or uses the class of one,
 - opens a Dialog without a title,
 - changes how a component looks,
 - uses a class without a style, such as one that an update of the template renamed,
-- adds text as HTML, with `innerHTML`.
+- adds text as HTML, with `innerHTML`,
+- uses what only works with HTTPS, such as `crypto.randomUUID()`.
 
-**When a rule cannot be followed**, `project/spec.md` says why, with the size as `30 px`, or with the class of the component as `` `.card` ``. The test then accepts it. The test itself is not changed.
+**When a rule cannot be followed**, which is usually for [a new component](../styles/components.md#a-new-component), `project/spec.md` says why, and has what the test then accepts, written like this:
+
+| What | Written as |
+| ---- | ---------- |
+| A size | `<number> px` |
+| The class of a component | `` `.card` `` |
+| An element that a component makes | `` `<input>` `` |
+| A color of the project, defined with `light-dark()` in its `style.css` | `` `--series-1` `` |
+
+The test itself is not changed.
 
 It also checks that the catalog, the documents and the code have the same names, colors and icons, so a new component cannot be left out of one of them.
 
-**It runs by itself before an agent finishes**, if something changed in `app/static/`, with the hook in `.claude/settings.json`. The agent gets what is wrong and corrects it.
+**It runs by itself before an agent finishes**, also when the change is already in a commit, with the hook in `.claude/settings.json`. The agent gets what is wrong and corrects it.
 
 It cannot know if a component was the right one, or how the page looks. That is for whoever [checks the page](../../.claude/skills/check-page/SKILL.md).
 

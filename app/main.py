@@ -4,7 +4,8 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, FiniteFloat, StringConstraints
+from fastapi import HTTPException
+from pydantic import BaseModel, FiniteFloat, PositiveInt, StringConstraints
 
 from app.shared.database import change, change_existing, fetch_all
 from app.shared.server import app
@@ -28,9 +29,19 @@ def get_overview() -> dict:
 
 
 @app.get("/api/entries")
-def list_entries() -> list[dict]:
+def list_entries(limit: PositiveInt = 50) -> list[dict]:
     """The latest entries."""
-    return fetch_all("SELECT day, value FROM entry ORDER BY day DESC LIMIT 50")
+    return fetch_all(
+        "SELECT day, value FROM entry ORDER BY day DESC LIMIT %(limit)s", {"limit": limit}
+    )
+
+
+@app.get("/api/entries/{day}")
+def get_entry(day: date) -> dict:
+    entries = fetch_all("SELECT day, value FROM entry WHERE day = %(day)s", {"day": day})
+    if not entries:
+        raise HTTPException(404, "This does not exist any more.")
+    return entries[0]
 
 
 class EntryInput(BaseModel):

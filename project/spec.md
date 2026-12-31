@@ -20,7 +20,7 @@ To start each small web page of the owner from something that already works: pag
 The example, which a project replaces:
 
 - **Overview**, the main page: Cards with a summary, and the items with a checkbox.
-- **Entries:** a value for each day, to add, change and delete.
+- **Entries:** a value for each day, to add, change and delete, with "Load more".
 - **Items:** a list to put in order.
 
 The catalog, at `http://homeserver/catalog/`, which is the only thing of the template on the server:
@@ -36,12 +36,15 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 ## Decisions
 
 - **Each component has one name** (Dec 29, 2026), the same in the catalog, the documents, the function and the class. The owner describes a page with it, and an agent knows which part it is.
+- **The catalog is followed when it is possible, and a project can add what it cannot do** (Dec 31, 2026). A component that exists comes first, also if another way would look better. A new one is approved by the owner, and follows the same sizes, colors and behavior as the rest.
 - **The texts of the catalog are the names of the parts** (Dec 29, 2026), such as "Label" or "Note", and not made-up data about a topic, so that the owner learns them.
 - **The catalog is on the server, in a container of its own** (Dec 29, 2026). The owner wanted commands to open it from the development PC, but on the server it can be opened at any moment, also on the phone. The application of the template is not deployed, because it needs a database. The nginx of the server does not have the files, because it only has what is in its own repository.
 - **The owner updates the catalog by hand** (Dec 29, 2026). The repository of the template stays public, so the runner of the server does not run its workflows.
 - **The styles are checked by a test, which also runs before an agent finishes** (Dec 29, 2026). A document alone is only an instruction. What needs judgment is for the `checker` agent.
 - **A page on a computer has the size of a phone** (Dec 29, 2026). It is used on a phone, so there is only one look to design and check.
-- **There is no "Load more"** (Dec 29, 2026). No page had it. A long list has a Search bar.
+- **A long List to read has "Load more"** (Dec 31, 2026). It was left out two days before, because no page of the template had it, but three projects did. A List to look for something has a Search bar.
+- **A period is chosen with a Dropdown, or with two Date fields for any other one** (Dec 31, 2026). Four projects had it, made in three ways.
+- **There are guidelines for charts, and no component** (Dec 31, 2026). Each chart shows something different, so what they share is how they look and work. They come from the chart that the owner likes, which has no library.
 - **The pages are in a Side bar, and the Tabs are only the parts of a page** (Dec 29, 2026). Before, the Tabs were the pages that are used often, and a menu had the others. Now all the pages are the same, and each one has a Title. The order is always the Title and then the Tabs.
 - **The Title is always at the top, and the Title bar comes back after scrolling up** (Dec 30, 2026). In a long page, its name and its main button are always there, and the Main menu is one swipe away.
 - **The home icon is in the Side bar** (Dec 30, 2026), with everything that goes to another place, so the Title bar has only one button.

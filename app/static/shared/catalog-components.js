@@ -33,7 +33,7 @@ import {
 } from "./dom.js";
 import { createDropdown } from "./dropdown.js";
 import { number, today } from "./format.js";
-import { createList, createSearchList } from "./list.js";
+import { createList, createLoadMore, createSearchList } from "./list.js";
 import { createMainMenu, createSideBar, createTabs, createTitleBar, showCurrentPage } from "./page.js";
 
 // The texts of the samples are the names of the parts, to use them when describing a page.
@@ -43,6 +43,11 @@ const LARGE = 1234567;
 const createOptions = (count, text = "Option") =>
   Array.from({ length: count }, (_, index) => ({ value: index + 1, text: `${text} ${index + 1}` }));
 const OPTIONS = createOptions(3);
+const PERIODS = [
+  { value: 30, text: "Last 30 days" },
+  { value: 90, text: "Last 90 days" },
+  { value: 365, text: "Last year" },
+];
 const UNITS = ["kg", "g", "ml"].map((text) => ({ value: text, text }));
 const createTabLinks = (...texts) => texts.map((text) => ({ name: text, text }));
 
@@ -156,11 +161,23 @@ function createSearchSample(search = "") {
   return list.node;
 }
 
+/** A long List, which here has 3 more with each tap */
+function createLoadMoreSample() {
+  const items = createOptions(8, "Title").map(({ text }) => ({ title: text, value: "Value" }));
+  const node = element("div");
+  const show = (count) =>
+    node.replaceChildren(
+      createList(items.slice(0, count), { isGrouped: true }),
+      count < items.length ? createLoadMore(() => show(count + 3)) : "",
+    );
+  show(3);
+  return node;
+}
+
 /** What a browser does with a field that is not valid is only seen after saving. */
 function createFormSample(...children) {
-  const save = createButton("Save", null, "main");
-  save.type = "submit";
-  const form = element("form", "form", ...children, save);
+  const form = element("form", "form", ...children);
+  form.append(createSaveButton("Save", form));
   form.addEventListener("submit", (event) => event.preventDefault());
   return form;
 }
@@ -393,6 +410,10 @@ export const SECTIONS = [
           One: () => createCards([createCard("Label", "12.5", "Note")]),
           Two: () =>
             createCards([createCard("Label", "12.5", "Note"), createCard("Label", "12.5", "Note")]),
+          "One, in the center": () => createCards([createCard("Label", "12.5", "Note")], "center"),
+          "One, at the right": () => createCards([createCard("Label", "12.5", "Note")], "right"),
+          "Large number": () =>
+            createCards([createCard("Label", number(LARGE)), createCard("Label", `$${number(LARGE)}`)]),
           "Unknown value": () => createCards([createCard("Label", number(null), "Note")]),
         },
       },
@@ -417,7 +438,20 @@ export const SECTIONS = [
             const onMove = () => sendFromPage(fail, problem, "Items");
             return [problem, createList(items, { onMove })];
           },
+          "Two together": () => [
+            createList([{ title: "Title", value: "Value" }]),
+            createList([{ title: "Title", value: "Value" }], { isGrouped: true }),
+          ],
           Empty: () => createList([], { empty: "There are no items yet." }),
+        },
+      },
+      {
+        name: "Load more",
+        code: "createLoadMore",
+        use: "The button below a long List, such as a history, which starts with its newest items.",
+        scenarios: {
+          "Below a list": createLoadMoreSample,
+          "While it loads": () => disable(createLoadMore(nothing)),
         },
       },
       {
@@ -447,9 +481,15 @@ export const SECTIONS = [
       {
         name: "Button",
         code: "createButton, createIconButton, createSaveButton",
-        use: "An icon that does something. Each section has one main button at most.",
+        use: "An icon that does something, or a text for what no icon says. Each section has one main button at most.",
         scenarios: {
-          "Normal, main and disabled": () =>
+          "With a text: normal, main and disabled": () =>
+            createSamples(
+              createButton("Normal"),
+              createButton("Main", null, "main"),
+              disable(createButton("Disabled")),
+            ),
+          "With an icon: normal, main and disabled": () =>
             createSamples(
               createIconButton("edit", "Normal"),
               createIconButton("add", "Main", null, "main"),
@@ -499,6 +539,15 @@ export const SECTIONS = [
         use: "A date, which is always shown in the same format.",
         scenarios: {
           Normal: () => createDateField("Label", today(), nothing),
+          "To choose a period, above what it changes": () => [
+            element(
+              "div",
+              "pair",
+              createDateField("From", "2026-12-05", nothing),
+              createDateField("To", "2026-12-31", nothing),
+            ),
+            createCards([createCard("Label", "12.5")]),
+          ],
           Empty: () => createDateField("Label", null, nothing),
           Disabled: () => {
             const { node, input } = createDateInput("Label", today(), nothing);
@@ -513,9 +562,14 @@ export const SECTIONS = [
         use: "One option of many, or of a few when there is little room.",
         scenarios: {
           Normal: () => createField("Label", createDropdown("Label", OPTIONS, 1)),
+          "To choose a period, above what it changes": () => [
+            element("div", "filters", createDropdown("Period", PERIODS, 30)),
+            createCards([createCard("Label", "12.5")]),
+          ],
           "Many options": () => createField("Label", createDropdown("Label", createOptions(30), 12)),
           "Long option": () =>
             createField("Label", createDropdown("Label", [{ value: 0, text: LONG }, ...OPTIONS], 0)),
+          "Without options": () => createField("Label", createDropdown("Label", [])),
           Disabled: () => createField("Label", disable(createDropdown("Label", OPTIONS, 1))),
         },
       },
@@ -546,6 +600,11 @@ export const SECTIONS = [
         scenarios: {
           "Single choice": () => createField("Label", createWeekPlanner("Label", 1)),
           "Multiple choice": () => createField("Label", createWeekPlanner("Label", [1, 3], nothing, true)),
+          Disabled: () => {
+            const planner = createWeekPlanner("Label", [1, 3], nothing, true);
+            planner.querySelectorAll("input").forEach(disable);
+            return createField("Label", planner);
+          },
         },
       },
       {

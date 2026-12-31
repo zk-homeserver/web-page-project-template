@@ -115,11 +115,8 @@ body {
   height: 28px;
 }
 
-h1,
-h2,
-h3,
-p,
-ol {
+/* `:where()` has no weight, so the space between the parts of a page, below, counts more. */
+:where(h1, h2, h3, p, ol) {
   margin: 0;
   padding: 0;
 }
@@ -271,6 +268,12 @@ button:disabled {
   cursor: default;
 }
 
+/* Some of them are always muted, and what is on has to be seen, so the color would not be enough. */
+.icon-button:disabled,
+.week-planner label:has(:disabled) {
+  opacity: 0.5;
+}
+
 button.main:enabled {
   background: var(--accent);
   color: var(--on-accent);
@@ -292,7 +295,7 @@ button.main:enabled {
 }
 
 /* An icon button that stays on */
-.toggle-button[aria-pressed="true"]:enabled {
+.toggle-button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -320,6 +323,10 @@ button.main:enabled {
   margin: 0;
   opacity: 0;
   cursor: pointer;
+}
+
+.week-planner input:disabled {
+  cursor: default;
 }
 
 .week-planner label:has(:checked) {
@@ -614,7 +621,7 @@ body::after {
   }
 
   .toggle-button[aria-pressed="true"]:hover:enabled,
-  .week-planner label:has(:checked):hover {
+  .week-planner label:has(:checked:enabled):hover {
     background: var(--accent-hover);
   }
 
@@ -906,7 +913,7 @@ dialog > .tool-bar {
   color: var(--muted);
 }
 
-.icon-button.checkbox[aria-checked="true"]:enabled {
+.icon-button.checkbox[aria-checked="true"] {
   color: var(--accent);
 }
 
@@ -1161,6 +1168,24 @@ dialog > .tool-bar {
 .side-bar [aria-current="page"] > .note {
   color: inherit;
   font-weight: 400;
+}
+
+/*
+ * Between two parts of a page, which are directly in the node that it returns, or of a dialog. It is not
+ * below what already has its space, such as the name of a Section. It has no weight, so a part with a
+ * margin of its own keeps it.
+ */
+:where(#content > :is(div, section):not([class]), dialog)
+  > :where(
+    :not(.section, .section + .problem-message, .problem-message:first-child, .page-message, .dialog-header)
+  )
+  + :where(:not(.page-message, .screen-edge)) {
+  margin-top: 16px;
+}
+
+.load-more {
+  display: block;
+  margin: 16px auto 0;
 }
 
 /* One or two. A Card has always the same width, so one alone leaves the rest empty. */
