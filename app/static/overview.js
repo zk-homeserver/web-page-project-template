@@ -1,4 +1,3 @@
-import { createActionItem, createActionList } from "./shared/actions.js";
 import { api } from "./shared/api.js";
 import {
   createCard,
@@ -12,9 +11,10 @@ import {
   sendFromPage,
 } from "./shared/dom.js";
 import { fullDate, number } from "./shared/format.js";
+import { createList } from "./shared/list.js";
 import { addItem } from "./items.js";
 
-/** EXAMPLE: the main page, with Cards and an Action list with checkboxes. */
+/** EXAMPLE: the main page, with Cards and a List with checkboxes. */
 export async function showOverview(reload) {
   const [overview, items] = await Promise.all([api("overview"), api("items")]);
   const add = createIconButton("add", "New item", () => addItem(reload));
@@ -39,7 +39,6 @@ function createSummary({ entries, average, latest, latest_day: latestDay }) {
 }
 
 function createChecklist(items) {
-  if (!items.length) return createPageMessage("empty", "There are no items yet.");
   const problem = createProblemMessage();
   const rows = items.map((item) => {
     const save = (done) =>
@@ -48,8 +47,7 @@ function createChecklist(items) {
         problem,
         item.name,
       );
-    const check = createCheckbox(`${item.name}: done`, item.done, save);
-    return createActionItem(item.name, "", [], check);
+    return { title: item.name, check: createCheckbox(`${item.name}: done`, item.done, save) };
   });
-  return element("section", "", problem, createActionList(...rows));
+  return element("section", "", problem, createList(rows, { empty: "There are no items yet." }));
 }

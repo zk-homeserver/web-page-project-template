@@ -12,7 +12,7 @@ let dropdowns = 0;
  */
 export function createDropdown(label, options, value, onChange) {
   const text = element("span");
-  const button = element("button", "dropdown", text, icon("arrow_down"));
+  const button = element("button", "dropdown", text, icon("arrow"));
   const list = element("div", "dropdown-list");
   const items = options.map((option) => element("div", "", option.text));
   let active = null; // the option where the keyboard is

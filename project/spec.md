@@ -43,8 +43,11 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 - **A page on a computer has the size of a phone** (Dec 29, 2026). It is used on a phone, so there is only one look to design and check.
 - **There is no "Load more"** (Dec 29, 2026). No page had it. A long list has a Search bar.
 - **The pages are in a Side bar, and the Tabs are only the parts of a page** (Dec 29, 2026). Before, the Tabs were the pages that are used often, and a menu had the others. Now all the pages are the same, and each one has a Title. The order is always the Title and then the Tabs.
-- **A few components do what others did too** (Dec 29, 2026). To choose something there is only the Dropdown, the Cyclable selection and the days of the week, and what is read is in a Table or in Cards. There is no list of values without a surface, no list of inputs, and no surface for anything else.
-- **An item of an Action list has only one button** (Dec 29, 2026), which opens a menu with edit and delete.
+- **A few components do what others did too** (Dec 29, 2026). To choose something there is only the Dropdown, the Cycle button and the Week planner, and what is read is in a List or in Cards. There is no list of values without a surface, no list of inputs, and no surface for anything else.
+- **There is only one List** (Dec 30, 2026). Before, there were three: one with actions, one to put in order, and a table. Now each item says what it can do, and the List if its items are together or apart.
+- **A List that is being edited has no values** (Dec 30, 2026). A menu, a Checkbox or a handle in its items mean that it is being edited, and a value is only to read.
+- **An item of a List has only one button** (Dec 29, 2026), which opens a menu with edit, swap and delete.
+- **What only a few projects would use is not in the template** (Dec 30, 2026), such as a bar for a goal, or a mark for a warning or a favorite. A project that needs one has it in its own files.
 - **Every file belongs to the template or to the project** (Dec 29, 2026). A project was a copy without the history, so each change of the template had to be compared and brought by hand. Now it is a clone, and Git does it.
 - **A clone, and not a fork** (Dec 29, 2026). GitHub would offer to send the pull requests of a fork to the template.
 - **One document says what a project does, and it describes the present** (Dec 29, 2026). With a section for each version, nobody would know which sentences are still true. Git already has the old ones.

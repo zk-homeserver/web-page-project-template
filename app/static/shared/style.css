@@ -13,10 +13,7 @@
   --on-accent: light-dark(#fbf8f3, #353332);
   --accent-soft: light-dark(#d9d2ca, #57524e);
   --accent-text: light-dark(#57514c, #d0c7be);
-  --planned: light-dark(#aaa29a, #7d7671);
   --problem: light-dark(#b3261e, #ff8a80);
-  --warning: light-dark(#9a5700, #eab05e);
-  --favorite: light-dark(#ad2f63, #ee9abf);
   --shadow: rgb(53 51 50 / 0.3);
   --backdrop: rgb(0 0 0 / 0.6);
 }
@@ -123,8 +120,15 @@ h1 a {
   margin: 24px 0 4px;
 }
 
-/* The first one, below the Title or the Tabs, which already have their space */
-:is(#content, #content > *, #content > * > :first-child) > .section:first-child {
+/* The space between the fields of a form is already there. */
+.form > .section {
+  margin: 10px 0 -10px;
+}
+
+/* The first one, below the Title, the Tabs or the title of a dialog, which already have their space */
+:is(#content, #content > *, #content > * > :first-child) > .section:first-child,
+.form > .section:first-child,
+.dialog-header + .section {
   margin-top: 0;
 }
 
@@ -244,12 +248,8 @@ button.main:enabled {
 
 /* The button that opened the Side bar or a menu, while it is open */
 .main-menu[aria-expanded="true"],
-.action-item [aria-expanded="true"] {
+.front > [aria-expanded="true"] {
   background: var(--accent-soft);
-}
-
-.icon-button:has(> [data-icon="delete"]):enabled {
-  color: var(--problem);
 }
 
 /* An icon button that stays on */
@@ -259,13 +259,13 @@ button.main:enabled {
 }
 
 /* The days of the week, in one row. Each one is a radio button or a checkbox that covers its label. */
-.choose-weekday {
+.week-planner {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 
-.choose-weekday label {
+.week-planner label {
   position: relative;
   display: grid;
   place-items: center;
@@ -274,7 +274,7 @@ button.main:enabled {
   background: var(--raised);
 }
 
-.choose-weekday input {
+.week-planner input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -283,25 +283,25 @@ button.main:enabled {
   cursor: pointer;
 }
 
-.choose-weekday label:has(:checked) {
+.week-planner label:has(:checked) {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
 }
 
 /* A tap shows the next option. All of them are there, so it is as wide as the widest one. */
-.cyclable-selection {
+.cycle-button {
   display: grid;
   align-items: center;
   background: var(--raised);
   text-align: left;
 }
 
-.cyclable-selection > span {
+.cycle-button > span {
   grid-area: 1 / 1;
 }
 
-.cyclable-selection > :not(.chosen) {
+.cycle-button > :not(.chosen) {
   visibility: hidden;
 }
 
@@ -319,24 +319,20 @@ button.main:enabled {
 }
 
 /* It is turned to look to the other sides. */
-[data-icon="arrow_down"] {
-  mask-image: url("icons/arrow_down.svg");
+[data-icon="arrow"] {
+  mask-image: url("icons/arrow.svg");
 }
 
 [data-icon="check"] {
   mask-image: url("icons/check.svg");
 }
 
-[data-icon="check_box"] {
-  mask-image: url("icons/check_box.svg");
+[data-icon="checkbox"] {
+  mask-image: url("icons/checkbox.svg");
 }
 
-[data-icon="check_box_filled"] {
-  mask-image: url("icons/check_box_filled.svg");
-}
-
-[data-icon="check_box_outline_blank"] {
-  mask-image: url("icons/check_box_outline_blank.svg");
+[data-icon="checkbox_toggled"] {
+  mask-image: url("icons/checkbox_toggled.svg");
 }
 
 [data-icon="close"] {
@@ -359,20 +355,20 @@ button.main:enabled {
   mask-image: url("icons/favorite.svg");
 }
 
-[data-icon="favorite_filled"] {
-  mask-image: url("icons/favorite_filled.svg");
-}
-
 [data-icon="home"] {
   mask-image: url("icons/home.svg");
+}
+
+[data-icon="info"] {
+  mask-image: url("icons/info.svg");
 }
 
 [data-icon="menu"] {
   mask-image: url("icons/menu.svg");
 }
 
-[data-icon="priority_high"] {
-  mask-image: url("icons/priority_high.svg");
+[data-icon="swap"] {
+  mask-image: url("icons/swap.svg");
 }
 
 /* Load all of them with the page. Later, there can be no connection when one is needed. */
@@ -380,38 +376,11 @@ body::after {
   content: "";
   position: absolute;
   mask-image:
-    url("icons/add.svg"), url("icons/arrow_down.svg"), url("icons/check.svg"),
-    url("icons/check_box.svg"), url("icons/check_box_filled.svg"),
-    url("icons/check_box_outline_blank.svg"), url("icons/close.svg"), url("icons/delete.svg"),
-    url("icons/drag_handle.svg"), url("icons/edit.svg"), url("icons/favorite.svg"),
-    url("icons/favorite_filled.svg"), url("icons/home.svg"), url("icons/menu.svg"),
-    url("icons/priority_high.svg");
-}
-
-/* The heart of a favorite, after its name. The last word goes with it to the next line. */
-.favorite-mark {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  color: var(--favorite);
-  vertical-align: -2px;
-}
-
-.keep {
-  white-space: nowrap;
-}
-
-/* A value outside of its limits. The exclamation stands on the line of the text, and is as tall. */
-.warning-mark {
-  color: var(--warning);
-}
-
-.warning-mark .icon {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-left: -0.2em;
-  vertical-align: -0.125em;
+    url("icons/add.svg"), url("icons/arrow.svg"), url("icons/check.svg"),
+    url("icons/checkbox.svg"), url("icons/checkbox_toggled.svg"), url("icons/close.svg"),
+    url("icons/delete.svg"), url("icons/drag_handle.svg"), url("icons/edit.svg"),
+    url("icons/favorite.svg"), url("icons/home.svg"), url("icons/info.svg"),
+    url("icons/menu.svg"), url("icons/swap.svg");
 }
 
 /* So it is hard to tap the wrong one */
@@ -503,10 +472,14 @@ body::after {
   text-overflow: ellipsis;
 }
 
-/* What opens next to a button, where popover.js places it */
+/*
+ * What opens next to a button, where popover.js places it. Without `height`, a browser gives it
+ * `fit-content`, and then Safari makes a grid as high as the screen.
+ */
 .popover {
   position: fixed;
   inset: auto;
+  height: auto;
   margin: 0;
   padding: 0;
   overflow: auto;
@@ -601,16 +574,16 @@ body::after {
     background: var(--accent-soft);
   }
 
-  .handle:hover:enabled {
+  :is(.handle, .checkbox):hover:enabled {
     background: none;
   }
 
   .toggle-button[aria-pressed="true"]:hover:enabled,
-  .choose-weekday label:has(:checked):hover {
+  .week-planner label:has(:checked):hover {
     background: var(--accent-hover);
   }
 
-  :is(.dropdown, .cyclable-selection):hover:enabled {
+  :is(.dropdown, .cycle-button):hover:enabled {
     background: var(--raised);
   }
 
@@ -631,38 +604,35 @@ body::after {
     color: var(--on-accent);
   }
 
-  /* All of the line gets the color, and not only its text. Its checkbox has its own. */
-  .open:hover:enabled {
+  /* All of the item gets the color, and not only its text. */
+  .texts:hover:enabled {
     background: none;
   }
 
-  .front:has(> .open:hover:enabled) {
+  .front:has(> .texts:hover:enabled) {
     background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
   }
 
   .swipe > .icon-button:hover:enabled {
     background: none;
   }
-
-  .swipe.far > .icon-button:hover:enabled {
-    background: var(--problem);
-  }
 }
 
 /* The same on a phone, while it is tapped, instead of the box that the browser shows around it */
-.open,
+.texts,
+.checkbox,
 .side-bar a {
   -webkit-tap-highlight-color: transparent;
 }
 
-.table-line:not(.swiping) > .front:has(> .open:active:enabled),
+.item:not(.swiping) > .front:has(> .texts:active:enabled),
 .side-bar nav > a:not([aria-current="page"]):active {
   background: color-mix(in srgb, var(--accent-soft), var(--text) 10%);
 }
 
 :focus-visible,
 .date-field:focus-within,
-.choose-weekday label:has(:focus-visible) {
+.week-planner label:has(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -674,7 +644,7 @@ body::after {
 }
 
 /* Inside of what is cut at its edges */
-:is(.table-line button, .action-menu button, .side-bar a, .tabs a):focus-visible {
+:is(.item button, .side-bar a, .tabs a):focus-visible {
   outline-offset: -2px;
 }
 
@@ -746,16 +716,16 @@ body::after {
 }
 
 /*
- * It has cards and inputs like a page does, so it has the same background. Everything in it is 24 px
+ * It has cards and inputs like a page does, so it has the same background. Everything in it is 16 px
  * from its sides.
  */
 dialog {
   width: min(100vw - 24px, 416px);
   max-width: none;
   max-height: calc(100dvh - 24px);
-  padding: 0 24px 24px;
+  padding: 0 16px 16px;
   overscroll-behavior: contain; /* at its end, the page behind does not scroll */
-  scroll-padding: 70px 0 80px; /* the title and the buttons, which stay in place */
+  scroll-padding: 58px 0 72px; /* the title and the buttons, which stay in place */
   border: 0;
   border-radius: 12px;
   background: var(--bg);
@@ -787,7 +757,7 @@ dialog:focus-visible {
 .dialog-header {
   top: 0;
   margin-bottom: 4px;
-  padding: 14px 0 8px;
+  padding: 6px 0 8px;
   align-items: start;
   justify-content: space-between;
   gap: 4px;
@@ -798,7 +768,7 @@ dialog:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* Its icon, and not the space around it, is at 24 px, like above it. */
+/* Its icon, and not the space around it, is at 16 px, like above it. */
 .dialog-header .icon-button {
   margin-right: -10px;
 }
@@ -830,7 +800,7 @@ html:has(#content > * > .tool-bar:last-child) {
 }
 
 dialog > .tool-bar {
-  padding-bottom: 24px;
+  padding-bottom: 16px;
 }
 
 /* Delete and the ones that stay on go at the left, far from the others. */
@@ -840,26 +810,45 @@ dialog > .tool-bar {
 
 /* Lists */
 
-/* Each item is a surface of its own. It can have a handle or a checkbox at the left. */
-.action-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 4px 8px 4px 16px;
+/* Each item is a surface of its own, or all of them are together in one, with lines between them. */
+.list {
+  overflow-wrap: anywhere;
+}
+
+.list:not(.grouped) > .item + .item {
+  margin-top: 8px;
+}
+
+.grouped {
+  overflow: clip;
   border-radius: 12px;
   background: var(--surface);
 }
 
-:is(.action-list, .sortable-action-list) > .action-item {
-  margin-bottom: 8px;
+.grouped > .item + .item {
+  border-top: 1px solid var(--border);
 }
 
-.action-item:has(.handle, .checkbox) {
-  padding-left: 4px;
+/* What moves with a swipe: maybe a handle, a checkbox, the text, and maybe the button of a menu */
+.front {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  border-radius: 12px;
+  background: var(--surface);
 }
 
-.action-item .icon-button {
+.grouped .front {
+  min-height: 44px;
+  border-radius: 0;
+}
+
+/* All of them have the same height: the first one has the space of its border. */
+.grouped > .item:first-child > .front {
+  padding-top: 1px;
+}
+
+.front .icon-button {
   color: var(--muted);
 }
 
@@ -867,139 +856,119 @@ dialog > .tool-bar {
   color: var(--accent);
 }
 
-/* The buttons of an item, one below the other, as wide as the button that opens them */
-.action-menu {
-  display: grid;
-}
-
-/*
- * A table: a surface with lines, from table.js. All of them have the same height: the first one has the
- * space of its border.
- */
-.table {
-  overflow: clip;
-  overflow-wrap: anywhere;
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.table > * + * {
-  border-top: 1px solid var(--border);
-}
-
-.table-line:first-child > .front {
-  padding-top: 1px;
-}
-
-.front {
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-}
-
-.front > .checkbox {
+.front > .icon-button:first-child {
   margin-left: 4px;
 }
 
-.open {
+.front > [aria-expanded] {
+  margin-right: 4px;
+}
+
+.texts {
   display: grid;
   flex: 1;
   grid-template-columns: 1fr fit-content(50%);
   align-content: center;
   align-items: baseline;
+  align-self: stretch;
   gap: 0 12px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 0;
+  padding: 7px 16px; /* with a note, 56 px */
+  border-radius: inherit;
   background: none;
   text-align: left;
 }
 
-.checkbox + .open {
+.grouped .texts {
+  padding-block: 8px;
+}
+
+.icon-button + .texts {
   padding-left: 4px;
 }
 
-.checkbox[aria-checked="false"] + .open {
+.texts:has(+ .icon-button) {
+  padding-right: 4px;
+}
+
+.list:not(.grouped) .texts > :first-child {
+  font-weight: 700;
+}
+
+.grouped .checkbox[aria-checked="false"] + .texts {
   color: var(--muted);
 }
 
-.open > .value {
+.texts > .value {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.open > .note {
+.texts > .note {
   grid-column: 1 / -1;
 }
 
-/* A second text, at the right of the note, or of nothing */
-.open > .note:has(+ .note) {
+/* The Value note, at the right of the note, or of nothing */
+.texts > .note:has(+ .note) {
   grid-column: 1;
 }
 
-.open > .note.value {
+.texts > .note.value {
   grid-column: 2;
 }
 
 /*
- * A line to delete with a swipe to the left. Its button is next to it, out of sight, and moves with it.
- * Only `translate` changes, and for that each one has a layer of its own while it moves. Or else a
- * phone paints the line again each time, and does not keep up with the finger.
+ * An item to delete with a swipe to the left, which uncovers the button that is behind it. Only
+ * `translate` changes, and for that what moves has a layer of its own. Or else a phone paints it again
+ * each time, and does not keep up with the finger.
  */
 .swipe {
   position: relative;
+  isolation: isolate;
   overflow: clip;
 }
 
-.swipe > * {
-  transition: translate 0.15s;
-}
-
-.swiping > * {
-  transition: none;
-  will-change: translate;
+.list:not(.grouped) > .swipe {
+  border-radius: 12px;
 }
 
 .swipe > .front {
+  position: relative;
+  z-index: 1;
   touch-action: pan-y;
+  transition: translate 0.15s;
   -webkit-user-select: none;
   user-select: none;
 }
 
+.swiping > .front {
+  transition: none;
+  will-change: translate;
+}
+
 .swipe > .icon-button {
   position: absolute;
-  inset: 0 auto 0 100%;
+  inset: 0 0 0 auto;
   width: 56px;
   height: 100%;
   border-radius: 0;
 }
 
-/* The rest of what is uncovered, after the button */
-.swipe > .icon-button::after {
+/* It does not reach the left corners, or else its color is seen around what covers it. */
+.swipe.far::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 100%;
-  width: 100vw;
-  background: inherit;
+  inset: 0 0 0 12px;
+  background: var(--accent);
 }
 
 .swipe.far > .icon-button:enabled {
-  background: var(--problem);
   color: var(--on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swipe > * {
+  .swipe > .front {
     transition: none;
   }
-}
-
-.names {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .handle {
@@ -1014,7 +983,7 @@ dialog > .tool-bar {
   user-select: none;
 }
 
-.dragging button {
+.dragging .icon-button {
   visibility: hidden;
 }
 
@@ -1023,26 +992,24 @@ dialog > .tool-bar {
 }
 
 .dragged {
+  border-radius: 12px;
   outline: 2px solid var(--accent);
   opacity: 0.7;
 }
 
-/* The page */
-
-/* The parts of a page, with a main button at the right or not */
-.tabs {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+/* Inside of what is cut at its edges */
+.grouped > .dragged {
+  outline-offset: -2px;
 }
 
-/* The ones that do not fit are reached with a swipe. */
-.tabs > nav {
+/* The page */
+
+/* The parts of a page. The ones that do not fit are reached with a swipe. */
+.tabs {
   position: relative;
   display: flex;
   gap: 4px;
-  min-width: 0;
+  margin-bottom: 16px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -1063,34 +1030,75 @@ dialog > .tool-bar {
   font-weight: 600;
 }
 
-/* A dialog at the left of the screen, from its top to its bottom, to go to another page */
+/*
+ * To go to another page: a dialog that covers the screen, with the bar at its left. It is part of the
+ * page, from where the screen starts, because Safari paints the page behind its own bar, at the bottom
+ * of a phone. Something `fixed` is cut there, or its color fills all of that space. So it is higher
+ * than the screen, with 100 px for what is behind that bar.
+ */
 .side-bar {
-  inset: 0 auto 0 0;
-  width: 280px;
-  height: 100dvh;
+  --unseen: calc(100lvh - 100dvh + 100px);
+
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: calc(100dvh + var(--unseen));
   max-height: none;
   margin: 0;
-  padding: 0 12px 12px;
-  scroll-padding: 76px 0 0;
-  border-radius: 0 12px 12px 0;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
+  scroll-padding: 0;
+  border-radius: 0;
+  background: var(--backdrop);
 }
 
-/* It is where the one of the page is, and stays there when the rest scrolls. */
-.side-bar > h1 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: grid;
-  align-content: center;
-  min-height: 76px;
-  padding: 20px 12px 12px;
+.side-bar::backdrop {
+  background: none;
+}
+
+.side-bar > div {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  height: 100%;
   background: var(--bg);
   overflow-wrap: anywhere;
 }
 
-.side-bar > nav {
+/* It is where the Title bar of the page is, and stays there when the rest scrolls. */
+.side-bar header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 20px 24px 12px;
+}
+
+.side-bar h1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.side-bar img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+/* At its end, the last page is above what is not seen. */
+.side-bar nav {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: 4px;
+  min-height: 0;
+  padding: 0 12px calc(var(--unseen) + 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scroll-padding-bottom: calc(var(--unseen) + 12px);
 }
 
 .side-bar nav > a {
@@ -1135,74 +1143,34 @@ dialog > .tool-bar {
 }
 
 .card {
+  display: flex;
+  align-items: center;
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--surface);
   overflow-wrap: anywhere;
 }
 
-.card > .label {
+.card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* It is where the handle of an item is, and the text too. */
+.card > .icon {
+  margin: 0 14px 0 -2px;
+  color: var(--muted);
+}
+
+.card .label {
   color: var(--muted);
   font-size: 14px;
 }
 
-.card > .value {
+.card .value {
   font-size: 24px;
   font-weight: 600;
   line-height: 1.3;
-}
-
-/* A line of a Table, with a label, how much of its goal is done, and the bar below */
-.goal-bar {
-  padding: 14px 16px;
-}
-
-.goal-bar > .amounts {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.amounts > :first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.amounts > :last-child {
-  flex: none;
-  max-width: 50%;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-/* What is done, and then what is only planned */
-.bar {
-  position: relative;
-  margin: 6px 0;
-}
-
-.fill {
-  display: flex;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--bg);
-  overflow: clip;
-}
-
-.fill > .done {
-  background: var(--accent);
-}
-
-.fill > .planned {
-  background: var(--planned);
-}
-
-/* Where it starts and ends to be on track */
-.marks {
-  position: absolute;
-  inset-block: -2px;
-  border-inline: 2px solid color-mix(in srgb, var(--muted) 75%, var(--surface));
 }
 
 a {

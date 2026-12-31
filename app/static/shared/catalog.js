@@ -1,8 +1,8 @@
 import { SECTIONS } from "./catalog-components.js";
 import { createSection, element } from "./dom.js";
 import { createDropdown } from "./dropdown.js";
+import { createSearchList } from "./list.js";
 import { startPages } from "./pages.js";
-import { createSearchTable, createTableLine } from "./table.js";
 
 const MODES = [
   { value: "device", text: "Device" },
@@ -19,7 +19,7 @@ const frames = element("div", "frames");
 let isStarted = false;
 let pointed = null; // the frame that the user is moving, which the other one follows
 
-/** The address of a component: "Goal bar" is "goal-bar", which is also its class. */
+/** The address of a component: "Search bar" is "search-bar", which is also its class. */
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 
 // A frame has its mode in the address. The page has a choice, above its title.
@@ -112,21 +112,16 @@ function startCatalog() {
 /** Every name, with a search. A tap opens the component. */
 function showNames() {
   const items = SECTIONS.flatMap((section) =>
-    section.components.map(({ name, use }) => ({ name, note: use, section })),
+    section.components.map(({ name, use }) => ({
+      title: name,
+      value: element("span", "note", section.text),
+      note: use,
+      onOpen: () => (location.hash = `${section.name}/${slug(name)}`),
+    })),
   );
-  const table = createSearchTable(
-    "component",
-    ({ name, note, section }) =>
-      createTableLine({
-        title: name,
-        value: element("span", "note", section.text),
-        note,
-        onOpen: () => (location.hash = `${section.name}/${slug(name)}`),
-      }),
-    { isPage: true },
-  );
-  table.show(items);
-  return table.node;
+  const list = createSearchList("component", { isGrouped: true, isPage: true });
+  list.show(items);
+  return list.node;
 }
 
 /** The components of a section. `value` is the one of the address, if it has one. */

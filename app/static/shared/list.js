@@ -1,0 +1,137 @@
+import { createIconButton, createPageMessage, createSearchBar, element } from "./dom.js";
+import { matches } from "./format.js";
+import { closePopover, isPopoverOpen, openPopover } from "./popover.js";
+import { makeSortable } from "./sortable.js";
+import { makeSwipeable } from "./swipe.js";
+
+// Safari only knows that an item is being tapped, for its color, if something listens to the touches.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
+/** The title of an item as a text, because it can be an element */
+const nameOf = ({ title }) => title.textContent ?? title;
+
+/**
+ * A List. Each item is an object, where all but its `title` is optional:
+ *
+ * - `note` is a less important text below the title.
+ * - `value` is at the right of the title, and `valueNote` at the right of the note, or alone there.
+ * - `onOpen` makes the item a button, for example to open it in a dialog.
+ * - `check` is a Checkbox at its left, from `createCheckbox()`, to select it.
+ * - `actions` are the icon buttons of its menu, in this order: edit, swap and delete.
+ * - `onRemove` lets the user delete it with a swipe to the left, which asks `question` first. If it
+ *   returns false, the item stays.
+ *
+ * With `isGrouped`, the items are together in one surface, or else each one has its own.
+ *
+ * With `onMove`, the user can put them in order, with a handle at the left of each one. It receives the
+ * same objects in their new order, and saves it. If it returns false or fails, they go back to the last
+ * order that was saved.
+ *
+ * A Checkbox, a menu or a handle mean that the List is being edited, and then no item has a value.
+ * `empty` is the text when there are no items.
+ */
+export function createList(items, { isGrouped = false, onMove, empty = "There is nothing yet." } = {}) {
+  if (!items.length) return createPageMessage("empty", empty);
+  const isEdited = onMove || items.some(({ check, actions }) => check || actions?.length);
+  if (isEdited && items.some(({ value, valueNote }) => value || valueNote)) {
+    throw new Error("The items of a List that is being edited have no value.");
+  }
+  const rows = items.map((item) => createItem(item, Boolean(onMove)));
+  const list = element("ol", isGrouped ? "list grouped" : "list", ...rows);
+  if (onMove) makeSortable(list, items, onMove);
+  return list;
+}
+
+function createItem(item, isSortable) {
+  const { title, note, value, valueNote, onOpen, check, actions, onRemove } = item;
+  const name = nameOf(item);
+  const texts = element(
+    onOpen ? "button" : "div",
+    "texts",
+    element("span", "", title),
+    value && element("span", "value", value),
+    note && element("span", "note", note),
+    valueNote && element("span", "note value", valueNote),
+  );
+  if (onOpen) {
+    texts.type = "button";
+    texts.addEventListener("click", onOpen);
+  }
+  const moves = `Move ${name}. Drag it, or use the up and down keys.`;
+  const front = element(
+    "div",
+    "front",
+    isSortable ? createIconButton("drag_handle", moves, null, "handle") : null,
+    check,
+    texts,
+    actions?.length ? createActionsButton(name, actions) : null,
+  );
+  const row = element("li", "item", front);
+  if (onRemove) {
+    row.append(createIconButton("delete", `Delete ${name}`));
+    makeSwipeable(row, item.question ?? `Delete ${name}?`, onRemove);
+  }
+  return row;
+}
+
+/** The button of an item that opens the menu with its actions. */
+function createActionsButton(name, actions) {
+  const button = createIconButton("arrow", `Actions of ${name}`);
+  const menu = element("div", "", ...actions);
+  menu.setAttribute("role", "group");
+  menu.setAttribute("aria-label", `Actions of ${name}`);
+  button.setAttribute("aria-expanded", "false");
+
+  function closeWithKeyboard() {
+    button.focus(); // or else it would be nowhere
+    closePopover();
+  }
+
+  button.addEventListener("click", ({ detail }) => {
+    if (isPopoverOpen(button)) return closePopover();
+    openPopover(button, menu);
+    if (!detail) actions.find(({ disabled }) => !disabled)?.focus(); // the keyboard sends 0
+  });
+  // Before the action, which can ask something or open a dialog
+  menu.addEventListener("click", ({ detail }) => (detail ? closePopover() : closeWithKeyboard()), true);
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault(); // or else it also closes the dialog
+    closeWithKeyboard();
+  });
+  menu.addEventListener("focusout", ({ relatedTarget }) => {
+    const isInside = menu.contains(relatedTarget) || button.contains(relatedTarget);
+    if (relatedTarget && !isInside && isPopoverOpen(button)) closePopover();
+  });
+  return button;
+}
+
+/**
+ * A List with a Search bar above it, which only leaves the items with its text in their title or their
+ * note. `kind` is what it has, such as "item". Its `show` receives all the items, as `createList()` has
+ * them, once they are loaded. `action` is a button at the right of the search, such as a "+".
+ *
+ * With `isPage`, the browser keeps the search with the address of the page, so it is still there
+ * after a change, a reload or the back button.
+ */
+export function createSearchList(kind, { isGrouped = false, isPage = false, action } = {}) {
+  const result = element("div");
+  let search = (isPage && history.state?.search) || "";
+  let items = null; // until they are loaded
+
+  function show(newItems) {
+    items = newItems;
+    const found = items.filter((item) => matches(search, `${nameOf(item)} ${item.note ?? ""}`));
+    const empty = items.length ? `There is no ${kind} with this name.` : `There are no ${kind}s yet.`;
+    result.replaceChildren(createList(found, { isGrouped, empty }));
+  }
+
+  function onSearch(text) {
+    search = text;
+    if (items) show(items);
+    if (isPage) history.replaceState({ ...history.state, search }, "");
+  }
+
+  const filters = element("div", "filters", createSearchBar("Search", onSearch, search), action);
+  return { node: element("div", "", filters, result), show };
+}
