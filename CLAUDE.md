@@ -49,7 +49,7 @@ These are the ones that are easy to break without noticing, for any task:
 
 - **Never test with a database on `homeserver`.** A `.env` can point at the real one, so run the tests and the application as `testing.md` says.
 - **Every URL of the page is relative.** One that starts with "/" works here and fails on the server.
-- **Use the components, sizes and colors that exist**, and do not choose another value because it looks better.
+- **Use the components, sizes and colors that exist**, with their names, and do not choose another value because it looks better. Only what they cannot do can be [a new component](docs/styles/components.md#a-new-component), which follows the same rules and the owner approves first. A test checks it, also before an agent finishes. Never change the test so that it passes.
 - **Check the page at 375 px wide**, in light and dark mode. It is used on a phone.
 - **Real data and passwords are never committed.** On the server, passwords are only in `~/secrets`. Here, data goes in `data/` and passwords in `.env`, which `.gitignore` and `.dockerignore` both exclude. Before each commit, check that `git status` shows neither.
 
@@ -76,6 +76,6 @@ Each project has one name in three forms, used the same way everywhere. The stat
 
 | Form         | Example           | Used for |
 | ------------ | ----------------- | -------- |
-| `<title>`    | `Weather Station` | Title of the page, card on the home page |
+| `<title>`    | `Weather Station` | Main title of the page, card on the home page |
 | `<name>`     | `weather-station` | Repository and folder, Compose service, container, Docker image (`<name>:latest`), URL path (`/<name>/`), icon on the home page (`<name>.svg`), environment file on the server (`~/secrets/<name>.env`) |
 | `<database>` | `weather_station` | Database, database user |

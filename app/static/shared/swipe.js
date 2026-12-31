@@ -1,5 +1,6 @@
 const START = 8; // pixels until it is a swipe, and not a tap
-const FAR = 0.5; // the part of the row that has to be swiped to ask without a tap on the button
+const REST = 12; // pixels of the row that are always seen, over the color of its last corners
+const FAR = 1 / 3; // the part of the row that has to be swiped to ask without a tap on the button
 
 let opened = null; // the row that shows its button, as { row, close }
 
@@ -10,23 +11,27 @@ document.addEventListener("pointerdown", ({ target }) => {
 
 /**
  * Swipe a row to the left to uncover its delete button, or further to ask at once. The row has two
- * children: what moves, and the button behind it, which the keyboard can also reach. `onRemove` is
- * called after a yes. If it returns false, the row goes back to its place.
+ * children: its content, which moves, and the button, which stays behind it, at the right. The keyboard
+ * can also reach it. `onRemove` is called after a yes. If it returns false, the row goes back to its
+ * place.
+ *
+ * To be smooth on a phone, a move only changes `translate`, which needs no layout and no painting. So
+ * nothing is measured while it moves, and no size changes.
  */
 export function makeSwipeable(row, question, onRemove) {
   const [front, button] = row.children;
   let start = null; // where the pointer went down, and where the row was
   let isSwiping = false;
   let position = 0;
+  let width = Infinity; // of the row, from when the swipe starts
   let ignoresClick = false;
   row.classList.add("swipe");
 
-  const isFar = () => -position > row.offsetWidth * FAR;
+  const isFar = () => -position > width * FAR;
 
   function move(x) {
-    position = Math.min(x, 0);
+    position = Math.min(Math.max(x, REST - width), 0);
     front.style.translate = `${position}px`;
-    row.style.setProperty("--uncovered", `${-position}px`);
     row.classList.toggle("far", isFar());
   }
 
@@ -57,7 +62,10 @@ export function makeSwipeable(row, question, onRemove) {
   }
 
   front.addEventListener("pointerdown", (event) => {
+    ignoresClick = false;
     if (!event.isPrimary || event.button) return;
+    // The handle moves the row to another place, and the menu of its actions is above the list.
+    if (event.target.closest(".handle, .popover")) return close();
     ignoresClick = position < 0; // a tap on an open row only closes it
     start = { x: event.clientX, y: event.clientY, position };
   });
@@ -71,10 +79,12 @@ export function makeSwipeable(row, question, onRemove) {
       if (Math.abs(y) > Math.abs(x)) return stop();
       isSwiping = true;
       ignoresClick = true;
+      width = row.offsetWidth;
+      start.x += Math.sign(x) * START; // or else the row jumps when it starts
       row.classList.add("swiping");
       front.setPointerCapture(event.pointerId);
     }
-    move(start.position + x);
+    move(start.position + event.clientX - start.x);
   });
 
   front.addEventListener("pointerup", () => {

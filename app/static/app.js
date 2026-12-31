@@ -1,28 +1,31 @@
 import { addEntry, showEntries } from "./entries.js";
 import { addItem, showItems } from "./items.js";
 import { showOverview } from "./overview.js";
-import { iconButton } from "./shared/dom.js";
+import { createIconButton } from "./shared/dom.js";
 import { startPages } from "./shared/pages.js";
-import { showStyles } from "./shared/styles.js";
 
 /** The main button of a page that has a "+". */
 const createAdd = (label, add) => (reload) =>
-  iconButton("add", label, () => add(reload), "primary");
+  createIconButton("add", label, () => add(reload), "main");
 
 // EXAMPLE: replace with the title and the pages of this project. shared/pages.js explains them.
 startPages({
-  title: "Project Name",
-  main: { show: showOverview },
-  tabs: [
+  mainTitle: "Project Name",
+  main: { title: "Overview", show: showOverview },
+  pages: [
     {
       name: "entries",
-      text: "Entries",
+      title: "Entries",
+      note: "A value for each day",
       show: showEntries,
       action: createAdd("New entry", addEntry),
     },
-  ],
-  admin: [
-    { name: "items", text: "Items", show: showItems, action: createAdd("New item", addItem) },
-    { name: "styles", text: "Styles", show: showStyles },
+    {
+      name: "items",
+      title: "Items",
+      note: "What the overview shows, and its order",
+      show: showItems,
+      action: createAdd("New item", addItem),
+    },
   ],
 });

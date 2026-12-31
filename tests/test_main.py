@@ -42,8 +42,12 @@ def test_entry_is_added_replaced_and_deleted():
     save(second, 20)
     save(second, 25)
     assert main.list_entries() == [{"day": second, "value": 25}, {"day": first, "value": 10}]
+    assert main.list_entries(limit=1) == [{"day": second, "value": 25}]
+    assert main.get_entry(second) == {"day": second, "value": 25}
     main.delete_entry(second)
     main.delete_entry(second)  # a phone can lose the answer, and send it again
+    with pytest.raises(HTTPException):
+        main.get_entry(second)
     assert main.list_entries() == [{"day": first, "value": 10}]
 
 

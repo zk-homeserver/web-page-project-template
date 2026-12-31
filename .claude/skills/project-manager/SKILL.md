@@ -38,7 +38,7 @@ Say which one you chose, in one sentence.
     - **If `project/status.md` says that the project is not set up**, follow `docs/technical/set-up.md` first. Ask what its step 2 says as part of the questions below.
     - **In any other project**, read `project/spec.md`, and look at what is new in the template, with `git fetch template` and `git log --oneline HEAD..template/main`. If there is something, propose to bring it first, with the skill `update-from-template`. Then create the branch, as `CLAUDE.md` says, and write the change in "Now" of `project/status.md`.
 2. Read what the owner gave you. If there is a sample of data, start `data-analyst` with its path. If a decision depends on something outside the project, start `researcher` with one question. Do not use them if there is nothing to find out.
-3. Compare the request with the components in `docs/styles/components.md`. The page "Styles" shows most of them. Use their names with the owner and in `spec.md`. **If something needed is not there**, or two reasonable ways would look very different, start `designer`. One designer for everything, so that it fits together.
+3. Compare the request with the components in `docs/styles/components.md`. The owner can see them in the catalog, `http://homeserver/catalog/`. Use their names with the owner and in `spec.md`, such as "a List with a Search bar". **If nothing there is enough**, in the order of "A new component" in that document, or two reasonable ways would look very different, start `designer`. One designer for everything, so that it fits together.
 4. Ask the owner everything that is open, in as few rounds as possible. Number the questions and recommend an answer for each, so that "yes" is enough. Look up the facts yourself, and only ask for decisions.
 5. Show the ideas of the designer. The mockups need a server, so start it in the background as `designer.md` says, in `.claude/agents/`, open them in the browser of the app, and stop it after the owner chooses. Give the options in a few words, with the recommended one. You can add your opinion, but do not leave out an option. The owner can also ask for another round, or for none of them.
 6. Change `project/spec.md` so that it describes the project as it will be with this change: what it is for, the words that it uses, each page and what can be done in it, with a drawing in text of the ones that are not obvious, the data, and the decisions with their reasons. Say what it does and not how it is built. It is committed, so it has no real data.
@@ -50,7 +50,7 @@ Say which one you chose, in one sentence.
 1. Start `planner`. Tell it what is not included, and which mockup the owner chose, because `spec.md` does not say it. Take its questions to the owner.
 2. Start `checker` to check the plan. Send what has to be fixed to the same planner. Two rounds at most.
 
-**Stop. The owner approves `plan.md`.** Give the steps in one line each, and what the planner decided. Then commit it, with `project/design/`. From there, the changes of the step that is being built are the only ones without a commit, so `git diff` shows just them.
+**Stop. The owner approves `plan.md`.** Give the steps in one line each, and what the planner decided. If it has a new component, add to its decision in `spec.md` what the tests have to accept, which the planner says, or a developer later. Then commit it, with `project/design/`. From there, the changes of the step that is being built are the only ones without a commit, so `git diff` shows just them.
 
 ## 3. Build
 

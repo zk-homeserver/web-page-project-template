@@ -16,7 +16,7 @@ The template is a small working page with an example, which shows some data and 
 
     Attach the icon as an SVG file, in a single color and with a transparent background, and a small sample of the real data if you can, because the tables depend on its exact format.
 
-    [`components.md`](../styles/components.md) has the parts that a page can have, to describe it with the same words.
+    The catalog, `http://homeserver/catalog/`, shows the parts that a page can have. Describe yours with the same names, such as "a List with a Search bar". [`components.md`](../styles/components.md) says when to use each one.
 
     To have it done by the team of agents, start the message with `/project-manager`. [`team.md`](./team.md) explains how it works.
 

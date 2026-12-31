@@ -1,0 +1,17 @@
+name: catalog
+
+services:
+  catalog:
+    build:
+      context: ..
+      dockerfile: catalog/Dockerfile
+    image: catalog:latest
+    container_name: catalog
+    restart: unless-stopped
+
+    networks:
+      - proxy_network
+
+networks:
+  proxy_network:
+    external: true

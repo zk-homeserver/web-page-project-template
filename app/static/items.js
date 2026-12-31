@@ -1,45 +1,44 @@
 import { api, loadForDialog } from "./shared/api.js";
 import {
-  createRow,
+  createField,
+  createIconButton,
+  createNameInput,
+  createProblemMessage,
+  createSaveButton,
   element,
-  field,
-  iconButton,
-  nameInput,
   newId,
   openFromPage,
-  problemText,
-  saveButton,
   sendFromPage,
   showDialog,
 } from "./shared/dom.js";
-import { createSortableList } from "./shared/sortable.js";
+import { createList } from "./shared/list.js";
 
-/** EXAMPLE: a page with a list in the order that the user chooses. */
+/** EXAMPLE: a page with a List to edit, in the order that the user chooses. */
 export async function showItems(reload) {
   const items = await api("items");
-  if (!items.length) return element("p", "note", "There are no items yet");
-  const problem = problemText();
+  const problem = createProblemMessage();
 
-  function createItem({ id, name }, handle) {
+  const rows = items.map(({ id, name }) => {
     const edit = () => openFromPage(() => openItem(id), reload);
     const remove = async () => {
       if (!confirm(`Delete ${name}?`)) return;
       const change = () => api(`items/${id}`, { method: "DELETE" });
       if (await sendFromPage(change, problem, name)) reload();
     };
-    const buttons = [
-      iconButton("edit", `Edit ${name}`, edit),
-      iconButton("delete", `Delete ${name}`, remove),
+    const actions = [
+      createIconButton("edit", `Edit ${name}`, edit),
+      createIconButton("delete", `Delete ${name}`, remove),
     ];
-    return createRow(name, "", buttons, handle);
-  }
+    return { id, title: name, actions };
+  });
 
   function saveOrder(ordered) {
     const body = { ids: ordered.map(({ id }) => id) };
     return sendFromPage(() => api("items/order", { method: "PUT", body }), problem, "Items");
   }
 
-  return element("section", "", problem, createSortableList(items, createItem, saveOrder));
+  const list = createList(rows, { onMove: saveOrder, empty: "There are no items yet." });
+  return element("section", "", problem, list);
 }
 
 /** The "+" of that page. */
@@ -54,19 +53,19 @@ async function openItem(existingId) {
   if (!items) return;
   const item = items.find(({ id }) => id === existingId);
   if (existingId && !item) throw new Error("This does not exist any more.");
-  return showDialog(item ? "Edit item" : "New item", ({ icons, send }) => {
+  return showDialog(item ? "Edit item" : "New item", ({ toolBar, send }) => {
     const id = existingId ?? newId(); // now, and not on each attempt to save it
-    const name = nameInput(item?.name);
+    const name = createNameInput(item?.name);
     name.autocomplete = "off";
     name.autofocus = !item;
-    const form = element("form", "form", field("Name", name));
+    const form = element("form", "form", createField("Name", name));
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       send(() => api(`items/${id}`, { method: "PUT", body: { name: name.value } }));
     });
 
-    icons.append(saveButton("Save item", form));
+    toolBar.append(createSaveButton("Save item", form));
     return [form];
   });
 }

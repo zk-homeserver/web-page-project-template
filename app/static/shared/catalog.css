@@ -1,0 +1,92 @@
+/* Only for the catalog. What a component needs is in style.css. */
+
+/* On a computer, light and dark side by side, each one in a frame as wide as a phone */
+body.both {
+  max-width: none;
+  padding: 0;
+}
+
+body.both > :not(.frames) {
+  display: none;
+}
+
+.frames {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  height: 100dvh;
+}
+
+.frames > iframe {
+  width: 456px; /* the page, and the scrollbar of a computer */
+  border: 0;
+}
+
+.component + .component {
+  margin-top: 48px;
+}
+
+.component > code {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* What style.css gives to the parts of a page, which here are in a sample */
+.component > div > :is(.pair, .list) + :is(.cards, .list) {
+  margin-top: 16px;
+}
+
+/* The name of a sample, below a line that separates it from the one above */
+.scenario {
+  margin: 20px 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* A small screen, for what stays at an edge of the page */
+.screen {
+  max-height: 220px;
+  padding: 0 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.icon-name {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 44px;
+  height: 20px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+.text-22 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.text-20 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.text-18 {
+  font-size: 18px;
+  font-weight: 700;
+}

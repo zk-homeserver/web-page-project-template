@@ -8,20 +8,21 @@ The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and 
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
-| `pages.js`              | `startPages()` opens each page from the address, such as `#entries`. Also the tabs, the admin menu, the row of the day that stays, and the main button of the page |
-| `styles.js`             | The page "Styles": most of the components, with made-up data, to see how they look |
-| `table.js`, `swipe.js`  | Tables, and their lines that are deleted with a swipe |
-| `dropdown.js`           | Dropdowns |
-| `day.js`                | The row of the day, and the address of a page with a day |
-| `sortable.js`           | A list to move its items, by dragging them or with the keyboard |
+| `pages.js`, `page.js`   | `startPages()` opens each page from the address, such as `#entries`. It makes everything that is above the content: the Title bar, the Main menu, the Title with its main button, the Date picker that stays, and the Tabs. The Title bar and the Title are together in what stays at the top, which is what `keepAtTop()` does |
+| `list.js`               | List, a List with a Search bar, and Load more. It uses `sortable.js` to move the items, and `swipe.js` to delete one |
+| `dropdown.js`           | Dropdown |
+| `popover.js`            | What opens next to a button: the list of a Dropdown, and the menu of an item. The Main menu is a dialog, and uses only its place |
+| `day.js`                | Date picker, and the address of a page with a day |
 | `api.js`                | Requests. One that reads waits until the changes that are being sent have ended |
-| `dom.js`, `format.js`   | Elements, icons, fields, one line entries, searches, checkboxes, buttons that stay on, bars, headings, rows and dialogs, and the text of dates and numbers |
+| `dom.js`                | All the other components, and how a change is sent |
+| `format.js`             | The text of dates and numbers |
+| `catalog.html`, and the other files called `catalog` | The [catalog](./testing.md#the-catalog) of components. The page does not use them. Its samples are in `catalog-components.js` |
 
 The ones of the project are in `app/static/`, next to that folder:
 
 | File                    | Purpose |
 | ----------------------- | ------- |
-| `app.js`                | The first one that the browser runs. It calls `startPages()` with the title and the pages |
+| `app.js`                | The first one that the browser runs. It calls `startPages()` with the Main title and the pages |
 | A module for each page  | What the page shows, and its dialogs. It uses the shared ones, as `./shared/dom.js` |
 | `style.css`             | Only what the page needs and the shared one does not have. It is loaded after it, and uses its colors |
 | `icons/`                | The icons that only this project has |
@@ -33,13 +34,21 @@ The ones of the project are in `app/static/`, next to that folder:
 - **The server only has HTTP**, so the browser disables `crypto.randomUUID`, service workers, the clipboard and the wake lock there. They do work on `localhost`, which hides the problem. `newId()` makes the ids.
 - **Add text with `element()`**, never with `innerHTML`.
 - **Safari on an iPhone ignores the `min-height` of a date input**, and nothing on the development PC shows it. It needs `appearance: none`.
+- **What follows the finger only changes `translate`**, on something with `will-change`. Measuring the page or changing a size on each move is fast on the development PC, and slow on a phone.
+- **Safari paints one color behind the clock of an iPhone, and one behind its own bar.** Nothing of the page can be there while something `fixed` is at that edge, and nothing on the development PC shows it. Safari reads the color from the background of what is `fixed` or `sticky` there, which is the Title in a page. For a dialog it would keep the one of the page, so `openDialog()` adds a `screen-edge` at the top and at the bottom, with `--dimmed`. These rules are not documented: they come from [`fixedContainerEdges()`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/LocalFrameView.cpp), in the code of WebKit.
+- **The page behind a dialog is held by stopping the finger**, which `openDialog()` does. Since Safari 26, `overflow: hidden` is not enough on an iPhone ([bug 299084](https://bugs.webkit.org/show_bug.cgi?id=299084)), and nothing on the development PC shows it. While the keyboard is open the finger is not stopped, or else the end of a dialog could not be reached.
+- **What opens as a popover is not a grid, and has `height: auto`.** Or else Safari makes it as high as the screen ([bug 260461](https://bugs.webkit.org/show_bug.cgi?id=260461)).
+- **A dialog is opened with `openDialog()`**, which `showDialog()` already does. With only `showModal()`, the browser gives the focus to its first button, and an iPhone highlights it.
 
 ## Addresses
 
-- The title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works. An address that does not exist opens the main page.
+- The Main title opens the main page. Each of the others has its name in the address, after "#", so it survives a reload and the back button works. An address that does not exist opens the main page.
+- A tab has its name after the one of its page, such as `#entries/week`. Without it, the first one opens.
 - An address can have something more after a "/", such as an id or a day, and the page receives it. `dayAddress()` makes the one of a day, and `addressDay()` reads it.
-- **A page that loads again for each day has `hasDay` in `app.js`.** The row of the day is then in the place of the tabs, in `#bar`, which stays, and the page receives the day. In the content, a date that is being typed would be lost.
-- The link of the home icon is `../`, so on the development PC it only reloads the page.
+- **A period that is chosen in a Dropdown** goes there too, such as `#entries/90`. Its `onChange` changes `location.hash`, and the page receives it. Two dates go there as `#entries/2026-12-05..2026-12-31`, with `history.replaceState()`, which does not load the page again while one of them is being typed.
+- **How many items a page with Load more shows** is in the state of the browser for that address, like the text of a Search bar. The page asks the API for one more than `loadedCount()`, and that one only says if there are more.
+- **A page that loads again for each day has `hasDay` in `app.js`.** The Date picker is then between the Title and the Tabs, where it stays, and the page receives the day. In the content, a date that is being typed would be lost.
+- The link of the home icon, in the Main menu, is `../`, so on the development PC it only reloads the page.
 
 ## Changes
 
