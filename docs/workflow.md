@@ -13,7 +13,7 @@ How a project is organized: who each file belongs to, the folder that says what 
 
 - **A project does not change a file of the template.** What has to be different is proposed to the owner for the template, and arrives with the next [update](#updates-from-the-template). If it cannot wait, the owner decides if the project changes it too. It is then listed in `spec.md` until the template has it.
 - **Four files of the template have something of the project, which an update keeps:** `compose.yaml` and `.env.sample` have its name, and any variable of its own. `pyproject.toml` and `uv.lock` have any dependency of its own.
-- **What the project has of its own**, such as a chart that the template does not have, is in its own files, and is described in `spec.md` and not in `docs/`.
+- **A project starts from the template and builds around it.** What it has [of its own](./styles/components.md#a-new-component), such as a chart, or a component that it does in another way, is in its own files, and is described in `spec.md` and not in `docs/`.
 - **In the template itself**, `project/` and `README.md` are about the template, and what a project replaces in `app/` and `tests/` is a small example. Nothing in a folder called `shared` depends on that example, not even a test, because no project has it.
 
 ## The folder `project/`
@@ -66,7 +66,7 @@ What somebody needs to know before changing the project, and cannot see in the c
 
 - **It always describes the present**, as if it had always been like that. It has no versions, and nothing about what will come. A sentence that stops being true is corrected or deleted, and Git keeps the old one.
 - **On `main` it says what the project does today.** In the branch of a change, it says what the project does once that branch is merged. So a change starts here, and what the owner approves is the difference: `git diff main -- project/spec.md`.
-- It says what the project does, and not how it is built, which is in the code and in [`docs/technical/`](./technical/). The exception is what [the tests accept](./technical/testing.md#what-is-checked-about-the-styles) for a component of its own, which is added as soon as it is known.
+- It says what the project does, and not how it is built, which is in the code and in [`docs/technical/`](./technical/). The exception is what [the tests accept](./technical/testing.md#what-is-checked-about-the-styles) for what replaces a part of the template, which is added as soon as it is known.
 
 ### `pending.md`
 

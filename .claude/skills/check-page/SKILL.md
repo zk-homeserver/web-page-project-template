@@ -20,7 +20,7 @@ At 375 px wide, and then with a wide window, in light and in dark mode:
 
 - Nothing is wider than the screen: `document.documentElement.scrollWidth` is not more than `innerWidth`.
 - With no data, with one item, and with many. With the longest names and the largest numbers.
-- Each component is the right one for what it shows, and looks like in the catalog. `test_styles.py` only finds a size or a color that does not exist, and not one that belongs to another part, so measure it if in doubt. Buttons have about 44 px, and the text of an input at least 16 px.
+- Each component of the template is the right one for what it shows, and looks like in the catalog, except in what `project/spec.md` says. What the project has of its own works as well as "A new component" in `docs/styles/components.md` asks. `test_styles.py` does not know the size of each part, so measure it if in doubt. Buttons have about 44 px, and the text of an input at least 16 px.
 - There are no errors in the console, and no request failed.
 
 ## 3. How it is used

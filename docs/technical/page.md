@@ -4,7 +4,7 @@ How the page works inside. It is plain HTML, CSS and JavaScript modules, with no
 
 ## Modules
 
-The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and `icons/`. They belong to the template, so a project uses them and does not change them.
+The shared ones are in `app/static/shared/`, with `index.html`, `style.css` and `icons/`. They belong to the template, so a project uses them and does not change them. What it needs in another way goes in its own files, as ["A new component"](../styles/components.md#a-new-component) says.
 
 | Shared module           | Purpose |
 | ----------------------- | ------- |
@@ -24,7 +24,7 @@ The ones of the project are in `app/static/`, next to that folder:
 | ----------------------- | ------- |
 | `app.js`                | The first one that the browser runs. It calls `startPages()` with the Main title and the pages |
 | A module for each page  | What the page shows, and its dialogs. It uses the shared ones, as `./shared/dom.js` |
-| `style.css`             | Only what the page needs and the shared one does not have. It is loaded after it, and uses its colors |
+| `style.css`             | What the page has of its own, and what it changes of the shared one. It is loaded after it |
 | `icons/`                | The icons that only this project has |
 | `favicon.svg`           | The icon of the page |
 

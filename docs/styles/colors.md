@@ -1,8 +1,10 @@
 # Colors
 
-The Ash palette: warm, muted grays, with no pure white or black. The colors are defined at the top of `app/static/shared/style.css`, and a page uses no other ones, which the tests check. A new one is defined there for both modes, with `light-dark()`, and is added here and in the catalog, which shows all of them.
+The Ash palette: warm, muted grays, with no pure white or black. The colors are defined at the top of `app/static/shared/style.css`, and **they are where every project starts**. A new one of the template is defined there for both modes, with `light-dark()`, and is added here and in the catalog, which shows all of them.
 
-There is one exception: [a new component](./components.md#a-new-component) of a project can have a color that is not here, if these cannot show what it has to, such as the lines of a chart. It is defined in the `app/static/style.css` of the project, also with `light-dark()` and with a name of its own, and the decisions of its `project/spec.md` have that name and the reason.
+**A project can have colors of its own**, when these do not show well what it has to, such as the lines of a chart or the kinds of an entry. Each one is defined once in its `app/static/style.css`, with a name and for both modes, such as `--series-1: light-dark(#257de0, #6aa9f0)`, and is used with that name. A color written anywhere else would be wrong in one of the modes, so [the tests refuse it](../technical/testing.md#what-is-checked-about-the-styles). To give another value to one of the colors below, which changes all the page, the decisions of its `project/spec.md` also have to name it.
+
+What is below is how the template uses them.
 
 | Color | Use for |
 | ----- | ------- |

@@ -36,7 +36,7 @@ The more you say about what you do every day, and what bothers you today, the fe
 | **Project manager** | Asks you, starts the others and brings you what they find. It is your own session, with the skill `project-manager` | |
 | **Data analyst** | Studies your real data: its format, what is unusual, and how you use it | Use the web tools, and it is told to send nothing from the shell either |
 | **Researcher** | Answers one question about something outside the project, with sources. Only if needed | Run commands or change files. It is told not to read `data/` |
-| **Designer** | Proposes two or three ways to show something that the template does not have, with mockups | It is told not to change the application |
+| **Designer** | Proposes two or three ways to show something that the template does not have, or does not do well for this project, with mockups | It is told not to change the application |
 | **Planner** | Decides the database, the API and the steps | It is told to write only the plan |
 | **Developer** | Builds one step at a time, with its tests | It is told not to commit or push |
 | **Checker** | Looks for problems in the plan and in each step, and uses the page like you would | Use the tools to edit files, and it is told not to do it from the shell either. It only reports |
@@ -55,7 +55,9 @@ The more you say about what you do every day, and what bothers you today, the fe
 | 4. Finish | The checker does the final checks | Try it on the iPhone, and say what you do not like |
 | **Stop** | Everything is ready | **Create the pull request on GitHub, and merge it**, which deploys to the server. For a new project, say yes to the first push to `main` |
 
-The designer is used when you ask for something that the template does not have, such as a chart, or when there are very different ways to do it. If you want ideas and it was not used, ask for them.
+A page starts from the parts of the template, and has its own where they are not the best for it. Say it when you would like something in another way: that you prefer it is enough.
+
+The designer is used when the template does not have something, such as a chart, or does not do it well, or when there are very different ways to do it. If you want ideas and it was not used, ask for them.
 
 ## The files
 

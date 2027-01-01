@@ -55,9 +55,9 @@ The first one shows nothing, and the second one only what is described above. Th
 
 **Without any conflict, a page can still be broken**, for example because a component has another name.
 
-1. Run all the tests, as `docs/technical/testing.md` says. `test_page.py` finds a function that a page imports and has another name now, and `test_styles.py` a class, a size or a color that does not exist any more. Neither finds a function that is used in another way.
+1. Run all the tests, as `docs/technical/testing.md` says. `test_page.py` finds a function that a page imports and has another name now, and `test_styles.py` a class or a color that does not exist any more. Neither finds a function that is used in another way.
 2. Correct what the project needs in its own files, with what step 1 showed. Look for each old name in `app/` and `tests/`.
-3. Open every page, and do parts 2 and 3 of the skill `check-page`, because a component can also look or work in another way.
+3. Open every page, and do parts 2 and 3 of the skill `check-page`, because a component can also look or work in another way. Look first at the ones that the `app/static/style.css` of the project changes, which are in the decisions of its `spec.md`.
 4. If `Dockerfile` or the dependencies changed, test the image too.
 
 Commit this apart from the merge.
