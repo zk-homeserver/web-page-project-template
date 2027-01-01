@@ -69,7 +69,7 @@ One project at a time. The next one starts once the one before was used for a fe
     git checkout template/main -- . ':!project' ':!README.md' ':!app' ':!tests'
     ```
 
-    Then delete the old ones that it does not have any more, such as `SETUP.md`, `TEAM.md`, `PLAN.md` and `PROPOSAL.md`, and write the name in `compose.yaml` and `.env.sample`, and the dependencies of the project in `pyproject.toml`. The old page still works, and only the tests of the styles fail.
+    Then delete the old ones that it does not have any more, such as `SETUP.md`, `TEAM.md`, `PLAN.md` and `PROPOSAL.md`, and `tests/test_page.py`, because pytest does not accept two files with that name and the one in `tests/shared/` replaces it. Then write the name in `compose.yaml` and `.env.sample`, and the dependencies of the project in `pyproject.toml`. The old page still works, and only the tests of the styles fail.
 6. **Agree on what is refined**, and change `spec.md`. The owner approves it. From here it is like any big change, with its `plan.md`, in a new session in the folder of the project, which has its documents and agents.
 7. **Write its modules again with the ones in `shared/`**, one page at a time, and compare each one with its picture. Then delete the old ones, such as `dom.js`, `index.html` and `database.py`.
 8. **Merge with "Create a merge commit"**, and check the deployed page.
