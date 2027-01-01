@@ -6,7 +6,7 @@ The parts that a page is made of: their names, what each one is for, how it beha
 
 **Each name is the same everywhere:** here, in the catalog, in the function and in the class. A Search bar is made by `createSearchBar()`, and its class is `.search-bar`. So one sentence is enough to describe a page: "a List with a Search bar, and a tap opens the item in a Dialog, with a Week planner".
 
-**What these parts can do is always made with them**, and through their function, so that all the pages look and work the same. A new one is only for what they cannot do: ["A new component"](#a-new-component) says how to know it, and what it has to respect. [What the tests check](../technical/testing.md#what-is-checked-about-the-styles) finds most of what does not.
+**A page starts from these parts**, made by their function: they already work on a phone, in light and dark mode and with the keyboard, and the owner knows them from the other pages. **They are not its limit.** Where they do not do well what a project needs, it builds its own around them, as ["A new component"](#a-new-component) says. So what is below is how the parts of the template work, and not what a project can have.
 
 ## Everywhere
 
@@ -105,7 +105,7 @@ A List with a Search bar is made by `createSearchList()`. In a page, it needs `i
 
 ## Charts
 
-There is no component for them, because each one shows something different. A project makes its own, as [a new component](#a-new-component), and all of them look and work like this. [`sizes.md`](./sizes.md#parts) has their sizes.
+There is no component for them, because each one shows something different. A project makes its own, as [a new component](#a-new-component), and this is where each one starts. [`sizes.md`](./sizes.md#parts) has their sizes.
 
 **What it shows**
 
@@ -234,25 +234,27 @@ These classes only place what is inside of them. They go in `element()`, such as
 
 ## A new component
 
-A project can have one when it needs it. Before that, look in this order, and stop at the first one that is enough:
+The template is where a project starts, and then it builds around it. Look in this order, and stop at the first one that does it well:
 
 1. A component, as it is.
 2. One of its variants, such as a grouped List.
 3. Several of them together, such as a Dialog that has a List with a Search bar, placed with the classes of ["Without a function"](#without-a-function).
-4. A new component.
+4. Something of the project: a component that the template does not have, another one in the place of one that it has, or one of the template with another look.
 
-**The first three are not enough only if** something could not be seen, could not be done, or would need more taps in what is done every day. That another way looks better, or that an older project has it, is not a reason. In doubt, use what exists.
+**The first three are really considered, but they do not have to be impossible** to choose the last one. It is enough that the project is better with it: what it shows is easier to read, what is done often is faster, or the owner prefers it. Not having looked at what the template has is not a reason.
 
-The owner approves it before it is built, with a name that says what it is. If only one project needs it, it is in the files of that project, and the decisions of its `project/spec.md` say what it is for, and why the others were not enough.
+**It is in the files of the project**, and the ones of the template stay as they are, or else the updates would have conflicts. To change how a component looks, `app/static/style.css` has a rule for its class, which is loaded after the one of the template. An update can change that component, so look at it again after each one.
 
-**It is only different in what makes it new.** For the rest, it is like the others:
+**The owner approves it with the rest of `project/spec.md`**, whose decisions have its name, what it is for, and why it is not the one of the template. A detail that the owner would not notice, such as a space of its own, needs no decision.
 
-- Its sizes and colors are the ones of what is most similar.
-- Its buttons, fields and messages are the components, made by their functions.
-- It looks like them under the pointer, with the focus, disabled, while it loads, when it is empty and with an error.
+**It still has to work as well as the others:**
+
+- Its sizes and colors start from the ones of what is most similar.
+- The buttons, fields and messages in it are the components, when they do it well.
+- It is clear what it looks like under the pointer, with the focus, disabled, while it loads, when it is empty and with an error.
 - It does what ["Everywhere"](#everywhere) says.
 - Its function and its class have its name.
 
-If it needs an element that a component makes, such as an `<input>` for a slider, or a color of its own, the tests accept it once `spec.md` has it, as [`testing.md`](../technical/testing.md#what-is-checked-about-the-styles) says.
+If it makes an element that a component makes, such as an `<input>` for a slider, or changes the look of one, the tests accept it once `spec.md` names it, as [`testing.md`](../technical/testing.md#what-is-checked-about-the-styles) says.
 
 If every project can use it, it goes in the template: its function and its class in `app/static/shared/`, its samples in `catalog-components.js`, its section here with the same name, and its sizes in `sizes.md`. The tests fail while one of them is missing. Its samples have the cases that look different: normal, empty, with a long text, with an unknown value, disabled, while it loads, or with an error.

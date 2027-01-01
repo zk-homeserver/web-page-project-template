@@ -35,10 +35,10 @@ That the projects that already exist can also get what is new in the template wi
 
 - **It is done once for each project.** After that, the project gets updates like a new one.
 - **The components have their names since Dec 29, 2026**, and [the list](#the-names-that-changed) is below. If the owner wants to change one of them, it is before this, or else each project changes twice.
-- **Connecting and refining are one change** (Dec 31, 2026). The tests of the styles refuse almost all the code of the old pages, so they are written again anyway. Each project has one branch and one pull request.
+- **Connecting and refining are one change** (Dec 31, 2026). Almost all the code of the old pages makes by hand what the components do, so they are written again anyway. Each project has one branch and one pull request.
 - **Refining is only what bothers the owner today, and what the components make easy** (Dec 31, 2026). New features go to the `pending.md` of the project.
 - **Every project uses `startPages()`** (Dec 31, 2026). One with only one page has no Main menu.
-- **The look of the template is accepted** (Dec 31, 2026). A project keeps a part of its own only as ["A new component"](../docs/styles/components.md#a-new-component) says: if something could not be seen or done without it, or would need more taps every day.
+- **Each project starts from the look of the template, and builds around it** (Dec 31, 2026). It keeps a part of its own where it is better than what the template has, as ["A new component"](../docs/styles/components.md#a-new-component) says.
 - **The tables and the API stay as they are** (Dec 31, 2026), so that a deployment can be undone without touching the data. What needs new data is another pull request, later.
 - **The order** (Dec 31, 2026) is weight-logging, money-manager, workout-tracker and nutrition-journal. workout-tracker is after money-manager because its main page is the least like the template, and a mistake there can lose sets.
 

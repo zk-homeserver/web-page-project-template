@@ -4,7 +4,7 @@ What the template does today, and why it is like that. [`workflow.md`](../docs/w
 
 ## Purpose
 
-To start each small web page of the owner from something that already works: pages for one person, used every day on a phone, which run on a server at home. The template has what all of them share, so that they look and work the same, and the documents and agents to build one.
+To start each small web page of the owner from something that already works: pages for one person, used every day on a phone, which run on a server at home. The template has what all of them share, so that each one starts from parts that already work and look alike, and builds around them what it needs of its own. It also has the documents and agents to build one.
 
 ## Words
 
@@ -36,11 +36,12 @@ The example has two tables: `entry`, with one value for each day, and `item`, wi
 ## Decisions
 
 - **Each component has one name** (Dec 29, 2026), the same in the catalog, the documents, the function and the class. The owner describes a page with it, and an agent knows which part it is.
-- **The catalog is followed when it is possible, and a project can add what it cannot do** (Dec 31, 2026). A component that exists comes first, also if another way would look better. A new one is approved by the owner, and follows the same sizes, colors and behavior as the rest.
+- **A project considers the template first, and then builds around it** (Dec 31, 2026). Before, it could only have something of its own if the template could not do it at all, which was too strict. Now it is enough that the project is better with it, or that the owner prefers it. The files of the template still do not change in a project, or its updates would have conflicts.
 - **The texts of the catalog are the names of the parts** (Dec 29, 2026), such as "Label" or "Note", and not made-up data about a topic, so that the owner learns them.
 - **The catalog is on the server, in a container of its own** (Dec 29, 2026). The owner wanted commands to open it from the development PC, but on the server it can be opened at any moment, also on the phone. The application of the template is not deployed, because it needs a database. The nginx of the server does not have the files, because it only has what is in its own repository.
 - **The owner updates the catalog by hand** (Dec 29, 2026). The repository of the template stays public, so the runner of the server does not run its workflows.
 - **The styles are checked by a test, which also runs before an agent finishes** (Dec 29, 2026). A document alone is only an instruction. What needs judgment is for the `checker` agent.
+- **The test does not limit what a project adds** (Dec 31, 2026), such as its sizes and colors. What replaces a part of the template has to be named in its `spec.md`, which is how the test knows that the template was considered.
 - **A page on a computer has the size of a phone** (Dec 29, 2026). It is used on a phone, so there is only one look to design and check.
 - **A long List to read has "Load more"** (Dec 31, 2026). It was left out two days before, because no page of the template had it, but three projects did. A List to look for something has a Search bar.
 - **A period is chosen with a Dropdown, or with two Date fields for any other one** (Dec 31, 2026). Four projects had it, made in three ways.

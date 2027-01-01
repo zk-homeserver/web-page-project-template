@@ -6,7 +6,7 @@ uv run .claude/skills/test-database/database.py run uv run pytest
 ```
 
 - `tests/shared/test_page.py` checks the URLs, the files, the imports and the icons of the page.
-- `tests/shared/test_styles.py` checks that the page [follows the styles](#what-is-checked-about-the-styles).
+- `tests/shared/test_styles.py` checks that the page [starts from the template, and has no usual mistake](#what-is-checked-about-the-styles).
 - `tests/test_main.py` has the tests of the API. `tests/shared/database.py` gives them an empty database for each test, in a schema of its own, so the rest of the database stays as it is. **Without the temporary PostgreSQL below, they are skipped and prove nothing**, so run the tests as above.
 
 The first two need no database, so `uv run pytest tests/shared` is enough while only the look changes.
@@ -28,28 +28,25 @@ uv run .claude/skills/test-database/database.py stop
 
 ## What is checked about the styles
 
-`test_styles.py` reads the code, and fails when a page of the project:
+`test_styles.py` reads the code of the pages of the project. It always refuses what would be a mistake in any of them:
 
-- has a color or a size that is not in [`docs/styles/`](../styles/components.md), or a `var()` that does not exist,
-- makes by hand what a component makes, such as a button, an input, a `<select>` or a dialog, or uses the class of one,
-- opens a Dialog without a title,
-- changes how a component looks,
-- uses a class without a style, such as one that an update of the template renamed,
-- adds text as HTML, with `innerHTML`,
-- uses what only works with HTTPS, such as `crypto.randomUUID()`.
+- a color that is not defined with a name for both modes, in [`colors.md`](../styles/colors.md) or in the `style.css` of the project, or a `var()` that does not exist,
+- a class without a style, such as one that an update of the template renamed,
+- a Dialog without a title,
+- text added as HTML, with `innerHTML`,
+- what only works with HTTPS, such as `crypto.randomUUID()`.
 
-**When a rule cannot be followed**, which is usually for [a new component](../styles/components.md#a-new-component), `project/spec.md` says why, and has what the test then accepts, written like this:
+**It also refuses what replaces a part of the template, until `project/spec.md` names it.** So nobody does it without having considered [what the template has](../styles/components.md#a-new-component). The decision that says why has the name, written like this:
 
-| What | Written as |
-| ---- | ---------- |
-| A size | `<number> px` |
-| The class of a component | `` `.card` `` |
-| An element that a component makes | `` `<input>` `` |
-| A color of the project, defined with `light-dark()` in its `style.css` | `` `--series-1` `` |
+| What the project does | Written as |
+| --------------------- | ---------- |
+| Makes an element that a component makes, such as a button, an input or a `<select>` | `` `<input>` `` |
+| Uses the class of a component, or changes how it looks | `` `.card` `` |
+| Gives another value to a color of the template | `` `--accent` `` |
 
-The test itself is not changed.
+What the project adds, such as its own classes, sizes and colors, needs nothing there. The test itself is not changed.
 
-It also checks that the catalog, the documents and the code have the same names, colors and icons, so a new component cannot be left out of one of them.
+For the template, it also checks that the shared styles only have the sizes and colors of `docs/styles/`, and that the catalog, the documents and the code have the same names, colors and icons, so a new component cannot be left out of one of them.
 
 **It runs by itself before an agent finishes**, also when the change is already in a commit, with the hook in `.claude/settings.json`. The agent gets what is wrong and corrects it.
 

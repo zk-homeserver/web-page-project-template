@@ -1,8 +1,10 @@
 # Sizes
 
-The sizes and spacings of the [components](./components.md). They are the same in every project, so all the pages look like one. **Use them for everything, also for what is new.** Do not choose another value because it looks better in one page: change it in the template, which changes it in all of the projects, or nowhere. For something that is not here, use the values of what is most similar.
+The sizes and spacings of the [components](./components.md). **They are where every project starts, also for what is new:** for something that is not here, begin with the values of what is most similar.
 
-Only use another size when this one is not possible, such as when a text does not fit at 375 px. Then change only that value, in the `app/static/style.css` of the project, and write it in the decisions of its `project/spec.md`, with the reason. **The tests refuse a size that is in neither**, so write it there as the number and "px", with a space between them. They also refuse a change in a component, unless its class is there, as `` `.card` ``.
+A project can use another size when it is better for what it shows, in its own `app/static/style.css`. For something of its own, it just uses it. To change a component of the template, the decisions of its `project/spec.md` also name its class, as `` `.card` ``, and say why, or [the tests refuse it](../technical/testing.md#what-is-checked-about-the-styles). If it would be better in every project, propose it for the template.
+
+The parts of the template itself only have the sizes that are here.
 
 ## Text
 

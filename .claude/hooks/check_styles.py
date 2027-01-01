@@ -1,4 +1,4 @@
-"""Runs before an agent finishes: the pages have to follow docs/styles/.
+"""Runs before an agent finishes: the checks of the page, which docs/technical/testing.md explains.
 
 An exit code of 2 sends the agent back to work, with the text of stderr. It happens only once, so an
 agent that cannot correct it can still finish and say so.
@@ -26,8 +26,10 @@ tests = subprocess.run(
 if tests.returncode:
     sys.stderr.reconfigure(encoding="utf-8")
     sys.stderr.write(
-        "The page does not follow the rules of docs/styles/ and docs/technical/page.md. Read them and"
-        " correct what this change caused, without changing the test or the files of the template. If"
-        " it cannot be corrected now, say so in the final message.\n\n" + tests.stdout
+        "The page has a mistake, or replaces a part of the template and project/spec.md does not"
+        " name it. docs/technical/testing.md explains both. Correct what this change caused, without"
+        " changing the test or the files of the template. What the project needs in its own way is"
+        " named in a decision of project/spec.md, if the owner agrees. If it cannot be corrected now,"
+        " say so in the final message.\n\n" + tests.stdout
     )
     sys.exit(2)
