@@ -17,7 +17,7 @@ What is left to do, change or decide in this project. The owner and the agents b
 
 ### 1. Connect the projects that were made before
 
-Written on Dec 29, 2026. The owner agreed with the approach. **No project was changed yet.** Steps 1 to 3 were only tried with a made-up project, and after them an update brought just what was new.
+Written on Dec 29, 2026. The owner agreed with the approach. The steps were corrected on Dec 31, 2026, after trying the ones of Git with copies of the four projects: they work, and a later update, tried with two of them, brought just what was new. **weight-logging is being connected**, in its branch `chore/connect-template`. The others were not changed yet.
 
 #### What the owner wants
 
@@ -29,28 +29,50 @@ That the projects that already exist can also get what is new in the template wi
 - They have an older structure: `SETUP.md` and `TEAM.md` next to `CLAUDE.md`, no `docs/`, and their own copy of the shared modules in `app/static/`, with changes. None says from which commit of the template it was made.
 - **Some of their documents mention what the template does not have any more:** its `TEMPLATE.md`, and the placeholders in "Names" of its `CLAUDE.md`. They were only for a new project, so nothing fails, but those sentences are wrong.
 - They are deployed and have real data, so nothing in their tables can be lost.
+- **The `.env` of workout-tracker points at the real database.** workout-tracker and money-manager also do not have the skill `test-database` until the files of the template are there. So nothing is run in them without the variables of a temporary database.
 
 #### What is decided
 
 - **It is done once for each project.** After that, the project gets updates like a new one.
 - **The components have their names since Dec 29, 2026**, and [the list](#the-names-that-changed) is below. If the owner wants to change one of them, it is before this, or else each project changes twice.
+- **Connecting and refining are one change** (Dec 31, 2026). The tests of the styles refuse almost all the code of the old pages, so they are written again anyway. Each project has one branch and one pull request.
+- **Refining is only what bothers the owner today, and what the components make easy** (Dec 31, 2026). New features go to the `pending.md` of the project.
+- **Every project uses `startPages()`** (Dec 31, 2026). One with only one page has no Main menu.
+- **The look of the template is accepted** (Dec 31, 2026). A project keeps a part of its own only as ["A new component"](../docs/styles/components.md#a-new-component) says: if something could not be seen or done without it, or would need more taps every day.
+- **The tables and the API stay as they are** (Dec 31, 2026), so that a deployment can be undone without touching the data. What needs new data is another pull request, later.
+- **The order** (Dec 31, 2026) is weight-logging, money-manager, workout-tracker and nutrition-journal. workout-tracker is after money-manager because its main page is the least like the template, and a mistake there can lose sets.
 
 #### Steps
 
-They are a recommendation. One project at a time, in a branch, and the smallest one first:
+One project at a time. The next one starts once the one before was used for a few days, and what was learned from it is corrected here. All of it is in the branch `chore/connect-template` of the project, so it is deployed only once, at the end:
 
-1. Add the template as a remote, as `new-project.md` and `set-up.md` would leave it: `git remote add template https://github.com/zk-homeserver/web-page-project-template.git`, without a push to it.
-2. Record that the project has the template, without changing any file: `git merge --allow-unrelated-histories -s ours template/main`. From here, Git only brings what is newer.
-3. Bring the files of the template as they are. Then delete the old ones that it does not have any more, and write the name in `compose.yaml` and `.env.sample`, and the dependencies of the project in `pyproject.toml`:
+1. **See how it is.** Run its tests and its page with a temporary database and made-up data, and keep a picture of each screen at 375 px wide, in light and dark mode, in `data/`, which Git ignores.
+2. **Add the template as a remote**, as `new-project.md` and `set-up.md` would leave it:
+
+    ```powershell
+    git remote add template https://github.com/zk-homeserver/web-page-project-template.git
+    git remote set-url --push template no-push
+    git fetch template
+    ```
+
+3. **Record that the project has the template**, without changing any file. From here, Git only brings what is newer:
+
+    ```powershell
+    git merge --allow-unrelated-histories -s ours template/main -m "chore: connect with the template"
+    ```
+
+4. **Write `project/`**, from its old documents and its code, with what the page does today. It is before the files of the template, because their `CLAUDE.md` includes `status.md`, and `test_styles.py` fails without `spec.md`. The rules of its old `CLAUDE.md` that are only about the project go in `spec.md`.
+5. **Bring the files of the template** as they are:
 
     ```powershell
     git checkout template/main -- '*/shared/*'
     git checkout template/main -- . ':!project' ':!README.md' ':!app' ':!tests'
     ```
 
-4. Change its own modules to use the ones in `shared/`, and compare the page with the deployed one, screen by screen. `test_page.py` and `test_styles.py` find most of the old names. Something that the project has and the template does not is either proposed for the template, or moved to a file of the project. The tables and the API stay as they are.
-5. Write `project/`, from its old documents.
-6. Merge with "Create a merge commit", and check the deployed page.
+    Then delete the old ones that it does not have any more, such as `SETUP.md`, `TEAM.md`, `PLAN.md` and `PROPOSAL.md`, and `tests/test_page.py`, because pytest does not accept two files with that name and the one in `tests/shared/` replaces it. Then write the name in `compose.yaml` and `.env.sample`, and the dependencies of the project in `pyproject.toml`. The old page still works, and only the tests of the styles fail.
+6. **Agree on what is refined**, and change `spec.md`. The owner approves it. From here it is like any big change, with its `plan.md`, in a new session in the folder of the project, which has its documents and agents.
+7. **Write its modules again with the ones in `shared/`**, one page at a time, and compare each one with its picture. Then delete the old ones, such as `dom.js`, `index.html` and `database.py`.
+8. **Merge with "Create a merge commit"**, and check the deployed page.
 
 #### The names that changed
 
@@ -86,11 +108,6 @@ On Dec 29 and 30, 2026. The older projects have the first ones. The catalog show
 | The icons `arrow_drop_down` and `dns` | `arrow`, and `menu` |
 | The icons `check_box_filled` and `check_box_outline_blank` | `checkbox_toggled`, and `checkbox` |
 | The icons `check_box`, `favorite_filled` and `priority_high` | Nothing. A project that uses one keeps it in its own `icons/` |
-
-#### To decide
-
-- Whether each project uses `startPages()`, or keeps opening its pages in its own way, which is also possible.
-- What to do with a page that looks different because of a newer component: accept it, or change the component in the template.
 
 #### It is done when
 
